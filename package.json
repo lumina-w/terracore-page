@@ -9,7 +9,7 @@
     "node": ">=22 <23"
   },
   "scripts": {
-    "prepare": "lefthook install",
+    "prepare": "lefthook install || true",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
