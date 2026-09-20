@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    branches: [main, dev]
+    branches: [main, stg, dev]
     types: [opened, synchronize, reopened]
 
 # Least-privilege: el token solo necesita leer el código para lint/build/test.
