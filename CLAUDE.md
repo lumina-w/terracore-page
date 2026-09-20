@@ -184,3 +184,14 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 - Common scopes: the area touched (`pricing`, `data`, `env`, `deps`), lowercase kebab-case.
 - Examples: `feat(pricing): actualizar precios y planes`, `chore: migrate to pnpm`, `ci: fix prettier README error`.
 - Branch names follow `type/kebab-description` (e.g. `chore/pnpm-migration`, `chore/astro-v6-upgrade`).
+- Claude always includes a scope even though commitlint makes it optional (the user's global rules require it), and writes the message in English.
+
+### Claude workflow
+
+Claude may commit, push and open pull requests in this repo, but only through this flow, with one branch and one PR per task. The integration branch is `dev` and `main` is production; there is no `stg` branch.
+
+1. `git fetch`, then create the task branch from an up-to-date `dev`, named as described above.
+2. Commit on that branch following the convention above, run the done criteria first, and push only that branch.
+3. Open the PR with base `dev`. PRs are squash-merged, so the PR title must also follow Conventional Commits.
+4. Promotion is also PR-only: `dev -> main`.
+5. Never push to or merge into `dev` or `main`, and never merge a PR unless the user says so explicitly.
