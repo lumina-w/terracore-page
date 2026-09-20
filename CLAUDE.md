@@ -178,13 +178,13 @@ Org-wide repository governance (branch protection / rulesets model, CI/CD harden
 
 ## Git conventions
 
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): description`, where the description is lowercase and in the imperative mood. The `scope` is optional but encouraged. This is enforced by `commitlint` in a `commit-msg` hook (via `lefthook`, config in `commitlint.config.js`), and PR titles are checked in CI (`.github/workflows/pr-title.yml`) since PRs are squash-merged. Git hooks install automatically on `pnpm install` (the `prepare` script runs `lefthook install`); `lefthook.yml` also wires a pre-commit hook that runs Prettier + ESLint on staged files.
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): description`, where the description is lowercase and in the imperative mood. The `scope` is mandatory and must come from the closed list below. This is enforced by `commitlint` in a `commit-msg` hook (via `lefthook`, config in `commitlint.config.js`), and PR titles are checked in CI (`.github/workflows/pr-title.yml`) since PRs are squash-merged; that check keeps its own, looser list (it still accepts `seo` and `a11y` as types and does not require a scope). Git hooks install automatically on `pnpm install` (the `prepare` script runs `lefthook install || true`, so an install that lefthook refuses, for example when `core.hooksPath` is set globally, does not fail `pnpm install` but leaves the hooks uninstalled); `lefthook.yml` also wires a pre-commit hook that runs Prettier + ESLint on staged files.
 
-- Allowed `type` values seen in the history: `feat`, `fix`, `refactor`, `chore`, `docs`, `ci`, `seo`, `a11y`, `perf`, `test`, `style`, `build`.
-- Common scopes: the area touched (`pricing`, `data`, `env`, `deps`), lowercase kebab-case.
-- Examples: `feat(pricing): actualizar precios y planes`, `chore: migrate to pnpm`, `ci: fix prettier README error`.
+- Allowed `type` values (closed list, enforced by `commitlint`): `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+- Allowed `scope` values (closed list, enforced by `commitlint`): `api`, `ui`, `db`, `auth`, `ci`, `deploy`, `docs`, `config`, `tests`, `security`, `deps`, `core`, `seo`, `a11y`. `seo` and `a11y` are scopes, not types.
+- Examples: `feat(ui): actualizar precios y planes`, `chore(deps): migrate to pnpm`, `ci(config): fix prettier README error`.
 - Branch names follow `type/kebab-description` (e.g. `chore/pnpm-migration`, `chore/astro-v6-upgrade`).
-- Claude always includes a scope (mandatory under the user's global rules) and writes the message in English.
+- Claude writes commit messages in English.
 
 ### Claude workflow
 
