@@ -20,6 +20,10 @@ updates:
     ignore:
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
+      # prettier-plugin-astro 1.x reformats inline markup with `{' '}` nodes and
+      # fails `format:check` on the current sources. Lift once that is adopted.
+      - dependency-name: prettier-plugin-astro
+        update-types: ['version-update:semver-major']
 
   # Las propias GitHub Actions (mantiene @v4 y demás al día).
   - package-ecosystem: github-actions
