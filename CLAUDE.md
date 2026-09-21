@@ -131,8 +131,8 @@ public/            # static files served as-is (fonts, videos, robots.txt, llms.
 None. Static Astro site with no server code and no adapter; all page content is
 typed data in `src/utils/constants.ts`. The `#demo` form posts to Netlify Forms,
 not a database (see Lead capture above). A Supabase backend existed previously
-but is no longer active; `SECURITY.md` still describes the old Supabase-based
-form and has not been updated to reflect the Netlify Forms migration.
+but is no longer active; `SECURITY.md` was updated accordingly and now describes
+the Netlify Forms flow.
 
 ## Security
 
@@ -197,3 +197,5 @@ Claude may commit, push and open pull requests in this repo, but only through th
 5. Never push to or merge into `dev`, `stg` or `main`, and never merge a PR unless the user says so explicitly.
 
 `.github/workflows/promote-dev-to-stg.yml` opens the `dev -> stg` PR daily (10:00 UTC, 05:00 Colombia) and squash-merges it once the required checks pass. It needs a `PROMOTE_TOKEN` repo secret (PAT or GitHub App token; the default `GITHUB_TOKEN` cannot trigger PR checks). `stg -> main` stays manual.
+
+Merged branches are deleted by the repo's "automatically delete head branches" setting, and `.github/workflows/delete-merged-branches.yml` sweeps leftovers every 12 hours. Labeling a PR into `dev` with `automerge` enables auto-merge once the required checks pass (`automerge-labeled.yml`).
