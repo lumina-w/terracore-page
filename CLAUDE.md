@@ -195,3 +195,5 @@ Claude may commit, push and open pull requests in this repo, but only through th
 3. Open the PR with base `dev`. PRs are squash-merged, so the PR title must also follow Conventional Commits.
 4. Promotion is also PR-only and follows the full chain `dev -> stg -> main`; never skip a stage.
 5. Never push to or merge into `dev`, `stg` or `main`, and never merge a PR unless the user says so explicitly.
+
+`.github/workflows/promote-dev-to-stg.yml` opens the `dev -> stg` PR daily (10:00 UTC, 05:00 Colombia) and squash-merges it once the required checks pass. It needs a `PROMOTE_TOKEN` repo secret (PAT or GitHub App token; the default `GITHUB_TOKEN` cannot trigger PR checks). `stg -> main` stays manual.
