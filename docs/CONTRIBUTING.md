@@ -15,8 +15,11 @@ pnpm install          # instalar dependencias (usa el lockfile)
 pnpm run dev          # servidor de desarrollo en localhost:4321
 ```
 
-`pnpm install` también instala los git hooks (script `prepare` → `lefthook install`).
-No hace falta ningún paso manual.
+`pnpm install` also installs the git hooks (`prepare` script: `lefthook install || true`).
+No manual step is needed. If lefthook refuses to install (for example because
+`core.hooksPath` is set globally), `pnpm install` still succeeds but the hooks
+are not installed: read the error above it, fix the cause and run
+`pnpm exec lefthook install`.
 
 La versión de Node es la que fija `.nvmrc` (Node 22). Si usas `nvm`, corre
 `nvm use` en la raíz del repo. El campo `engines` de `package.json` documenta
@@ -59,7 +62,7 @@ type(scope): descripción
 
 - La **descripción** va en minúscula y en modo imperativo ("añade", "corrige",
   no "añadido" ni "añadiendo").
-- El **scope** es opcional pero recomendado: el área tocada, en kebab-case.
+- The **scope** is mandatory and comes from the closed list in "Allowed scopes" below.
 - No uses el carácter guion largo (`—`) en mensajes de UI; en commits y docs es
   irrelevante, pero mantén la línea de asunto corta (≤ 72 caracteres).
 
@@ -77,27 +80,31 @@ type(scope): descripción
 | `perf`     | mejoras de rendimiento                          |
 | `test`     | añadir o ajustar tests                          |
 | `build`    | sistema de build, empaquetado                   |
-| `seo`      | metadatos, structured data, sitemap             |
-| `a11y`     | accesibilidad                                   |
 
-### Scopes comunes
+### Allowed scopes
 
-El área tocada, en kebab-case: `pricing`, `data`, `env`, `deps`, `hero`,
-`contact`, `faq`, etc.
+The area touched. The list is closed and enforced by `commitlint`: `api`, `ui`,
+`db`, `auth`, `ci`, `deploy`, `docs`, `config`, `tests`, `security`, `deps`,
+`core`, `seo`, `a11y`. `seo` and `a11y` are scopes here, not types: write
+`feat(seo): ...`, not `seo: ...`.
 
 ### Ejemplos
 
 ```
-feat(pricing): actualizar precios y planes
-fix(contact): validar email antes de enviar a supabase
+feat(ui): actualizar precios y planes
+fix(api): validar email antes de enviar a supabase
 chore(deps): subir astro a 7.0.9
-ci: añadir permissions y timeouts a los workflows
-docs: documentar convención de commits
+ci(config): añadir permissions y timeouts a los workflows
+docs(docs): documentar convención de commits
 ```
 
 > La convención se enforca con `commitlint` en el hook `commit-msg` (ver Git
 > hooks arriba) y, para PRs con squash, con el check "Validate PR title" en CI
 > (el título del PR es el mensaje del commit final en `main`).
+>
+> The closed lists of types and scopes are enforced by `commitlint` only: the
+> "Validate PR title" check has its own looser list (it still accepts `seo` and
+> `a11y` as types and does not require a scope).
 
 ## Ramas y flujo de trabajo
 
