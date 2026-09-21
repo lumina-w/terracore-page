@@ -24,8 +24,9 @@ del avance de la corrección.
 Este repositorio es una landing page estática (Astro) que se despliega en
 Netlify. Áreas de interés:
 
-- El formulario de contacto (`ContactForm.astro`) que envía a Supabase con la
-  anon key pública (pública por diseño, protegida por RLS del lado de Supabase).
+- El formulario de contacto (`ContactForm.astro`), que envía los leads a
+  Netlify Forms mediante `fetch()`. No hay endpoint propio ni base de datos en
+  la ruta crítica: las respuestas quedan en el panel de Netlify.
 - Cualquier fuga de secretos reales (claves de servidor, tokens) en el bundle o
   el historial de git.
 
@@ -35,5 +36,7 @@ Netlify. Áreas de interés:
   dependencias (`pnpm audit --audit-level=high`).
 - Dependabot para actualizaciones de dependencias y GitHub Actions.
 - Solo variables con prefijo `PUBLIC_*` llegan al cliente; `.env` está ignorado.
+- El formulario de contacto valida un honeypot y un tiempo mínimo de llenado en
+  el cliente antes de enviar la petición a Netlify Forms.
 
 Ver `docs/GOVERNANCE.md` para el estándar de seguridad de la organización.

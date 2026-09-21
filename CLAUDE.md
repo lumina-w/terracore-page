@@ -131,8 +131,8 @@ public/            # static files served as-is (fonts, videos, robots.txt, llms.
 None. Static Astro site with no server code and no adapter; all page content is
 typed data in `src/utils/constants.ts`. The `#demo` form posts to Netlify Forms,
 not a database (see Lead capture above). A Supabase backend existed previously
-but is no longer active; `SECURITY.md` still describes the old Supabase-based
-form and has not been updated to reflect the Netlify Forms migration.
+but is no longer active; `SECURITY.md` was updated accordingly and now describes
+the Netlify Forms flow.
 
 ## Security
 
