@@ -17,7 +17,7 @@ pnpm run dev          # servidor de desarrollo en localhost:4321
 
 La versión de Node es la que fija `.nvmrc` (Node 22). Si usas `nvm`, corre
 `nvm use` en la raíz del repo. El campo `engines` de `package.json` documenta
-el mismo rango, así que local, CI y Netlify no divergen.
+el mismo rango y Vercel lo lee, así que local, CI y producción no divergen.
 
 ## Comandos habituales
 
