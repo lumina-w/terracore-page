@@ -101,9 +101,11 @@ opcional en kebab-case.
 
 Ramas: `type/kebab-description` (p. ej. `feat/case-studies`).
 
-La convención es manual salvo que el repo instale `commitlint` + hook de
-pre-commit (husky/lefthook). Recomendado cuando el equipo crece o edita en
-simultáneo.
+En los seis repos de producto la convención se enforca en CI, no con hooks
+locales: un `.commitlintrc.json` compartido que `commit-lint.yml` aplica a
+cada commit empujado y `pr-title.yml` al título del PR. Ahí el scope es
+obligatorio y la lista es cerrada (ver `CLAUDE.md` § Shared git flow), más
+estricta que el mínimo de esta sección.
 
 ---
 

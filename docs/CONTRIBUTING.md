@@ -15,12 +15,6 @@ pnpm install          # instalar dependencias (usa el lockfile)
 pnpm run dev          # servidor de desarrollo en localhost:4321
 ```
 
-`pnpm install` also installs the git hooks (`prepare` script: `lefthook install || true`).
-No manual step is needed. If lefthook refuses to install (for example because
-`core.hooksPath` is set globally), `pnpm install` still succeeds but the hooks
-are not installed: read the error above it, fix the cause and run
-`pnpm exec lefthook install`.
-
 La versión de Node es la que fija `.nvmrc` (Node 22). Si usas `nvm`, corre
 `nvm use` en la raíz del repo. El campo `engines` de `package.json` documenta
 el mismo rango, así que local, CI y Netlify no divergen.
@@ -41,16 +35,9 @@ Antes de empujar, corre al menos `pnpm run format:check`, `pnpm run lint` y
 `pnpm run typecheck`. CI ejecuta todo esto y además build y E2E; si fallan, el
 PR no se puede mergear.
 
-### Git hooks (automáticos)
-
-`lefthook` corre en cada commit sin que tengas que acordarte:
-
-- **pre-commit**: Prettier y ESLint sobre los archivos en stage (los arregla y
-  re-agrega). `BaseLayout.astro` queda excluido (se edita a mano).
-- **commit-msg**: `commitlint` valida que el mensaje siga Conventional Commits.
-
-Si un hook estorba en un caso puntual, `git commit --no-verify` lo salta, pero
-CI volverá a checar lo mismo, así que úsalo con criterio.
+No hay git hooks locales: formato, lint y convención de commits se validan en
+CI, igual que en los otros cinco repos de producto. Corre `pnpm run format`
+antes de commitear si tocaste archivos que Prettier formatea.
 
 ## Convención de commits
 
@@ -83,7 +70,7 @@ type(scope): descripción
 
 ### Allowed scopes
 
-The area touched. The list is closed and enforced by `commitlint`: `api`, `ui`,
+The area touched. The list is closed and enforced by `.commitlintrc.json`: `api`, `ui`,
 `db`, `auth`, `ci`, `deploy`, `docs`, `config`, `tests`, `security`, `deps`,
 `core`, `seo`, `a11y`. `seo` and `a11y` are scopes here, not types: write
 `feat(seo): ...`, not `seo: ...`.
@@ -98,31 +85,30 @@ ci(config): añadir permissions y timeouts a los workflows
 docs(docs): documentar convención de commits
 ```
 
-> La convención se enforca con `commitlint` en el hook `commit-msg` (ver Git
-> hooks arriba) y, para PRs con squash, con el check "Validate PR title" en CI
-> (el título del PR es el mensaje del commit final en `main`).
->
-> The closed lists of types and scopes are enforced by `commitlint` only: the
-> "Validate PR title" check has its own looser list (it still accepts `seo` and
-> `a11y` as types and does not require a scope).
+> La convención se enforca en CI con un solo archivo, `.commitlintrc.json`:
+> `commit-lint.yml` revisa cada commit empujado y `pr-title.yml` el título del
+> PR, que es el commit que queda en `dev` tras el squash. Las reglas completas
+> están en `CLAUDE.md` § Shared git flow, idénticas en los seis repos.
 
 ## Ramas y flujo de trabajo
 
-- Nombra las ramas `type/kebab-description`, p. ej. `feat/case-studies`,
-  `chore/pnpm-migration`, `fix/mobile-nav-overlap`.
-- Los Pull Requests apuntan a `main`.
-- Un PR debería tener los checks de CI en verde antes de mergear
-  (Format & Lint, Build, E2E, Lighthouse, Validate PR title). El job
-  Format & Lint incluye el gate de cobertura (`test:coverage`).
+- Nombra las ramas `<type>/<kebab-description>` con type `feature`, `fix`,
+  `chore`, `refactor`, `docs`, `test` o `security`, p. ej.
+  `feature/case-studies`, `chore/pnpm-migration`, `fix/mobile-nav-overlap`.
+- Los Pull Requests apuntan a `dev`. El flujo es `dev -> stg -> main` y
+  `validate-pr-base.yml` rechaza cualquier otro salto.
+- Un PR a `dev` se mergea solo (squash) en cuanto los checks requeridos salen
+  en verde (`automerge-dev.yml`). El job Format & Lint incluye el gate de
+  cobertura (`test:coverage`).
 - El **título del PR** debe seguir Conventional Commits (se mergea con squash).
 
 ### Trabajando en simultáneo
 
 Con varias personas editando a la vez, para minimizar conflictos:
 
-1. Parte siempre de `main` actualizado: `git fetch origin && git rebase origin/main`.
+1. Parte siempre de `dev` actualizado: `git fetch origin && git rebase origin/dev`.
 2. Haz commits pequeños y enfocados en un solo tema.
-3. Antes de empujar, vuelve a sincronizar con `main` (`git pull --rebase origin main`).
+3. Antes de empujar, vuelve a sincronizar con `dev` (`git pull --rebase origin dev`).
 4. Si dos personas van a tocar el mismo archivo grande (`constants.ts`,
    `globals.css`), coordínenlo antes para no pisarse.
 5. Mantén la documentación al día en el **mismo PR** que el cambio de código.
@@ -135,9 +121,8 @@ Con varias personas editando a la vez, para minimizar conflictos:
 - El gestor de paquetes es **pnpm** (fijado en `packageManager`). No uses npm ni
   yarn: romperías el lockfile.
 - Dependabot abre PRs semanales agrupados para npm y GitHub Actions
-  (`.github/dependabot.yml`). Los de tipo patch y minor se auto-aprueban y
-  auto-mergean al pasar los checks (`.github/workflows/dependabot-auto-merge.yml`);
-  los major requieren revisión humana.
+  (`.github/dependabot.yml`). Ninguno se auto-mergea: `automerge-dev.yml`
+  excluye a Dependabot, así que cada PR espera revisión y merge a mano.
 - CI corre `pnpm audit --audit-level=high`; un fallo de nivel alto o crítico
   bloquea el pipeline.
 
