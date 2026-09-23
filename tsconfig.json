@@ -1,6 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "exclude": ["dist", ".netlify", "node_modules"],
+  "exclude": ["dist", ".vercel", "node_modules"],
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {

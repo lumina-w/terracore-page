@@ -3,7 +3,7 @@ node_modules/
 .astro/
 .agents/
 .cursor/
-.netlify/
+.vercel/
 # Lockfile has its own canonical format
 pnpm-lock.yaml
 # Layout has is:inline scripts that prettier misformats
