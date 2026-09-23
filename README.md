@@ -17,7 +17,7 @@ Landing page de **TerraCore** — plataforma colombiana de gestión agroindustri
 | Vitest           | 4.x     | Tests unitarios                             |
 | Playwright       | 1.x     | Tests E2E                                   |
 
-Output: `static`, todas las páginas son estáticas, sin adapter de Astro. "Estático" describe cómo se genera el HTML (pre-renderado en build, sin servidor armándolo por request), no si la página tiene forms o interactividad: el form `#demo` (`ContactForm.astro`) sigue funcionando normal porque se envía vía Netlify Forms (detectado en build a partir del atributo `data-netlify`), nunca necesitó ruta de servidor ni base de datos de terceros. No hay ninguna ruta `prerender = false` en la app (la única que había, `/api/waitlist`, necesitaba servidor porque usaba una API key secreta de Brevo que no se puede exponer en el cliente), así que se quitó el adapter `@astrojs/netlify`: Netlify sirve `dist/` directo, sin función SSR de por medio. Si a futuro hace falta SSR, se re-agrega un adapter con `astro add netlify`.
+Output: `static`, todas las páginas son estáticas, sin adapter de Astro. "Estático" describe cómo se genera el HTML (pre-renderado en build, sin servidor armándolo por request), no si la página tiene forms o interactividad: el form `#demo` (`ContactForm.astro`) funciona porque envía los datos a `/api/lead`, una Vercel Function en la carpeta `api/` de la raíz que Vercel despliega junto al build estático, sin adapter de Astro. No hay ninguna ruta `prerender = false` en la app: Vercel sirve `dist/` directo.
 
 ---
 
@@ -47,7 +47,7 @@ PUBLIC_SITE_URL=https://terracoreapp.co  # URL canónica del sitio (default http
 CONTACT_WHATSAPP=573108283088            # Número de WhatsApp de contacto, solo dígitos (default 573108283088)
 ```
 
-El form `#demo` (`ContactForm.astro`) no necesita variables de entorno propias: se envía vía Netlify Forms, sin backend ni credenciales de terceros. `CONTACT_WHATSAPP` sí lo usa: es la fuente única del número de WhatsApp para todo el sitio (`WHATSAPP_NUMBER`/`waLink()` en `src/utils/constants.ts`), nada queda hardcodeado por componente.
+El form `#demo` (`ContactForm.astro`) envía a `api/lead.ts`, que necesita variables de servidor (nunca `PUBLIC_*`): `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` (obligatorias, sin ellas responde 500) y `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM` (opcionales, para el aviso por correo). La tabla `terracore_leads` se crea una vez con `supabase/schema.sql` en el SQL editor de Supabase. `CONTACT_WHATSAPP` sí lo usa: es la fuente única del número de WhatsApp para todo el sitio (`WHATSAPP_NUMBER`/`waLink()` en `src/utils/constants.ts`), nada queda hardcodeado por componente.
 
 `PUBLIC_*` quedan expuestas en el bundle del cliente.
 
@@ -80,7 +80,7 @@ pnpm run test:e2e:ui    # Playwright en modo UI
 ```
 src/
 ├── components/
-│   ├── ContactForm.astro   # Form #demo (Netlify Forms)
+│   ├── ContactForm.astro   # Form #demo (envía a /api/lead)
 │   ├── atoms/          # Eyebrow
 │   ├── molecules/      # Brand, FloatChip
 │   ├── organisms/      # Secciones de página, incluye Header/Footer
@@ -134,20 +134,20 @@ public/
 
 - **Unit (Vitest)**: colocados como `*.test.ts` junto al archivo que prueban. Si algún día hay que testear algo bajo `src/pages/`, no lo coloques como `*.test.ts` hermano: Astro trata cualquier archivo suelto en `src/pages/` como una ruta y lo compilaría como página. Usa una carpeta `__tests__/` (empieza con `_`, que Astro ignora al enrutar).
 - Los tests que tocan `window`/`document` necesitan el pragma `// @vitest-environment jsdom` al inicio del archivo (el entorno por defecto es `node`).
-- **E2E (Playwright)**: en `e2e/*.spec.ts`. `playwright.config.ts` levanta el sitio solo (`pnpm run build && pnpm run preview:e2e`, no `pnpm run preview`: `astro preview` sirve su propia página 404 genérica en vez de `dist/404.html`, `preview:e2e` usa `serve` que sí sirve el 404 real, igual que Netlify en producción), no hace falta un servidor corriendo a mano. Antes de correrlos una vez: `pnpm exec playwright install chromium`.
+- **E2E (Playwright)**: en `e2e/*.spec.ts`. `playwright.config.ts` levanta el sitio solo (`pnpm run build && pnpm run preview:e2e`, no `pnpm run preview`: `astro preview` sirve su propia página 404 genérica en vez de `dist/404.html`, `preview:e2e` usa `serve` que sí sirve el 404 real, igual que Vercel en producción), no hace falta un servidor corriendo a mano. Antes de correrlos una vez: `pnpm exec playwright install chromium`.
 - CI corre ambas suites en `.github/workflows/ci.yml`: unitarios dentro del job `quality`, E2E en su propio job `e2e`.
 
 ---
 
 ## Deploy
 
-El proyecto es 100% estático, sin adapter de Astro. El build genera las páginas en `dist/` y Netlify las sirve directo, sin ninguna función SSR de por medio.
+El sitio se despliega en Vercel: las páginas son 100% estáticas, sin adapter de Astro. El build genera `dist/` y Vercel lo sirve directo; lo único con servidor es `api/lead.ts`, que Vercel despliega como función. Los headers de seguridad (incluida la CSP) están en `vercel.json`.
 
 ```bash
 pnpm run build
 ```
 
-Netlify ejecuta el build y despliega automáticamente. Las variables de entorno deben configurarse en el panel de Netlify (Site settings → Environment variables): `PUBLIC_GA_ID`, `MAIN_CTA_URL`, `PUBLIC_SITE_URL`, `CONTACT_WHATSAPP`. Las submissions del form `#demo` llegan directo a Site settings → Forms, sin variables adicionales.
+Vercel ejecuta el build y despliega automáticamente (`main` a producción, un preview por PR). Las variables de entorno se configuran en Vercel (Project → Settings → Environment Variables), para Production y Preview: `PUBLIC_GA_ID`, `MAIN_CTA_URL`, `PUBLIC_SITE_URL`, `CONTACT_WHATSAPP` y las del form (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`). Los leads del form `#demo` quedan en la tabla `terracore_leads` de Supabase. `api/` no corre con `pnpm run dev`: para probar el form en local usa `npx vercel dev`, o el preview del PR.
 
 El sitemap se genera automáticamente en `dist/sitemap-index.xml` durante `pnpm run build`.
 

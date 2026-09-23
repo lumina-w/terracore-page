@@ -136,7 +136,7 @@ Supply-chain:
 
 La versión de Node (u otro runtime) se declara una sola vez y todo lo demás la
 referencia: `.nvmrc` + `engines` en `package.json`, y el mismo valor en el
-deploy (Netlify/…). Evita que local, CI y producción diverjan.
+deploy (Vercel lee `engines`). Evita que local, CI y producción diverjan.
 
 ---
 
