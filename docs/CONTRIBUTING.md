@@ -88,7 +88,7 @@ docs(docs): documentar convención de commits
 > La convención se enforca en CI con un solo archivo, `.commitlintrc.json`:
 > `commit-lint.yml` revisa cada commit empujado y `pr-title.yml` el título del
 > PR, que es el commit que queda en `dev` tras el squash. Las reglas completas
-> están en `CLAUDE.md` § Shared git flow, idénticas en los seis repos.
+> están en `CLAUDE.md` § Shared git flow, idénticas en los ocho repos.
 
 ## Ramas y flujo de trabajo
 
