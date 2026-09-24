@@ -109,27 +109,24 @@ jobs:
           retention-days: 7
 
   # ── Security audit ───────────────────────────────────────────────
-  security:
-    name: Security Audit
+  # pnpm audit (high + critical only), bloqueante. Lógica en lumina-w/agents
+  # (shared-security-audit-node.yml).
+  audit:
+    uses: lumina-w/agents/.github/workflows/shared-security-audit-node.yml@v4
+    with:
+      package-manager: pnpm
+      node-version-file: .nvmrc
+      blocking: true
+
+  # ── Secret scan ──────────────────────────────────────────────────
+  trufflehog:
+    name: Secret scan (trufflehog)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-
-      - uses: pnpm/action-setup@v6.1.0
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: pnpm audit (high + critical only)
-        run: pnpm audit --audit-level=high
 
       - name: Check for secrets in source
         uses: trufflesecurity/trufflehog@v3.97.5
