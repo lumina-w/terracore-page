@@ -1,13 +1,10 @@
 ---
 import '../styles/globals.css';
-import { inject } from '@vercel/analytics';
-import { injectSpeedInsights } from '@vercel/speed-insights';
+import Analytics from '@vercel/analytics/astro';
+import SpeedInsights from '@vercel/speed-insights/astro';
 import Header from '@organisms/Header.astro';
 import Footer from '@organisms/Footer.astro';
 import WhatsAppFloat from '@organisms/WhatsAppFloat.astro';
-
-inject();
-injectSpeedInsights();
 
 interface Props {
   title: string;
@@ -116,6 +113,8 @@ const gaId = import.meta.env.PUBLIC_GA_ID;
     <slot />
     <Footer />
     <WhatsAppFloat />
+    <Analytics />
+    <SpeedInsights />
   </body>
 </html>
 
