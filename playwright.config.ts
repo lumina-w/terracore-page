@@ -26,7 +26,7 @@ export default defineConfig({
     // `astro preview` serves its own generic 404 page for unmatched routes
     // instead of the site's actual `dist/404.html` (verified: even with no
     // adapter, `output: 'static'` still does this). `serve` streams the real
-    // `dist/404.html` instead, matching production Netlify hosting behavior.
+    // `dist/404.html` instead, matching how Vercel serves the static build in production.
     command: 'pnpm run build && pnpm run preview:e2e',
     url: 'http://localhost:4321/',
     reuseExistingServer: !process.env.CI,

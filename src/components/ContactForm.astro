@@ -17,11 +17,9 @@ const { whatsappUrl = waLink('Quiero solicitar un diagnóstico de TerraCore para
     data-lead-form
     name="lead-terracore"
     method="POST"
-    data-netlify="true"
-    data-netlify-honeypot="bot-field"
+    action="/api/lead"
     novalidate
   >
-    <input type="hidden" name="form-name" value="lead-terracore" />
     <input type="hidden" name="fuente" value="landing-terracore" />
     <p class="lead-intro">
       Cuéntanos sobre tu operación, te ayudaremos a encontrar el plan perfecto.
@@ -235,8 +233,8 @@ const { whatsappUrl = waLink('Quiero solicitar un diagnóstico de TerraCore para
   const successName = successEl?.querySelector<HTMLElement>('[data-success-name]');
 
   // Anti-spam: a field only a bot would fill (hidden from sighted/keyboard users
-  // via CSS + tabindex="-1"), plus a minimum time-on-form. Netlify Forms also checks
-  // the same "bot-field" honeypot server-side via data-netlify-honeypot.
+  // via CSS + tabindex="-1"), plus a minimum time-on-form. The /api/lead Vercel
+  // Function also checks the same "bot-field" honeypot server-side.
   const formRenderedAt = Date.now();
   const MIN_FILL_TIME_MS = 1500;
 
@@ -280,13 +278,13 @@ const { whatsappUrl = waLink('Quiero solicitar un diagnóstico de TerraCore para
       const tamanoOperacion = String(data.get('tamano_operacion') ?? '');
 
       try {
-        const res = await fetch('/', {
+        const res = await fetch('/api/lead', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams(data as unknown as Record<string, string>).toString(),
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(data)),
         });
 
-        if (!res.ok) throw new Error(`Netlify Forms ${res.status}`);
+        if (!res.ok) throw new Error(`/api/lead ${res.status}`);
 
         window.trackEvent?.('submit_lead', {
           tipo_consulta: tipoConsulta,
