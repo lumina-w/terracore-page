@@ -27,23 +27,17 @@ concurrency:
 
 jobs:
   analyze:
-    name: Analyze (JS/TS)
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    uses: lumina-w/agents/.github/workflows/shared-codeql.yml@v4
+    # Lógica en lumina-w/agents (shared-codeql.yml). security-events: write es
+    # lo único imprescindible para publicar los resultados en Code scanning;
+    # los otros dos los pide la propia action.
     permissions:
       security-events: write
       actions: read
       contents: read
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@v4.38.0
-        with:
-          languages: javascript-typescript
-          queries: security-and-quality
-
-      - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v4.38.0
-        with:
-          category: '/language:javascript-typescript'
+    with:
+      language: javascript-typescript
+      queries: security-and-quality
+      # Bloqueante, como antes: solo corre a mano (workflow_dispatch).
+      blocking: true
+      timeout-minutes: 15

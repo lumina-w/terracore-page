@@ -240,7 +240,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: '¿Qué pasa con mis datos si dejo de usar TerraCore?',
-    a: 'Te entregamos un export completo en CSV en máximo 48 horas y borramos tu información de nuestros servidores. Sin trampas, sin "datos rehén".',
+    a: 'Puedes descargar un export completo en CSV durante los 90 días siguientes al cierre de la cuenta. Después borramos tu información de nuestros servidores. Sin trampas, sin "datos rehén".',
   },
   {
     q: '¿El soporte es en español?',

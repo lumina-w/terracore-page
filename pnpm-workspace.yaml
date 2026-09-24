@@ -12,10 +12,6 @@ allowBuilds:
   sharp: true
 
 overrides:
-  # astro itself pulls unstorage -> @netlify/blobs -> @opentelemetry/core@2.7.1
-  # (a session-storage driver astro ships with; nothing here uses it),
-  # vulnerable to GHSA-8988-4f7v-96qf. Force the patched line.
-  '@opentelemetry/core': '>=2.8.0'
   # The three below are transitive only: nothing here depends on them directly,
   # and no direct dependency has shipped a release that moves off the vulnerable
   # range yet, so `pnpm audit --audit-level=high` fails CI on every branch until
