@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { POST } from '../../api/lead';
+import { POST, parseSender } from '../../api/lead';
 
 const valid = {
   nombre: 'Juan Pérez',
@@ -22,7 +22,7 @@ const req = (body: unknown, headers: Record<string, string> = {}) =>
 const ENV = {
   SUPABASE_URL: 'https://sb.test',
   SUPABASE_SERVICE_ROLE_KEY: 'service-key',
-  RESEND_API_KEY: 're_test',
+  BREVO_API_KEY: 'xkeysib-test',
   CONTACT_TO: 'ventas@terracoreapp.co',
   CONTACT_FROM: 'TerraCore <no-reply@terracoreapp.co>',
 };
@@ -98,21 +98,23 @@ describe('POST /api/lead', () => {
     });
 
     const [mailUrl, mailInit] = fetchMock.mock.calls[1];
-    expect(mailUrl).toBe('https://api.resend.com/emails');
+    expect(mailUrl).toBe('https://api.brevo.com/v3/smtp/email');
+    expect(mailInit.headers['api-key']).toBe('xkeysib-test');
     const mail = JSON.parse(mailInit.body);
-    expect(mail.to).toEqual(['ventas@terracoreapp.co']);
-    expect(mail.reply_to).toBe('juan@finca.co');
+    expect(mail.sender).toEqual({ name: 'TerraCore', email: 'no-reply@terracoreapp.co' });
+    expect(mail.to).toEqual([{ email: 'ventas@terracoreapp.co' }]);
+    expect(mail.replyTo).toEqual({ email: 'juan@finca.co' });
   });
 
   it('escapes HTML in the email body', async () => {
     await POST(req({ ...valid, nombre: '<b>x</b>' }));
     const mail = JSON.parse(fetchMock.mock.calls[1][1].body);
-    expect(mail.html).toContain('&lt;b&gt;x&lt;/b&gt;');
-    expect(mail.html).not.toContain('<b>x</b>');
+    expect(mail.htmlContent).toContain('&lt;b&gt;x&lt;/b&gt;');
+    expect(mail.htmlContent).not.toContain('<b>x</b>');
   });
 
-  it('skips the email when Resend is not configured', async () => {
-    vi.stubEnv('RESEND_API_KEY', '');
+  it('skips the email when Brevo is not configured', async () => {
+    vi.stubEnv('BREVO_API_KEY', '');
     const res = await POST(req(valid));
     expect(res.status).toBe(200);
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -134,8 +136,25 @@ describe('POST /api/lead', () => {
   it('keeps the lead when the email fails', async () => {
     fetchMock
       .mockResolvedValueOnce(new Response(null, { status: 201 }))
-      .mockRejectedValueOnce(new Error('resend down'));
+      .mockRejectedValueOnce(new Error('brevo down'));
     const res = await POST(req(valid));
     expect(res.status).toBe(200);
+  });
+});
+
+describe('parseSender', () => {
+  it('splits a display name from the address', () => {
+    expect(parseSender('TerraCore <no-reply@terracoreapp.co>')).toEqual({
+      name: 'TerraCore',
+      email: 'no-reply@terracoreapp.co',
+    });
+  });
+
+  it('strips quotes around the display name', () => {
+    expect(parseSender('"Terra Core" <a@b.co>')).toEqual({ name: 'Terra Core', email: 'a@b.co' });
+  });
+
+  it('accepts a bare address', () => {
+    expect(parseSender(' a@b.co ')).toEqual({ email: 'a@b.co' });
   });
 });

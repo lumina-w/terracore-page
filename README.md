@@ -47,7 +47,7 @@ PUBLIC_SITE_URL=https://terracoreapp.co  # URL canónica del sitio (default http
 CONTACT_WHATSAPP=573108283088            # Número de WhatsApp de contacto, solo dígitos (default 573108283088)
 ```
 
-El form `#demo` (`ContactForm.astro`) envía a `api/lead.ts`, que necesita variables de servidor (nunca `PUBLIC_*`): `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` (obligatorias, sin ellas responde 500) y `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM` (opcionales, para el aviso por correo). La tabla `terracore_leads` se crea una vez con `supabase/schema.sql` en el SQL editor de Supabase. `CONTACT_WHATSAPP` sí lo usa: es la fuente única del número de WhatsApp para todo el sitio (`WHATSAPP_NUMBER`/`waLink()` en `src/utils/constants.ts`), nada queda hardcodeado por componente.
+El form `#demo` (`ContactForm.astro`) envía a `api/lead.ts`, que necesita variables de servidor (nunca `PUBLIC_*`): `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` (obligatorias, sin ellas responde 500) y `BREVO_API_KEY`, `CONTACT_TO`, `CONTACT_FROM` (opcionales, para el aviso por correo vía Brevo). La tabla `terracore_leads` se crea una vez con `supabase/schema.sql` en el SQL editor de Supabase. `CONTACT_WHATSAPP` sí lo usa: es la fuente única del número de WhatsApp para todo el sitio (`WHATSAPP_NUMBER`/`waLink()` en `src/utils/constants.ts`), nada queda hardcodeado por componente.
 
 `PUBLIC_*` quedan expuestas en el bundle del cliente.
 
@@ -147,7 +147,7 @@ El sitio se despliega en Vercel: las páginas son 100% estáticas, sin adapter d
 pnpm run build
 ```
 
-Vercel ejecuta el build y despliega automáticamente (`main` a producción, un preview por PR). Las variables de entorno se configuran en Vercel (Project → Settings → Environment Variables), para Production y Preview: `PUBLIC_GA_ID`, `MAIN_CTA_URL`, `PUBLIC_SITE_URL`, `CONTACT_WHATSAPP` y las del form (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`). Los leads del form `#demo` quedan en la tabla `terracore_leads` de Supabase. `api/` no corre con `pnpm run dev`: para probar el form en local usa `npx vercel dev`, o el preview del PR.
+Vercel ejecuta el build y despliega automáticamente (`main` a producción, un preview por PR). Las variables de entorno se configuran en Vercel (Project → Settings → Environment Variables), para Production y Preview: `PUBLIC_GA_ID`, `MAIN_CTA_URL`, `PUBLIC_SITE_URL`, `CONTACT_WHATSAPP` y las del form (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BREVO_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`). Los leads del form `#demo` quedan en la tabla `terracore_leads` de Supabase. `api/` no corre con `pnpm run dev`: para probar el form en local usa `npx vercel dev`, o el preview del PR.
 
 El sitemap se genera automáticamente en `dist/sitemap-index.xml` durante `pnpm run build`.
 
