@@ -68,6 +68,7 @@ A `WhatsAppFloat.astro` organism renders in `BaseLayout.astro`, so it appears on
 
 **Analytics:**
 GA4 wired in BaseLayout via `is:inline` scripts (excluded from Prettier — see `.prettierignore`). `window.trackEvent(name, params)` is available globally (defined inline in `BaseLayout.astro`, with a no-op fallback when GA is absent); components call `window.trackEvent?.(...)` directly.
+Vercel Web Analytics and Speed Insights render as the `<Analytics />` and `<SpeedInsights />` Astro components (`@vercel/analytics/astro`, `@vercel/speed-insights/astro`) at the end of `<body>` in `BaseLayout.astro`. They must be components, not `inject()` calls in the frontmatter, which run at build time in Node and never reach the browser. Both load their script from the same origin (`/_vercel/...`), so the CSP needs no change; both must be enabled in the Vercel dashboard to collect data.
 
 **Environment variables** (see `.env.example`):
 
@@ -137,8 +138,9 @@ in `src/utils/constants.ts`.
 
 ## Security
 
-- Secret scanning (trufflehog, `--only-verified`) and `pnpm audit --audit-level=high`
-  run in the `security` job of `.github/workflows/ci.yml` on every PR to
+- Secret scanning (trufflehog, `--only-verified`, `trufflehog` job) and
+  `pnpm audit --audit-level=high` (`audit` job, shared-security-audit-node.yml
+  from lumina-w/agents) run in `.github/workflows/ci.yml` on every PR to
   `main`/`stg`/`dev`.
 - Only env vars prefixed `PUBLIC_*` reach the client bundle; everything else stays
   server/build-side. `.env` is gitignored; only `.env.example` (no real values) is
