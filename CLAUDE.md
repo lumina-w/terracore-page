@@ -137,8 +137,9 @@ in `src/utils/constants.ts`.
 
 ## Security
 
-- Secret scanning (trufflehog, `--only-verified`) and `pnpm audit --audit-level=high`
-  run in the `security` job of `.github/workflows/ci.yml` on every PR to
+- Secret scanning (trufflehog, `--only-verified`, `trufflehog` job) and
+  `pnpm audit --audit-level=high` (`audit` job, shared-security-audit-node.yml
+  from lumina-w/agents) run in `.github/workflows/ci.yml` on every PR to
   `main`/`stg`/`dev`.
 - Only env vars prefixed `PUBLIC_*` reach the client bundle; everything else stays
   server/build-side. `.env` is gitignored; only `.env.example` (no real values) is
