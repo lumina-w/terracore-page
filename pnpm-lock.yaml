@@ -5,7 +5,6 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@opentelemetry/core': '>=2.8.0'
   minimatch>brace-expansion: '>=5.0.9'
   fast-uri@<3.1.5: '>=3.1.5'
   undici@<7.29.0: '>=7.29.0'
