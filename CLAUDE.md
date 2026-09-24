@@ -60,7 +60,7 @@ All JS is vanilla, written in Astro `<script>` blocks (no framework). Key patter
 `src/utils/constants.ts` is the source of truth for section data: it exports typed interfaces and arrays consumed by the sections that render them. `PLANS` → `Pricing.astro` (pricing cards), `IMPACT_ROWS` → `Impacto.astro` (before/after table), `BENEFITS` → `Benefits.astro` (why-TerraCore grid), and `FAQ` → both `FAQSection.astro` (visible accordion, imports `FAQ` directly, no separate copy to keep in sync) and `index.astro` (FAQPage JSON-LD). It also exports `WHATSAPP_NUMBER`/`WHATSAPP_DISPLAY`/`waLink()`, the single source of truth for the contact WhatsApp number (see Environment variables below), consumed by every component that links to WhatsApp. No CMS.
 
 **Lead capture:**
-The `#demo` lead form (`ContactForm.astro`) posts JSON with `fetch()` to `/api/lead`, the Vercel Function in `api/lead.ts`. It validates the seven required fields (`nombre`, `email`, `whatsapp`, `empresa`, `region`, `tamano_operacion`, `tipo_consulta`), stores the lead in the Supabase table `terracore_leads` (DDL in `supabase/schema.sql`, applied by hand once, RLS on with no policies, written with the service_role key) and then emails it through Resend, best-effort: a failed email never loses a stored lead. Without the Supabase variables it answers 500 and stores nothing. The JS runs a client-side honeypot (`bot-field`) and minimum-fill-time check first; the function checks the same honeypot again. Tests: `src/utils/lead-api.test.ts`. (A Brevo-backed waitlist endpoint used to live at `api/waitlist.ts`, removed as dead code.)
+The `#demo` lead form (`ContactForm.astro`) posts JSON with `fetch()` to `/api/lead`, the Vercel Function in `api/lead.ts`. It validates the seven required fields (`nombre`, `email`, `whatsapp`, `empresa`, `region`, `tamano_operacion`, `tipo_consulta`), stores the lead in the Supabase table `terracore_leads` (DDL in `supabase/schema.sql`, applied by hand once, RLS on with no policies, written with the service_role key) and then emails it through Brevo's transactional API, best-effort: a failed email never loses a stored lead. Without the Supabase variables it answers 500 and stores nothing. The JS runs a client-side honeypot (`bot-field`) and minimum-fill-time check first; the function checks the same honeypot again. Tests: `src/utils/lead-api.test.ts`. (A Brevo-backed waitlist endpoint used to live at `api/waitlist.ts`, removed as dead code.)
 
 All three `PLANS` CTAs (`Pricing.astro`) route to `/#demo` (unified funnel, all leads land in `terracore_leads`). Each plan's `operationSize` field matches a `tamano_operacion` radio value in `ContactForm.astro` exactly; a delegated click listener on `.plans` (not the individual `.plan-cta` links, since the desktop-tablet breakpoint clones cards into an infinite slider) preselects that radio when a plan's CTA is clicked, so the demo request arrives pre-scoped to the plan the visitor was looking at.
 
@@ -76,7 +76,7 @@ Vercel Web Analytics and Speed Insights render as the `<Analytics />` and `<Spee
 - `MAIN_CTA_URL` — primary CTA href (falls back to `/#demo` if absent)
 - `PUBLIC_SITE_URL` — canonical site URL, read at build time in `astro.config.mjs` (falls back to `https://terracoreapp.co` if absent)
 - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` — server-only, read by `api/lead.ts`; required for the lead form (it answers 500 without them)
-- `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM` — server-only, the lead email notification; optional (missing ones skip the email, not the lead)
+- `BREVO_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`: server-only, the lead email notification via Brevo; optional (missing ones skip the email, not the lead). `CONTACT_FROM` must be a Brevo-verified sender
 - `CONTACT_WHATSAPP` — contact WhatsApp number, digits only with country code, no `+` (falls back to `573108283088` if absent). Single source of truth is `WHATSAPP_NUMBER`/`waLink()` in `src/utils/constants.ts`, consumed by `ContactForm.astro`, `Footer.astro`, the `Pricing.astro` plan CTAs, and the three legal pages, so the number is never hardcoded per-component.
 
 **Icons:** `astro-icon` with `@iconify-json/lucide` and `@iconify-json/simple-icons`. Usage: `<Icon name="lucide:check" width={18} height={18} />`; brand marks use the `simple-icons:` prefix (e.g. `simple-icons:whatsapp`).
@@ -147,7 +147,7 @@ in `src/utils/constants.ts`.
   committed.
 - Lead data lives in Supabase (`terracore_leads`, RLS on, no public policy):
   only `api/lead.ts` writes it, with the service_role key, which never reaches
-  the client. `SUPABASE_SERVICE_ROLE_KEY` and `RESEND_API_KEY` are server-only
+  the client. `SUPABASE_SERVICE_ROLE_KEY` and `BREVO_API_KEY` are server-only
   secrets set in Vercel, never `PUBLIC_*`.
 - Report vulnerabilities per `SECURITY.md` (GitHub Private Vulnerability
   Reporting), not as a public issue.

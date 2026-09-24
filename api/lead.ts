@@ -1,16 +1,16 @@
 // TerraCore landing — #demo lead form backend (Vercel Function, served at /api/lead)
-// Flow: validate -> store in Supabase -> notify via Resend.
+// Flow: validate -> store in Supabase -> notify via Brevo.
 // Zero npm dependencies: everything goes through fetch() against the
-// Supabase REST and Resend HTTP APIs. Only POST is exported, so Vercel
+// Supabase REST and Brevo transactional email APIs. Only POST is exported, so Vercel
 // answers 405 to any other method.
 //
 // Required env vars (Vercel > Project > Settings > Environment Variables):
 //   SUPABASE_URL                 https://<project>.supabase.co
 //   SUPABASE_SERVICE_ROLE_KEY    service_role key (server-only, never expose)
 // Optional, for the email notification (a missing one skips the email only):
-//   RESEND_API_KEY               re_...
+//   BREVO_API_KEY                xkeysib-...
 //   CONTACT_TO                   inbox that receives the lead
-//   CONTACT_FROM                 verified Resend sender
+//   CONTACT_FROM                 verified Brevo sender, "Name <address>" or bare address
 
 export const REQUIRED_FIELDS = [
   'nombre',
@@ -32,6 +32,14 @@ const json = (status: number, body: unknown) =>
   });
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// Brevo wants the sender as { name, email }, not an RFC 5322 string.
+export const parseSender = (from: string): { name?: string; email: string } => {
+  const m = from.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  if (!m) return { email: from.trim() };
+  const name = m[1].replace(/^"|"$/g, '').trim();
+  return name ? { name, email: m[2].trim() } : { email: m[2].trim() };
+};
 
 export async function POST(req: Request): Promise<Response> {
   let raw: Record<string, unknown>;
@@ -97,10 +105,10 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   // 2) Notify — best-effort. A failed email must not lose a stored lead.
-  const RESEND_API_KEY = process.env.RESEND_API_KEY;
+  const BREVO_API_KEY = process.env.BREVO_API_KEY;
   const CONTACT_TO = process.env.CONTACT_TO;
   const CONTACT_FROM = process.env.CONTACT_FROM;
-  if (RESEND_API_KEY && CONTACT_TO && CONTACT_FROM) {
+  if (BREVO_API_KEY && CONTACT_TO && CONTACT_FROM) {
     const rows = [
       ['Nombre', data.nombre],
       ['Email', data.email],
@@ -116,25 +124,26 @@ export async function POST(req: Request): Promise<Response> {
       )
       .join('');
     try {
-      const res = await fetch('https://api.resend.com/emails', {
+      const res = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${RESEND_API_KEY}`,
+          'api-key': BREVO_API_KEY,
           'Content-Type': 'application/json',
+          Accept: 'application/json',
         },
         body: JSON.stringify({
-          from: CONTACT_FROM,
-          to: [CONTACT_TO],
-          reply_to: data.email,
+          sender: parseSender(CONTACT_FROM),
+          to: [{ email: CONTACT_TO }],
+          replyTo: { email: data.email },
           subject: `Nuevo lead TerraCore: ${data.nombre} (${data.empresa})`,
-          html: `<h2 style="font-family:sans-serif">Nuevo lead desde la landing de TerraCore</h2><table style="font-family:sans-serif;font-size:14px;border-collapse:collapse">${rows}</table>`,
+          htmlContent: `<h2 style="font-family:sans-serif">Nuevo lead desde la landing de TerraCore</h2><table style="font-family:sans-serif;font-size:14px;border-collapse:collapse">${rows}</table>`,
         }),
       });
       if (!res.ok) {
-        console.error('lead: resend notify failed (lead already stored)', res.status);
+        console.error('lead: brevo notify failed (lead already stored)', res.status);
       }
     } catch (err) {
-      console.error('lead: resend notify failed (lead already stored)', err);
+      console.error('lead: brevo notify failed (lead already stored)', err);
     }
   }
 
