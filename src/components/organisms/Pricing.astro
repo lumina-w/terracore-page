@@ -295,7 +295,7 @@ import { PLANS as plans } from '@utils/constants';
     startTimer();
   }
 
-  // Preselect the matching "tamaño de operación" radio in the #demo form when
+  // Preselect the matching operation_size radio in the #demo form when
   // a plan CTA is clicked. Delegated on .plans (not the individual .plan-cta
   // links) because the infinite slider clones plan cards into the DOM.
   plansEl?.addEventListener('click', (e) => {
@@ -309,7 +309,7 @@ import { PLANS as plans } from '@utils/constants';
     const size = link.dataset.planSize;
     if (!size) return;
     const radio = document.querySelector<HTMLInputElement>(
-      `input[name="tamano_operacion"][value="${CSS.escape(size)}"]`,
+      `input[name="operation_size"][value="${CSS.escape(size)}"]`,
     );
     if (!radio) return;
     radio.checked = true;

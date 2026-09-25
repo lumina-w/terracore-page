@@ -5,6 +5,8 @@
 //   BENEFITS    -> Benefits.astro      (why-TerraCore grid)
 //   FAQ         -> FAQSection.astro (copy) + index.astro (FAQPage JSON-LD)
 
+import type { OperationSize } from '../../api/lead';
+
 // Single source of truth for the contact WhatsApp number, read at build time.
 export const WHATSAPP_NUMBER = import.meta.env.CONTACT_WHATSAPP || '573108283088';
 export const waLink = (text?: string) =>
@@ -41,9 +43,9 @@ export interface Plan {
   ctaHref: string;
   /** Highlights the card as "Recomendado". Exactly one plan should set this. */
   featured: boolean;
-  /** Must match a `tamano_operacion` radio value in ContactForm.astro exactly;
-   *  preselected when this plan's CTA is clicked. */
-  operationSize: string;
+  /** Code of the `operation_size` radio in ContactForm.astro (OPERATION_SIZES
+   *  in api/lead.ts); preselected when this plan's CTA is clicked. */
+  operationSize: OperationSize;
 }
 
 export const PLANS: Plan[] = [
@@ -71,7 +73,7 @@ export const PLANS: Plan[] = [
     cta: 'Quiero el plan Semilla',
     ctaHref: '/#demo',
     featured: false,
-    operationSize: 'Pequeña (1 sede, hasta 5 personas)',
+    operationSize: 'small',
   },
   {
     name: 'Profesional',
@@ -94,7 +96,7 @@ export const PLANS: Plan[] = [
     cta: 'Quiero el plan Profesional',
     ctaHref: '/#demo',
     featured: true,
-    operationSize: 'Mediana (hasta 5 sedes, hasta 10 personas)',
+    operationSize: 'medium',
   },
   {
     name: 'Enterprise',
@@ -119,7 +121,7 @@ export const PLANS: Plan[] = [
     cta: 'Quiero el plan Enterprise',
     ctaHref: '/#demo',
     featured: false,
-    operationSize: 'Grande (varias sedes o grupo empresarial)',
+    operationSize: 'large',
   },
 ];
 
