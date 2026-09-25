@@ -60,9 +60,17 @@ All JS is vanilla, written in Astro `<script>` blocks (no framework). Key patter
 `src/utils/constants.ts` is the source of truth for section data: it exports typed interfaces and arrays consumed by the sections that render them. `PLANS` → `Pricing.astro` (pricing cards), `IMPACT_ROWS` → `Impacto.astro` (before/after table), `BENEFITS` → `Benefits.astro` (why-TerraCore grid), and `FAQ` → both `FAQSection.astro` (visible accordion, imports `FAQ` directly, no separate copy to keep in sync) and `index.astro` (FAQPage JSON-LD). It also exports `WHATSAPP_NUMBER`/`WHATSAPP_DISPLAY`/`waLink()`, the single source of truth for the contact WhatsApp number (see Environment variables below), consumed by every component that links to WhatsApp. No CMS.
 
 **Lead capture:**
-The `#demo` lead form (`ContactForm.astro`) posts JSON with `fetch()` to `/api/lead`, the Vercel Function in `api/lead.ts`. It validates the seven required fields (`nombre`, `email`, `whatsapp`, `empresa`, `region`, `tamano_operacion`, `tipo_consulta`), stores the lead in the Supabase table `terracore_leads` (DDL in `supabase/schema.sql`, applied by hand once, RLS on with no policies, written with the service_role key) and then emails it through Brevo's transactional API, best-effort: a failed email never loses a stored lead. Without the Supabase variables it answers 500 and stores nothing. The JS runs a client-side honeypot (`bot-field`) and minimum-fill-time check first; the function checks the same honeypot again. Tests: `src/utils/lead-api.test.ts`. (A Brevo-backed waitlist endpoint used to live at `api/waitlist.ts`, removed as dead code.)
+The `#demo` lead form (`ContactForm.astro`) is for commercial leads only; support requests go through WhatsApp or email and are never stored as leads. It posts JSON with `fetch()` to `/api/lead`, the Vercel Function in `api/lead.ts`, which:
 
-All three `PLANS` CTAs (`Pricing.astro`) route to `/#demo` (unified funnel, all leads land in `terracore_leads`). Each plan's `operationSize` field matches a `tamano_operacion` radio value in `ContactForm.astro` exactly; a delegated click listener on `.plans` (not the individual `.plan-cta` links, since the desktop-tablet breakpoint clones cards into an infinite slider) preselects that radio when a plan's CTA is clicked, so the demo request arrives pre-scoped to the plan the visitor was looking at.
+- requires `name`, `email`, `phone` (the WhatsApp field), `company`, `region`, `operation_size` and `consent: true` (the required consent checkbox, linking to `/privacidad/` and `/habeas-data/`);
+- trims and lowercases `email` and validates its format; `operation_size` must be one of the English codes in `OPERATION_SIZES` (`small`, `medium`, `large`), exported from `api/lead.ts` and rendered as the radios' values, with the Spanish copy as labels;
+- sets `product = 'terracore'` and `consent_at` (server time) itself, never from the request; `source` is the page path, taken from the same-origin `Referer` or else from the reported path if it looks like one (`/`); `user_agent` comes from the request header; `locale` stays `NULL`; no IP is stored;
+- inserts into `public.leads`, the table shared with the OKroot and Lúmina W landings in the production Supabase project (DDL in `supabase/leads.sql`, byte-identical in the three repos, applied by hand, RLS on with no policies, written with the service_role key). `UNIQUE (product, email)` makes a repeat of the same email answer `200 { ok: true, duplicate: true }` without a new row; any other storage error answers 502;
+- then emails the lead (flagged as "Lead repetido" for a duplicate) through Brevo's transactional API, best-effort: a failed email never loses a stored lead.
+
+It only stores when `VERCEL_ENV` is `production`. The Preview deployment (stg) and local runs have no database for now: they validate and answer 503 `storage_disabled`, and the form shows its error message. In production, without the Supabase variables it answers 500 and stores nothing. The JS runs a client-side honeypot (`bot-field`) and minimum-fill-time check first; the function checks the same honeypot again. Tests: `src/utils/lead-api.test.ts`. (A Brevo-backed waitlist endpoint used to live at `api/waitlist.ts`, removed as dead code.)
+
+All three `PLANS` CTAs (`Pricing.astro`) route to `/#demo` (unified funnel, all leads land in `public.leads` with `product = 'terracore'`). Each plan's `operationSize` field is an `OPERATION_SIZES` code, the value of one `operation_size` radio in `ContactForm.astro`; a delegated click listener on `.plans` (not the individual `.plan-cta` links, since the desktop-tablet breakpoint clones cards into an infinite slider) preselects that radio when a plan's CTA is clicked, so the demo request arrives pre-scoped to the plan the visitor was looking at.
 
 A `WhatsAppFloat.astro` organism renders in `BaseLayout.astro`, so it appears on every page (landing, legal pages, 404): a fixed-position button linking to `waLink('Hola, estoy interesado en TerraCore')` from `constants.ts`.
 
@@ -75,7 +83,7 @@ Vercel Web Analytics and Speed Insights render as the `<Analytics />` and `<Spee
 - `PUBLIC_GA_ID` — GA4 measurement ID (optional; tracking disabled if absent)
 - `MAIN_CTA_URL` — primary CTA href (falls back to `/#demo` if absent)
 - `PUBLIC_SITE_URL` — canonical site URL, read at build time in `astro.config.mjs` (falls back to `https://terracoreapp.co` if absent)
-- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` — server-only, read by `api/lead.ts`; required for the lead form (it answers 500 without them)
+- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` — server-only, read by `api/lead.ts`; set them in Vercel **Production only**, pointing at the shared production Supabase project (it answers 500 without them in production). Never set them for Preview: stg has no database, and the function refuses to store outside production anyway
 - `BREVO_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`: server-only, the lead email notification via Brevo; optional (missing ones skip the email, not the lead). `CONTACT_FROM` must be a Brevo-verified sender
 - `CONTACT_WHATSAPP` — contact WhatsApp number, digits only with country code, no `+` (falls back to `573108283088` if absent). Single source of truth is `WHATSAPP_NUMBER`/`waLink()` in `src/utils/constants.ts`, consumed by `ContactForm.astro`, `Footer.astro`, the `Pricing.astro` plan CTAs, and the three legal pages, so the number is never hardcoded per-component.
 
@@ -102,7 +110,7 @@ Vercel Web Analytics and Speed Insights render as the `<Analytics />` and `<Spee
 
 ## Build & Deploy
 
-Hosted on Vercel, Astro preset (`pnpm run build`, output `dist`), Node from `engines` in `package.json`. No Astro adapter: Vercel serves `dist/` as static files and deploys each file in `api/` as a Vercel Function. `vercel.json` carries the security headers, including the CSP. `@astrojs/sitemap` generates `dist/sitemap-index.xml` during build. Set env vars in Vercel (Project → Settings → Environment Variables), for Production and Preview. `api/` does not run under `astro dev`: test the form with `npx vercel dev` or on the PR's Vercel preview. Package manager is pnpm (`pnpm-lock.yaml`, `packageManager` field in `package.json`); native build scripts (esbuild, sharp, @parcel/watcher) are allowlisted in `pnpm-workspace.yaml`.
+Hosted on Vercel, Astro preset (`pnpm run build`, output `dist`), Node from `engines` in `package.json`. No Astro adapter: Vercel serves `dist/` as static files and deploys each file in `api/` as a Vercel Function. `vercel.json` carries the security headers, including the CSP. `@astrojs/sitemap` generates `dist/sitemap-index.xml` during build. Set env vars in Vercel (Project → Settings → Environment Variables), for Production and Preview, except the Supabase pair, which is Production only (see Lead capture). `api/` does not run under `astro dev`: `npx vercel dev` or the stg preview exercise the form's validation, but they answer 503 `storage_disabled` for a valid lead, since only production stores it. Package manager is pnpm (`pnpm-lock.yaml`, `packageManager` field in `package.json`); native build scripts (esbuild, sharp, @parcel/watcher) are allowlisted in `pnpm-workspace.yaml`.
 
 The Playwright E2E `webServer` runs `pnpm run build && pnpm run preview:e2e`, **not** `pnpm run preview`: `astro preview` serves its own generic 404 page for unmatched routes instead of the site's actual `dist/404.html`, so `preview:e2e` serves the static `dist/` with the `serve` package (`serve dist -l 4321`) instead, which streams the real `dist/404.html` the way Vercel serves it in production.
 
@@ -131,10 +139,13 @@ public/            # static files served as-is (fonts, videos, robots.txt, llms.
 
 ## Database
 
-Only the Supabase table `terracore_leads`, written by `api/lead.ts` (see Lead
-capture above). Its DDL is `supabase/schema.sql`, applied by hand once in the
-Supabase SQL editor; there is no migration tool. All page content is typed data
-in `src/utils/constants.ts`.
+Only the Supabase table `public.leads`, in the production project, shared with
+the OKroot and Lúmina W landings and written here by `api/lead.ts` with
+`product = 'terracore'` (see Lead capture above). Its DDL is
+`supabase/leads.sql`, byte-identical in terracore-page, okroot-page and
+luminaw-page: change the three copies together. It is applied by hand once in
+the Supabase SQL editor; there is no migration tool. There is no staging
+database. All page content is typed data in `src/utils/constants.ts`.
 
 ## Security
 
@@ -145,9 +156,10 @@ in `src/utils/constants.ts`.
 - Only env vars prefixed `PUBLIC_*` reach the client bundle; everything else stays
   server/build-side. `.env` is gitignored; only `.env.example` (no real values) is
   committed.
-- Lead data lives in Supabase (`terracore_leads`, RLS on, no public policy):
-  only `api/lead.ts` writes it, with the service_role key, which never reaches
-  the client. `SUPABASE_SERVICE_ROLE_KEY` and `BREVO_API_KEY` are server-only
+- Lead data lives in Supabase (`public.leads`, shared by the three landings,
+  RLS on, no public policy, no grants to `anon`/`authenticated`): only the
+  landings' server functions write it, here `api/lead.ts`, with the
+  service_role key, which never reaches the client. No IP is stored. `SUPABASE_SERVICE_ROLE_KEY` and `BREVO_API_KEY` are server-only
   secrets set in Vercel, never `PUBLIC_*`.
 - Report vulnerabilities per `SECURITY.md` (GitHub Private Vulnerability
   Reporting), not as a public issue.
