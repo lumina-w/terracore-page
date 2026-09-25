@@ -26,8 +26,9 @@ Vercel. Áreas de interés:
 
 - El formulario de contacto (`ContactForm.astro`), que envía los leads a
   `/api/lead` (Vercel Function en `api/lead.ts`) mediante `fetch()`. La función
-  los guarda en Supabase (`terracore_leads`, RLS activo, sin políticas
-  públicas) con la llave service_role, que solo existe en el servidor.
+  los guarda en Supabase (`public.leads`, tabla compartida con las landings de
+  OKroot y Lúmina W, RLS activo, sin políticas públicas) con la llave
+  service_role, que solo existe en el servidor. No se guarda la IP.
 - Cualquier fuga de secretos reales (claves de servidor, tokens) en el bundle o
   el historial de git.
 
