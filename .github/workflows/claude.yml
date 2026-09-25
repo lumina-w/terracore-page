@@ -27,6 +27,7 @@ jobs:
       actions: read
     secrets: inherit
     with:
+      runner-label: '["self-hosted", "build", "lumina-w"]'
       docs_repo: terracore-docs
       toolchain: pnpm
       node_version_file: .nvmrc
@@ -41,5 +42,5 @@ jobs:
         Bash(pnpm run format)
         Bash(pnpm run lint:fix)
         Bash(pnpm exec vitest run:*)
-        Bash(pnpm exec playwright install --with-deps chromium)
+        Bash(pnpm exec playwright install chromium)
         Bash(pnpm run test:e2e)
