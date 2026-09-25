@@ -192,6 +192,22 @@ if the change touches markup, navigation or the lead form. This matches what CI'
 
 Org-wide repository governance (branch protection / rulesets model, CI/CD hardening standard, commit conventions, licensing, security) lives in `docs/GOVERNANCE.md`. It is written as the Lumina W organization standard (not terracore-specific); the canonical copy is intended for the `lumina-w/.github` repo so every product inherits it. Apply it when setting up CI, workflows, or repo governance here.
 
+## CI runner: ephemeral `[self-hosted, build, lumina-w]`
+
+CI and automation jobs run on ephemeral JIT runners of the `lumina-w` org on the build VPS
+(VPS A). One listener (`gha-listener-lumina-w.service`, system user `gha-runner`, rootless
+Docker) registers a single-use runner per job inside a `--rm` container with no volumes, no
+host Docker socket, `cap-drop ALL` and `no-new-privileges`. One job at a time: jobs from every
+repo in the org share one queue. The shared workflows in `lumina-w/agents` get the runner
+through their `runner-label: '["self-hosted", "build", "lumina-w"]'` input.
+
+| Moved to `[self-hosted, build, lumina-w]`                                                                                                                                                                                                         | Still on `ubuntu-latest` | Why                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ---------------------------------------------------------- |
+| `ci.yml` → `quality`, `build`, `audit`, `e2e`, `trufflehog`; `lighthouse.yml`; `codeql.yml`; `pr-title.yml`, `validate-pr-base.yml`; `commit-lint.yml`; `promote-dev-to-stg.yml`; `automerge-dev.yml`, `delete-merged-branches.yml`, `claude.yml` | Nothing                  | Every job fits the runner image (`gh`, Chrome, trufflehog) |
+
+A job can only move to the ephemeral runner if it needs no Docker daemon (`services:`,
+`container:`, actions that `docker run`, image builds) and no `sudo`/`apt-get`.
+
 ## Git conventions
 
 <!-- shared-git-flow:start -->
