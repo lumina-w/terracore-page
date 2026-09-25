@@ -18,7 +18,7 @@ jobs:
   # ── Format + Lint ────────────────────────────────────────────────
   quality:
     name: Format & Lint
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, build, lumina-w]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -48,7 +48,7 @@ jobs:
   # ── Build ────────────────────────────────────────────────────────
   build:
     name: Build
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, build, lumina-w]
     needs: quality
     timeout-minutes: 15
     steps:
@@ -78,7 +78,7 @@ jobs:
   # ── E2E ──────────────────────────────────────────────────────────
   e2e:
     name: E2E (Playwright)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, build, lumina-w]
     needs: quality
     timeout-minutes: 20
     steps:
@@ -95,7 +95,9 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install Playwright browsers
-        run: pnpm exec playwright install --with-deps chromium
+        # No --with-deps: the runner image already ships Chrome's system libraries
+        # and a job cannot apt-get (no sudo).
+        run: pnpm exec playwright install chromium
 
       - name: Run E2E tests
         run: pnpm run test:e2e
@@ -114,6 +116,7 @@ jobs:
   audit:
     uses: lumina-w/agents/.github/workflows/shared-security-audit-node.yml@v4
     with:
+      runner-label: '["self-hosted", "build", "lumina-w"]'
       package-manager: pnpm
       node-version-file: .nvmrc
       blocking: true
@@ -121,15 +124,14 @@ jobs:
   # ── Secret scan ──────────────────────────────────────────────────
   trufflehog:
     name: Secret scan (trufflehog)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, build, lumina-w]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
+      # The trufflehog binary ships in the runner image; the action runs `docker run`.
+      # Scans the whole history (fetch-depth: 0) and fails on verified secrets.
       - name: Check for secrets in source
-        uses: trufflesecurity/trufflehog@v3.97.5
-        with:
-          path: ./
-          extra_args: --only-verified
+        run: trufflehog git "file://$GITHUB_WORKSPACE" --only-verified --fail --no-update

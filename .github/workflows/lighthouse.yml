@@ -19,7 +19,7 @@ jobs:
   # ── Accessibility + perf/SEO audit (Lighthouse CI, axe-core under the hood) ──
   lighthouse:
     name: Lighthouse CI
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, build, lumina-w]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
