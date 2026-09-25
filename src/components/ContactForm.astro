@@ -1,6 +1,7 @@
 ---
 import { Icon } from 'astro-icon/components';
 import { waLink } from '@utils/constants';
+import { OPERATION_SIZES } from '../../api/lead';
 
 interface Props {
   /** WhatsApp fallback link (wa.me/...) shown below the form */
@@ -20,7 +21,6 @@ const { whatsappUrl = waLink('Quiero solicitar un diagnóstico de TerraCore para
     action="/api/lead"
     novalidate
   >
-    <input type="hidden" name="fuente" value="landing-terracore" />
     <p class="lead-intro">
       Cuéntanos sobre tu operación, te ayudaremos a encontrar el plan perfecto.
     </p>
@@ -33,10 +33,10 @@ const { whatsappUrl = waLink('Quiero solicitar un diagnóstico de TerraCore para
             ></legend
           >
           <div class="field field--text">
-            <label for="lead-nombre">Nombre completo <span class="req">*</span></label>
+            <label for="lead-name">Nombre completo <span class="req">*</span></label>
             <input
-              id="lead-nombre"
-              name="nombre"
+              id="lead-name"
+              name="name"
               type="text"
               required
               autocomplete="name"
@@ -63,10 +63,10 @@ const { whatsappUrl = waLink('Quiero solicitar un diagnóstico de TerraCore para
           </div>
 
           <div class="field field--text">
-            <label for="lead-whatsapp">WhatsApp <span class="req">*</span></label>
+            <label for="lead-phone">WhatsApp <span class="req">*</span></label>
             <input
-              id="lead-whatsapp"
-              name="whatsapp"
+              id="lead-phone"
+              name="phone"
               type="tel"
               required
               autocomplete="tel"
@@ -77,15 +77,15 @@ const { whatsappUrl = waLink('Quiero solicitar un diagnóstico de TerraCore para
           </div>
         </fieldset>
 
-        <fieldset class="field group--empresa group">
+        <fieldset class="field group--company group">
           <legend
             ><span class="legend-text">Sobre tu operación <span class="req">*</span></span></legend
           >
           <div class="field field--text">
-            <label for="lead-empresa">Empresa o finca <span class="req">*</span></label>
+            <label for="lead-company">Empresa o finca <span class="req">*</span></label>
             <input
-              id="lead-empresa"
-              name="empresa"
+              id="lead-company"
+              name="company"
               type="text"
               required
               autocomplete="organization"
@@ -112,59 +112,20 @@ const { whatsappUrl = waLink('Quiero solicitar un diagnóstico de TerraCore para
       </div>
 
       <div class="form-col">
-        <fieldset class="field group--tamano group">
+        <fieldset class="field group--size group">
           <legend
             ><span class="legend-text">Tamaño de operación <span class="req">*</span></span></legend
           >
           <div class="options">
-            <label class="opt">
-              <input
-                type="radio"
-                name="tamano_operacion"
-                value="Pequeña (1 sede, hasta 5 personas)"
-                required
-              />
-              <span class="opt-mark" aria-hidden="true"></span>
-              <span class="opt-label">Pequeña (1 sede, hasta 5 personas)</span>
-            </label>
-            <label class="opt">
-              <input
-                type="radio"
-                name="tamano_operacion"
-                value="Mediana (hasta 5 sedes, hasta 10 personas)"
-                required
-              />
-              <span class="opt-mark" aria-hidden="true"></span>
-              <span class="opt-label">Mediana (hasta 5 sedes, hasta 10 personas)</span>
-            </label>
-            <label class="opt">
-              <input
-                type="radio"
-                name="tamano_operacion"
-                value="Grande (varias sedes o grupo empresarial)"
-                required
-              />
-              <span class="opt-mark" aria-hidden="true"></span>
-              <span class="opt-label">Grande (varias sedes o grupo empresarial)</span>
-            </label>
-          </div>
-        </fieldset>
-
-        <fieldset class="field group--consulta group">
-          <legend
-            ><span class="legend-text">Tipo de consulta <span class="req">*</span></span></legend
-          >
-          <div class="options">
-            <label class="opt">
-              <input type="radio" name="tipo_consulta" value="Ventas" required checked />
-              <span class="opt-mark" aria-hidden="true"></span>
-              <span class="opt-label">Ventas (quiero conocer planes y precios)</span>
-            </label>
-            <label class="opt">
-              <input type="radio" name="tipo_consulta" value="Soporte técnico" required />
-              <span class="opt-mark" aria-hidden="true"></span>
-              <span class="opt-label">Soporte técnico (ya soy cliente)</span>
-            </label>
+            {
+              OPERATION_SIZES.map((size) => (
+                <label class="opt">
+                  <input type="radio" name="operation_size" value={size.value} required />
+                  <span class="opt-mark" aria-hidden="true" />
+                  <span class="opt-label">{size.label}</span>
+                </label>
+              ))
+            }
           </div>
         </fieldset>
       </div>
@@ -174,6 +135,17 @@ const { whatsappUrl = waLink('Quiero solicitar un diagnóstico de TerraCore para
       <label for="lead-website">Sitio web</label>
       <input id="lead-website" name="bot-field" type="text" tabindex="-1" autocomplete="off" />
     </div>
+
+    <label class="consent" for="lead-consent">
+      <input id="lead-consent" name="consent" type="checkbox" required />
+      <span>
+        Acepto la <a href="/privacidad/" target="_blank" rel="noopener"
+          >Política de privacidad<span class="sr-only"> (abre en una pestaña nueva)</span></a
+        > y la <a href="/habeas-data/" target="_blank" rel="noopener"
+          >Política de Habeas Data<span class="sr-only"> (abre en una pestaña nueva)</span></a
+        >. <span class="req">*</span>
+      </span>
+    </label>
 
     <button type="submit" class="btn btn-accent lead-submit" data-lead-submit disabled>
       <span data-submit-label>Quiero mi diagnóstico gratis</span>
@@ -260,38 +232,47 @@ const { whatsappUrl = waLink('Quiero solicitar un diagnóstico de TerraCore para
       submitLabel.textContent = 'Enviando…';
 
       const data = new FormData(form);
-      const nombre = String(data.get('nombre') ?? '').trim();
+      const name = String(data.get('name') ?? '').trim();
 
       // Bot heuristics: honeypot filled, or submitted faster than a human could.
       // Fail silently into the normal success state so scripts don't learn they were blocked.
       const honeypotFilled = String(data.get('bot-field') ?? '').trim().length > 0;
       const submittedTooFast = Date.now() - formRenderedAt < MIN_FILL_TIME_MS;
       if (honeypotFilled || submittedTooFast) {
-        if (successName) successName.textContent = `${nombre || ''}!`;
+        if (successName) successName.textContent = `${name || ''}!`;
         form.removeAttribute('aria-busy');
         form.hidden = true;
         successEl.hidden = false;
         return;
       }
 
-      const tipoConsulta = String(data.get('tipo_consulta') ?? '');
-      const tamanoOperacion = String(data.get('tamano_operacion') ?? '');
+      const operationSize = String(data.get('operation_size') ?? '');
+      // Explicit payload: the server sets product and consent_at itself and
+      // prefers the Referer over this reported source path.
+      const payload = {
+        name,
+        email: String(data.get('email') ?? ''),
+        phone: String(data.get('phone') ?? ''),
+        company: String(data.get('company') ?? ''),
+        region: String(data.get('region') ?? ''),
+        operation_size: operationSize,
+        consent: data.get('consent') === 'on',
+        'bot-field': String(data.get('bot-field') ?? ''),
+        source: window.location.pathname,
+      };
 
       try {
         const res = await fetch('/api/lead', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(Object.fromEntries(data)),
+          body: JSON.stringify(payload),
         });
 
         if (!res.ok) throw new Error(`/api/lead ${res.status}`);
 
-        window.trackEvent?.('submit_lead', {
-          tipo_consulta: tipoConsulta,
-          tamano_operacion: tamanoOperacion,
-        });
+        window.trackEvent?.('submit_lead', { operation_size: operationSize });
 
-        if (successName) successName.textContent = `${nombre}!`;
+        if (successName) successName.textContent = `${name}!`;
         form.removeAttribute('aria-busy');
         form.hidden = true;
         successEl.hidden = false;
@@ -561,6 +542,34 @@ const { whatsappUrl = waLink('Quiero solicitar un diagnóstico de TerraCore para
   .opt:has(input:focus-visible) {
     border-color: var(--color-accent);
     box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.3);
+  }
+
+  /* ── Consent checkbox (required) ────────────────────────────── */
+  .consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.82);
+    cursor: pointer;
+  }
+  .consent input {
+    flex: 0 0 auto;
+    width: 19px;
+    height: 19px;
+    margin: 1px 0 0;
+    accent-color: var(--color-accent);
+    cursor: pointer;
+  }
+  .consent input:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .consent a {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   /* ── Honeypot (anti-spam) ───────────────────────────────────────

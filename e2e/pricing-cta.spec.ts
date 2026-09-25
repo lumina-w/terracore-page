@@ -14,7 +14,7 @@ test.describe('Pricing CTA -> demo form', () => {
 
     await profesionalCta.click();
 
-    const radio = page.locator(`input[name="tamano_operacion"][value="${size}"]`);
+    const radio = page.locator(`input[name="operation_size"][value="${size}"]`);
     await expect(radio).toBeChecked();
   });
 });
