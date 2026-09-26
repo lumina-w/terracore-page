@@ -149,7 +149,8 @@ database. All page content is typed data in `src/utils/constants.ts`.
 
 ## Security
 
-- Secret scanning (trufflehog, `--only-verified`, `trufflehog` job) and
+- Secret scanning (`gitleaks` job, shared-gitleaks.yml from lumina-w/agents,
+  the same scanner as terracore-back and terracore-front) and
   `pnpm audit --audit-level=high` (`audit` job, shared-security-audit-node.yml
   from lumina-w/agents) run in `.github/workflows/ci.yml` on every PR to
   `main`/`stg`/`dev`.
@@ -203,7 +204,7 @@ through their `runner-label: '["self-hosted", "build", "lumina-w"]'` input.
 
 | Moved to `[self-hosted, build, lumina-w]`                                                                                                                                                                                                         | Still on `ubuntu-latest` | Why                                                        |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ---------------------------------------------------------- |
-| `ci.yml` → `quality`, `build`, `audit`, `e2e`, `trufflehog`; `lighthouse.yml`; `codeql.yml`; `pr-title.yml`, `validate-pr-base.yml`; `commit-lint.yml`; `promote-dev-to-stg.yml`; `automerge-dev.yml`, `delete-merged-branches.yml`, `claude.yml` | Nothing                  | Every job fits the runner image (`gh`, Chrome, trufflehog) |
+| `ci.yml` → `ci`, `audit`, `gitleaks`; `lighthouse.yml`; `codeql.yml`; `pr-title.yml`, `validate-pr-base.yml`; `commit-lint.yml`; `promote-dev-to-stg.yml`; `automerge-dev.yml`, `delete-merged-branches.yml`, `claude.yml` | Nothing                  | Every job fits the runner image (`gh`, Chrome, gitleaks)   |
 
 A job can only move to the ephemeral runner if it needs no Docker daemon (`services:`,
 `container:`, actions that `docker run`, image builds) and no `sudo`/`apt-get`.
