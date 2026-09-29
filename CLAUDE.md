@@ -53,7 +53,7 @@ Hero → Impacto → ProofStrip → Modules → Showcase → Benefits → Metric
 All JS is vanilla, written in Astro `<script>` blocks (no framework). Key patterns:
 
 - The shared `.reveal` class is wired by an IntersectionObserver in `src/scripts/reveal.ts`, imported once in LandingTemplate
-- Dataset attributes drive JS behavior: `data-faq` (FAQ accordion), `data-tab` (Showcase tabs), `data-plan-size`/`data-plan-name` (plan CTAs), `data-lead*` (lead form). Hero.astro still has a count-up handler for `[data-count-to]`, but no element carries that attribute today, so it is inert
+- Dataset attributes drive JS behavior: `data-faq` (FAQ accordion), `data-tab` (Showcase tabs), `data-plan-size`/`data-plan-name` (plan CTAs), `data-lead*` (lead form)
 - Mobile nav toggle in Header.astro uses `drawer.dataset.open` + aria attributes
 
 **Static data:**
