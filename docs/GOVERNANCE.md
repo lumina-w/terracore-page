@@ -6,8 +6,8 @@ Documento canónico de gobernanza para los repositorios de la organización
 > **Dónde vive este documento.** Este archivo es el estándar de la organización,
 > no de un producto concreto. La copia canónica debería residir en el repo
 > especial `lumina-w/.github` (GitHub lo aplica como default a todos los repos
-> de la org). Mientras eso no exista, esta copia en `LP-TerraCore/docs/` sirve
-> de referencia. Cada producto puede enlazarlo desde su propio `CLAUDE.md` /
+> de la org). Mientras eso no exista, esta copia en `terracore-page/docs/`
+> sirve de referencia. Cada producto puede enlazarlo desde su propio `CLAUDE.md` /
 > `README.md` para que tanto las personas como Claude Code apliquen el mismo
 > criterio.
 
@@ -15,97 +15,35 @@ Documento canónico de gobernanza para los repositorios de la organización
 
 ## 1. Modelo de protección de ramas (branch protection)
 
-GitHub tiene dos sistemas: **Classic branch protection** (legado) y **Rulesets**
-(actual). El modelo objetivo es **Rulesets**; hoy los repos usan **classic
-branch protection** como paso intermedio mientras se migra. No mezclar ambos
-sobre la misma rama.
-
-> **Requisito de plan.** Los **rulesets de organización** y el enforcement en
-> **repos privados** requieren **GitHub Team** (o superior). En el plan Free un
-> ruleset de org se puede crear pero **no se aplica**, y en privados no hay
-> enforcement. Como los productos son privados, Team es prerequisito para que
-> esta gobernanza sea real, no decorativa.
-
-Arquitectura en dos capas que se apilan sobre cada rama protegida del repo:
-siempre `main`, y también `dev` en los repos que la usan como rama de
-integración antes de `main`.
-
-### Capa A — Ruleset de organización "baseline" (una vez, todos los repos)
-
-Target: `All repositories` · `Default branch`, y `dev` donde exista. Reglas
-universales, independientes del CI de cada producto:
-
-| Regla                                                  | Por qué es baseline (org)                          |
-| ------------------------------------------------------ | -------------------------------------------------- |
-| Restrict deletions                                     | Nunca se borra la rama por defecto en ningún repo. |
-| Block force pushes                                     | No reescribir historia de la rama protegida.       |
-| Require a pull request before merging (**1 approval**) | Bloquea push directo; aplica igual a todos.        |
-| Dismiss stale approvals on new commits                 | Un approval no sobrevive a cambios nuevos.         |
-| Require approval of the most recent reviewable push    | Quien empuja no auto-aprueba su último push.       |
-| Require conversation resolution before merging         | No mergear con hilos de review abiertos.           |
-
-Opcionales de política (activar en org **solo si todos los productos aceptan**
-la misma regla; si un repo discrepa, sácalo del baseline):
-
-| Regla                          | Matiz                                                                                                                   |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| Require linear history         | Prohíbe merge commits (obliga squash/rebase). Coherente con Conventional Commits. Es opinión de workflow, no seguridad. |
-| Allowed merge methods = squash | Un commit limpio por PR. Va de la mano con linear history.                                                              |
-
-Bypass list: incluir **Organization admin** solo para emergencias (hotfix con
-CI caído). Vacío = ni los owners pueden saltarse la regla.
-
-### Capa B — Ruleset por repo (checks específicos del CI de cada producto)
-
-Target: la rama por defecto de ese repo, y `dev` donde exista. Regla:
-**Require status checks to pass** + **Require branches to be up to date
-before merging**, listando los **nombres de job** propios de ese repo.
-
-> **Por qué los status checks NO van en el ruleset de org:** un check requerido
-> se identifica por el nombre del job, y difiere por producto. Un check que un
-> repo no reporta queda `pending` para siempre y **bloquea el merge**. Por eso
-> viven en cada repo. Truco: deja correr CI una vez en un PR y selecciona los
-> nombres desde el autocompletado de "Add checks" para no escribirlos a mano.
-
-Reglas que también son **por repo** (dependen de CI, lenguaje o herramientas):
-
-- Require workflows to pass (apunta a workflows concretos; no aparece a nivel
-  de repo en todos los planes, usar status checks en su lugar).
-- Require code scanning results (CodeQL; depende de GHAS y del lenguaje).
-- Require code quality / Restrict code coverage (preview; umbrales por stack).
-- Require review from Code Owners (solo donde exista `CODEOWNERS`).
-
-### Reglas que NO usamos (o todavía no)
-
-| Regla                                   | Motivo                                                                                                                                                                                 |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Restrict creations / Restrict updates   | Congelan la rama; estorban el desarrollo normal.                                                                                                                                       |
-| Require signed commits                  | Potente para supply-chain, pero obliga a cada dev a configurar firma GPG/SSH o sus pushes se rechazan. Madurez P2: activar en org **después** de que todo el equipo tenga firma lista. |
-| Automatically request Copilot review    | Conveniencia, no protección; depende de licencias. Opcional.                                                                                                                           |
-| Restrict commit metadata / branch names | Solo Enterprise. N/A.                                                                                                                                                                  |
+La política real, aplicada, vive en `rules/flow.json` de
+`@lumina-w/dev-standards` (ramas protegidas, checks obligatorios por rama,
+deletion/force-push, método de merge) y se sincroniza en cada repo con
+`repo-sync.yml` de `lumina-w/agents`, no a mano. Es **classic branch
+protection**, no Rulesets: la organización está en GitHub Free, donde un
+Ruleset de organización se puede crear pero no se aplica en repos privados
+(`flow.json`'s `enforcement.reason`). Revisar `flow.json` primero ante
+cualquier duda sobre qué rama exige qué; este documento no repite esos
+datos para no desincronizarse de ellos.
 
 ### Verificación complementaria (Settings, no archivos)
 
 - **Secret Scanning** ON en cada repo (detecta secretos ya commiteados).
 - **Push Protection** ON (bloquea el secreto _antes_ de entrar al historial;
-  trufflehog en CI reacciona después del push, son complementarios).
+  gitleaks en CI reacciona después del push, son complementarios).
 
 ---
 
 ## 2. Convención de commits
 
 [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): descripción`
-en minúscula e imperativo. Tipos: `feat`, `fix`, `refactor`, `chore`, `docs`,
-`ci`, `style`, `perf`, `test`, `build` (y en front: `seo`, `a11y`). Scope
-opcional en kebab-case.
-
-Ramas: `type/kebab-description` (p. ej. `feat/case-studies`).
+en minúscula e imperativo. Tipos, scopes exactos, tipos de rama y todo lo
+demás del flujo `dev -> stg -> main`: ver `CLAUDE.md` § Shared git flow
+(`.claude/shared-git-flow.md`, copiado de `@lumina-w/dev-standards`), no
+repetido aquí para no desincronizarse de ese archivo.
 
 En los ocho repos de Lúmina W la convención se enforca en CI, no con hooks
 locales: un `.commitlintrc.json` compartido que `commit-lint.yml` aplica a
-cada commit empujado y `pr-title.yml` al título del PR. Ahí el scope es
-obligatorio y la lista es cerrada (ver `CLAUDE.md` § Shared git flow), más
-estricta que el mínimo de esta sección.
+cada commit empujado y `pr-title.yml` al título del PR.
 
 ---
 
