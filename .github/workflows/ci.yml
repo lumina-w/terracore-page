@@ -1,118 +1,26 @@
 name: CI
 
+# Thin caller. Logic in lumina-w/agents (shared-ci-astro.yml,
+# shared-security-audit-node.yml, shared-gitleaks.yml).
 on:
   pull_request:
     branches: [main, stg, dev]
     types: [opened, synchronize, reopened]
 
-# Least-privilege: el token solo necesita leer el código para lint/build/test.
 permissions:
   contents: read
 
-# Cancela runs superados del mismo ref (no gastar minutos en commits obsoletos).
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  # ── Format + Lint ────────────────────────────────────────────────
-  quality:
-    name: Format & Lint
-    runs-on: [self-hosted, build, lumina-w]
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
+  ci:
+    uses: lumina-w/agents/.github/workflows/shared-ci-astro.yml@v4
+    with:
+      runner-label: '["self-hosted", "build", "lumina-w"]'
 
-      - uses: pnpm/action-setup@v6.1.0
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Prettier check
-        run: pnpm run format:check
-
-      - name: ESLint
-        run: pnpm run lint
-
-      - name: TypeScript check
-        run: pnpm run typecheck
-
-      - name: Unit tests + coverage gate
-        run: pnpm run test:coverage
-
-  # ── Build ────────────────────────────────────────────────────────
-  build:
-    name: Build
-    runs-on: [self-hosted, build, lumina-w]
-    needs: quality
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: pnpm/action-setup@v6.1.0
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build
-        run: pnpm run build
-
-      - name: Check dist size
-        run: |
-          SIZE=$(du -sm dist/ | cut -f1)
-          echo "Build size: ${SIZE}MB"
-          if [ "$SIZE" -gt 50 ]; then
-            echo "::warning::Build size ${SIZE}MB exceeds 50MB threshold"
-          fi
-
-  # ── E2E ──────────────────────────────────────────────────────────
-  e2e:
-    name: E2E (Playwright)
-    runs-on: [self-hosted, build, lumina-w]
-    needs: quality
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: pnpm/action-setup@v6.1.0
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Install Playwright browsers
-        # No --with-deps: the runner image already ships Chrome's system libraries
-        # and a job cannot apt-get (no sudo).
-        run: pnpm exec playwright install chromium
-
-      - name: Run E2E tests
-        run: pnpm run test:e2e
-
-      - name: Upload Playwright report
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: playwright-report/
-          retention-days: 7
-
-  # ── Security audit ───────────────────────────────────────────────
-  # pnpm audit (high + critical only), bloqueante. Lógica en lumina-w/agents
-  # (shared-security-audit-node.yml).
+  # pnpm audit (high + critical only), blocking.
   audit:
     uses: lumina-w/agents/.github/workflows/shared-security-audit-node.yml@v4
     with:
@@ -121,17 +29,15 @@ jobs:
       node-version-file: .nvmrc
       blocking: true
 
-  # ── Secret scan ──────────────────────────────────────────────────
-  trufflehog:
-    name: Secret scan (trufflehog)
-    runs-on: [self-hosted, build, lumina-w]
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      # The trufflehog binary ships in the runner image; the action runs `docker run`.
-      # Scans the whole history (fetch-depth: 0) and fails on verified secrets.
-      - name: Check for secrets in source
-        run: trufflehog git "file://$GITHUB_WORKSPACE" --only-verified --fail --no-update
+  gitleaks:
+    uses: lumina-w/agents/.github/workflows/shared-gitleaks.yml@v4
+    # gitleaks-action lists the PR's commits to scan only the diff, which
+    # needs pull-requests: read. GITLEAKS_LICENSE has to exist in both the
+    # Actions and the Dependabot secret stores (see shared-gitleaks.yml).
+    permissions:
+      contents: read
+      pull-requests: read
+    with:
+      runner-label: '["self-hosted", "build", "lumina-w"]'
+    secrets:
+      GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}

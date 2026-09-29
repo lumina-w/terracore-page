@@ -2,7 +2,7 @@
 
 > Plataforma de gestión agroindustrial para el campo colombiano. Ayuda a productores y administradores de finca a reducir pérdidas, controlar costos y tomar decisiones con datos reales. Funciona sin internet y se sincroniza cuando vuelve la señal.
 
-TerraCore es un software web y móvil (Android, iOS) desarrollado por Lumina W para fincas y operaciones agroindustriales en Colombia. Centraliza inventario, personal, lotes, salud animal y finanzas en un solo lugar, con alertas en tiempo real y reportes de rentabilidad por lote, cultivo y mes. Diseñada para usarse en condiciones de campo (botones grandes, flujo rápido, sin jerga técnica) y para zonas con conectividad intermitente como Urabá.
+TerraCore es una aplicación web instalable (PWA, en Android e iOS desde el navegador) desarrollada por Lumina W para fincas y operaciones agroindustriales en Colombia. Centraliza animales, cultivos, insumos, herramientas, producción, salud animal, sedes y finanzas en un solo lugar, con alertas de vacunas y de stock bajo y rentabilidad por lote y por mes. Diseñada para usarse en condiciones de campo (botones grandes, flujo rápido, sin jerga técnica) y para zonas con conectividad intermitente como Urabá.
 
 Bajo la Ley 1581 de 2012: los datos del cliente no se venden, no se comparten con terceros ni se usan para entrenar modelos de inteligencia artificial.
 
@@ -10,23 +10,24 @@ Bajo la Ley 1581 de 2012: los datos del cliente no se venden, no se comparten co
 
 - Datos dispersos en Excel, WhatsApp y cuadernos, sin una sola fuente de verdad
 - Falta de visibilidad en tiempo real sobre salud animal e inventario
-- Decisiones a ciegas por no tener datos de rentabilidad por lote, cultivo o mes
+- Decisiones a ciegas por no tener datos de rentabilidad por lote o por mes
 - Personal apagando incendios en lugar de producir y crecer
 
 ## Funcionalidades clave
 
-- Dashboard centralizado: inventario, personal, lotes y finanzas en una pantalla
-- Alertas en tiempo real antes de que los problemas escalen
-- Control de operación con rentabilidad real por lote, mes y cultivo
-- Módulos: inventario, pecuario, salud animal, insumos, producción
-- Funciona sin internet, con sincronización automática al recuperar señal
-- Soporta fincas mixtas (ganadería + cultivos) en una sola cuenta
+- Dashboard centralizado: animales, producción, insumos y alertas en una pantalla
+- Alertas antes de que los problemas escalen: vacunas por vencer o vencidas y stock bajo
+- Control de operación con costo y margen por lote y P&L mensual (finanzas por nivel de plan)
+- Módulos: animales, cultivos, salud animal, insumos, herramientas, producción, sedes y finanzas
+- Funciona sin internet en los módulos de campo (animales, salud animal, producción, insumos y herramientas), con sincronización automática al recuperar señal
+- Soporta fincas ganaderas, agrícolas y mixtas en una sola cuenta: cada cliente ve solo los módulos de su tipo de operación
+- Importación CSV en todos los planes y exportación CSV con aprobación en Profesional y Enterprise
 
 ## Planes
 
-- Semilla: fincas pequeñas que inician su digitalización (1 sede, 5 usuarios, gestión de animales, salud animal, producción, inventario, dashboard con 4 KPI, 14 días de prueba gratis)
-- Profesional: operaciones medianas (3 sedes, 15 usuarios, gestión de herramientas, costos automáticos por lote, proveedores y compras, dashboard avanzado, importación CSV en bulk, soporte WhatsApp y videollamada en menos de 4 h)
-- Enterprise: grupos empresariales y cooperativas (sedes y usuarios ilimitados, vista consolidada multifinca, trazabilidad GlobalG.A.P., logística y despachos, API para integraciones, reportes gerenciales, soporte prioritario 24 h, implementación dedicada y revisiones trimestrales)
+- Semilla: fincas pequeñas que inician su digitalización (1 sede, 5 usuarios con roles Admin y Operario, animales, cultivos, salud animal, producción, insumos, finanzas de solo lectura, dashboard, prueba de 14 días sin tarjeta)
+- Profesional: operaciones medianas (hasta 5 sedes con permisos por sede, hasta 10 usuarios con rol Colaborador de solo consulta, todo lo de Semilla más herramientas, exportación CSV con aprobación, costo y margen por lote, proveedores y compras)
+- Enterprise: grupos empresariales y cooperativas (sedes y usuarios ilimitados, vista consolidada multifinca, todo lo de Profesional más registro de pérdidas, reportes a medida y API, soporte prioritario con respuesta en máximo 24 h, implementación dedicada y revisiones trimestrales)
 
 Precios desde $2.5M COP/mes según el tamaño de la operación. Pago mensual, cancelas cuando quieras (aviso de 30 días). Puesta en marcha típica en tu primera semana.
 
