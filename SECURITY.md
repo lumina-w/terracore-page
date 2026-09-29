@@ -28,14 +28,17 @@ Vercel. Áreas de interés:
   `/api/lead` (Vercel Function en `api/lead.ts`) mediante `fetch()`. La función
   los guarda en Supabase (`public.leads`, tabla compartida con las landings de
   OKroot y Lúmina W, RLS activo, sin políticas públicas) con la llave
-  service_role, que solo existe en el servidor. No se guarda la IP.
+  service_role, que solo existe en el servidor. No se guarda la IP. Después, la
+  misma función avisa de cada lead por correo a través de la API transaccional de
+  Brevo (`BREVO_API_KEY`, solo en el servidor); el aviso es opcional y su fallo
+  no pierde el lead.
 - Cualquier fuga de secretos reales (claves de servidor, tokens) en el bundle o
   el historial de git.
 
 ## Buenas prácticas ya activas
 
-- Secret scanning en CI (trufflehog, `--only-verified`) y auditoría de
-  dependencias (`pnpm audit --audit-level=high`).
+- Secret scanning en CI (gitleaks) y auditoría de dependencias
+  (`pnpm audit --audit-level=high`).
 - Dependabot para actualizaciones de dependencias y GitHub Actions.
 - Solo variables con prefijo `PUBLIC_*` llegan al cliente; `.env` está ignorado.
 - El formulario de contacto valida un honeypot y un tiempo mínimo de llenado en
