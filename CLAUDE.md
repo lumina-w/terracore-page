@@ -20,7 +20,7 @@ pnpm run test:e2e      # Playwright E2E (builds + previews the site first)
 pnpm run test:e2e:ui   # Playwright E2E in UI mode
 ```
 
-Typecheck, unit tests and E2E are all correctness gates; CI runs all three (see `.github/workflows/ci.yml`).
+Typecheck, unit tests and E2E are all correctness gates. CI (`.github/workflows/ci.yml`) delegates the checks to the shared `shared-ci-astro.yml` workflow of `lumina-w/agents` (`ci` job) and adds the `audit` and `gitleaks` jobs; the steps inside the shared workflow live in that repo, not here.
 
 ## Architecture
 
@@ -52,8 +52,8 @@ Hero → Impacto → ProofStrip → Modules → Showcase → Benefits → Metric
 **Interactivity:**
 All JS is vanilla, written in Astro `<script>` blocks (no framework). Key patterns:
 
-- IntersectionObserver for scroll-triggered count-up (Hero); the shared `.reveal` class is wired by `src/scripts/reveal.ts`, imported once in LandingTemplate
-- Dataset attributes (`data-count-to`, `data-faq`, `data-img`) drive JS behavior
+- The shared `.reveal` class is wired by an IntersectionObserver in `src/scripts/reveal.ts`, imported once in LandingTemplate
+- Dataset attributes drive JS behavior: `data-faq` (FAQ accordion), `data-tab` (Showcase tabs), `data-plan-size`/`data-plan-name` (plan CTAs), `data-lead*` (lead form). Hero.astro still has a count-up handler for `[data-count-to]`, but no element carries that attribute today, so it is inert
 - Mobile nav toggle in Header.astro uses `drawer.dataset.open` + aria attributes
 
 **Static data:**
@@ -85,7 +85,7 @@ Vercel Web Analytics and Speed Insights render as the `<Analytics />` and `<Spee
 - `PUBLIC_SITE_URL` — canonical site URL, read at build time in `astro.config.mjs` (falls back to `https://terracoreapp.co` if absent)
 - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` — server-only, read by `api/lead.ts`; set them in Vercel **Production only**, pointing at the shared production Supabase project (it answers 500 without them in production). Never set them for Preview: stg has no database, and the function refuses to store outside production anyway
 - `BREVO_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`: server-only, the lead email notification via Brevo; optional (missing ones skip the email, not the lead). `CONTACT_FROM` must be a Brevo-verified sender
-- `CONTACT_WHATSAPP` — contact WhatsApp number, digits only with country code, no `+` (falls back to `573108283088` if absent). Single source of truth is `WHATSAPP_NUMBER`/`waLink()` in `src/utils/constants.ts`, consumed by `ContactForm.astro`, `Footer.astro`, the `Pricing.astro` plan CTAs, and the three legal pages, so the number is never hardcoded per-component.
+- `CONTACT_WHATSAPP` — contact WhatsApp number, digits only with country code, no `+` (falls back to `573108283088` if absent). Single source of truth is `WHATSAPP_NUMBER`/`waLink()` in `src/utils/constants.ts`, consumed by `ContactForm.astro`, `Footer.astro`, `WhatsAppFloat.astro` and the three legal pages, so the number is never hardcoded per-component.
 
 **Icons:** `astro-icon` with `@iconify-json/lucide` and `@iconify-json/simple-icons`. Usage: `<Icon name="lucide:check" width={18} height={18} />`; brand marks use the `simple-icons:` prefix (e.g. `simple-icons:whatsapp`).
 
@@ -93,8 +93,7 @@ Vercel Web Analytics and Speed Insights render as the `<Analytics />` and `<Spee
 
 - `/logo.ico` — brand logo
 - `/terracore.jpg` — default OG image (1200×630)
-- `/images/terracore.webp` — farm photo
-- `/screens/` — dashboard screenshot WebPs (dashboard-1/2, animales-1..3, insumos-1..5, produccion-1..4, salud-animal-1..6)
+- `/apple-touch-icon.png`, `/favicon-16x16.png`, `/favicon-32x32.png`, `/icon-192.png`, `/icon-512.png`, `/site.webmanifest`: icons and web manifest
 - `/videos/demo.mp4` — product demo video, H.264/AAC, faststart (referenced in Hero lightbox)
 - `/robots.txt` — points crawlers at `sitemap-index.xml`
 - `/llms.txt` — plain-text product/site summary for LLM crawlers
@@ -103,10 +102,11 @@ Vercel Web Analytics and Speed Insights render as the `<Analytics />` and `<Spee
 **Testing:**
 
 - Unit tests (Vitest, `vitest.config.ts` uses Astro's `getViteConfig` so `@utils/*` aliases and `import.meta.env` resolve the same way they do in the app): colocated as `*.test.ts` next to the source file, e.g. `src/utils/constants.test.ts`.
+- `src/utils/landing-alignment.test.ts` pins the plan limits, roles, trial, cancellation and 90-day retention copy to what the product does (evidence per figure is in the test header), and checks that `public/llms.txt`, `SECURITY.md` and this file do not drift from it. If you change a figure in `constants.ts` because the product changed, update that test in the same PR.
 - If a test ever needs to cover a file under `src/pages/` (there are currently none there worth unit testing), don't colocate it as a sibling `*.test.ts`: Astro treats every file under `src/pages/` as a route, so a sibling test file gets built as a page and breaks the build. Put it in a `__tests__/` subfolder instead, Astro ignores paths starting with `_`.
 - DOM-dependent tests (anything touching `window`/`document`, e.g. `src/scripts/reveal.test.ts`) need a `// @vitest-environment jsdom` pragma at the top of the file; the default environment is `node`.
 - E2E tests (Playwright, `playwright.config.ts`) live in `e2e/*.spec.ts`. The config's `webServer` runs `pnpm run build && pnpm run preview:e2e` automatically (see Build & Deploy below for why not plain `pnpm run preview`), no need to start a server manually. Desktop-viewport specs run on the `chromium` project; `e2e/mobile-nav.spec.ts` is scoped to the `mobile-chromium` project (`testMatch`/`testIgnore` in the config) since the hamburger menu only exists below the `1000px` breakpoint.
-- Both suites run in CI (`.github/workflows/ci.yml`): unit tests in the `quality` job, E2E in its own `e2e` job (needs `playwright install --with-deps chromium`).
+- Locally, `pnpm run test:e2e` needs Chromium (`playwright install --with-deps chromium`). In CI, `.github/workflows/ci.yml` runs its checks through the `ci` job (shared workflow in `lumina-w/agents`); which steps it runs, and under which job names, is defined there and is not visible from this repo.
 
 ## Build & Deploy
 
@@ -117,7 +117,7 @@ The Playwright E2E `webServer` runs `pnpm run build && pnpm run preview:e2e`, **
 ## Key Constraints
 
 - `src/layouts/BaseLayout.astro` is excluded from Prettier (`.prettierignore`) because Prettier 3 mangles `is:inline` script syntax. Edit it manually.
-- `BaseLayout.astro` is also excluded from ESLint auto-fix for the same reason.
+- ESLint has no exclusion for `BaseLayout.astro` (`eslint.config.mjs`), so `pnpm run lint` does check it.
 - No React, no client-side framework. All interactivity must be vanilla JS in `<script>` blocks.
 - NEVER use the em-dash character (`—`) in user-facing UI copy (headings, leads, labels, button text, FAQ, plan descriptions, any rendered string). Use a comma, colon, period, or parentheses instead. This rule applies only to UI copy — em-dashes are fine in code comments and docs like this file.
 
@@ -131,7 +131,7 @@ src/
 ├── scripts/       # standalone vanilla-JS modules imported by components (e.g. reveal.ts)
 ├── styles/        # globals.css (design tokens + Tailwind directives)
 ├── utils/         # constants.ts (typed static data, single source of truth per section)
-└── assets/        # images/, screens/ (source images, optimized into public/ at build time)
+└── assets/        # images/terracore.webp, screens/*.webp (source images, optimized by Astro at build time; not served from public/)
 e2e/               # Playwright specs
 docs/              # GOVERNANCE.md (org-wide standard), CONTRIBUTING.md
 public/            # static files served as-is (fonts, videos, robots.txt, llms.txt)
@@ -186,8 +186,8 @@ read-only git commands (`status`, `log`, `diff`, `branch -a`), `gh pr view|check
 
 **Done criteria:** `pnpm run format:check`, `pnpm run lint`, `pnpm run typecheck`,
 `pnpm run test` and `pnpm run build` all pass locally; run `pnpm run test:e2e` too
-if the change touches markup, navigation or the lead form. This matches what CI's
-`quality`, `build` and `e2e` jobs check on the PR.
+if the change touches markup, navigation or the lead form. CI runs the shared checks
+through the `ci` job (shared-ci-astro.yml) on the PR.
 
 ## Governance
 
