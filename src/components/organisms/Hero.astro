@@ -145,40 +145,6 @@ const ctaUrl = import.meta.env.MAIN_CTA_URL ?? '/#demo';
 </div>
 
 <script>
-  // ── Counter animation ─────────────────────────────────────────
-  const nums = document.querySelectorAll<HTMLElement>('[data-count-to]');
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function animateCount(el: HTMLElement, target: number, duration = 1200) {
-    if (prefersReduced) {
-      el.textContent = String(target);
-      return;
-    }
-    const start = performance.now();
-    const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
-    const tick = (now: number) => {
-      const elapsed = Math.min((now - start) / duration, 1);
-      el.textContent = String(Math.round(easeOut(elapsed) * target));
-      if (elapsed < 1) requestAnimationFrame(tick);
-      else el.textContent = String(target);
-    };
-    requestAnimationFrame(tick);
-  }
-
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) {
-          const el = e.target as HTMLElement;
-          animateCount(el, Number(el.dataset.countTo));
-          io.unobserve(el);
-        }
-      });
-    },
-    { threshold: 0.5 },
-  );
-  nums.forEach((n) => io.observe(n));
-
   // ── Video lightbox ────────────────────────────────────────────
   const overlay = document.getElementById('video-overlay') as HTMLElement | null;
   const video = document.getElementById('demo-video') as HTMLVideoElement | null;
