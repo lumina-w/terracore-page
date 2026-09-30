@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 import { OPERATION_SIZES } from '../../api/lead';
+import Impacto from '../components/organisms/Impacto.astro';
 import { BENEFITS, FAQ, IMPACT_ROWS, PLANS } from './constants';
 
 // Pins the landing copy to what the product does today (plan limits, roles,
@@ -134,6 +136,19 @@ describe('copy rules', () => {
     const header = read('src/components/organisms/Header.astro');
     expect(header).toContain('https://app.terracoreapp.co/ingresar');
     expect(header).not.toContain('app.terracoreapp.co/login');
+  });
+});
+
+describe('crops named in the landing', () => {
+  // The product tracks plátano, cacao, maíz, café and "otro" (back
+  // crops/models.py Crop.Type, front features/cultivos/types.ts). Papa is not
+  // a type of its own, so no section may present it as a crop TerraCore covers.
+  it('Impacto names crops the product recognizes and not papa', async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(Impacto);
+    const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    expect(text).toMatch(/agricultura como [^.]*plátano/);
+    expect(text).not.toMatch(/\bpapa\b/i);
   });
 });
 
