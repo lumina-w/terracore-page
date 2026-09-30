@@ -8,7 +8,6 @@ minimumReleaseAge: 1440
 allowBuilds:
   '@parcel/watcher': true
   esbuild: true
-  lefthook: set this to true or false
   sharp: true
 
 overrides:
