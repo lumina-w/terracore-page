@@ -97,6 +97,28 @@ describe('modules by plan', () => {
   });
 });
 
+describe('what is sold exists in the product', () => {
+  // Pending in the product (back docs/API.md "Fuera de alcance"): custom
+  // reports, integrations API and DIAN/NIIF. They must not be sold yet.
+  it('does not sell custom reports, an integrations API or DIAN/NIIF', () => {
+    const everything = JSON.stringify([PLANS, FAQ, BENEFITS, IMPACT_ROWS]);
+    expect(everything).not.toMatch(/reportes a medida|\bAPI\b|\bDIAN\b|\bNIIF\b/i);
+    expect(read('public/llms.txt')).not.toMatch(/reportes a medida|\bAPI\b|\bDIAN\b|\bNIIF\b/i);
+  });
+
+  it('says every module works offline and only card payment needs a connection', () => {
+    const item = FAQ.find((f) => f.q.includes('buena señal'));
+    expect(item?.a).toContain('Todos los módulos');
+    expect(item?.a).toContain('pagar con tarjeta');
+    expect(item?.a).not.toMatch(/requieren conexión/);
+  });
+
+  it('does not promise a scheduled booster: the product keeps the vaccine expiry date', () => {
+    const modules = read('src/components/organisms/Modules.astro');
+    expect(modules).not.toMatch(/agenda el refuerzo|Próximo refuerzo/);
+  });
+});
+
 describe('trial and cancellation', () => {
   it('Semilla shows the 14-day trial without card', () => {
     expect(plan('Semilla').priceNote).toBe('Prueba de 14 días sin tarjeta');
