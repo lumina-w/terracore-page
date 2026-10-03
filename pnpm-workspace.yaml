@@ -11,7 +11,7 @@ allowBuilds:
   sharp: true
 
 overrides:
-  # The three below are transitive only: nothing here depends on them directly,
+  # The four below are transitive only: nothing here depends on them directly,
   # and no direct dependency has shipped a release that moves off the vulnerable
   # range yet, so `pnpm audit --audit-level=high` fails CI on every branch until
   # they are pinned. Drop each entry once the parents catch up.
@@ -24,3 +24,6 @@ overrides:
   'fast-uri@<3.1.5': '>=3.1.5'
   # undici (GHSA-4cwx-7wf7-3272), cross-user information disclosure.
   'undici@<7.29.0': '>=7.29.0'
+  # devalue (six advisories, patched in 5.9.3), pulled in by astro for its
+  # serialization. No astro release has moved off 5.9.2 yet. Capped at ^5.9.3 (astro asks for ^5.8.1), so the override does not pull the 6.x major.
+  'devalue@<5.9.3': '^5.9.3'
