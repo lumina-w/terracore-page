@@ -112,9 +112,42 @@ describe('modules by plan', () => {
   });
 });
 
+describe('presale, trial and the two ways to start', () => {
+  it('presents Profesional as presale with a waitlist CTA that still preselects medium', () => {
+    const pro = plan('Profesional');
+    expect(pro.badge).toBe('Preventa');
+    expect(pro.cta).toBe('Unirme a la lista de espera');
+    expect(pro.ctaHref).toBe('/#demo');
+    expect(pro.operationSize).toBe('medium');
+    expect(plan('Semilla').cta).toMatch(/Semilla/);
+    const plansFaq = FAQ.find((f) => f.q.includes('diferencia'));
+    expect(plansFaq?.a).toMatch(/preventa/);
+    expect(plansFaq?.a).toMatch(/lista de espera/);
+    expect(read('public/llms.txt')).toMatch(/Profesional \(en preventa/);
+    const index = read('src/pages/index.astro');
+    expect(index).toContain('https://schema.org/PreOrder');
+  });
+
+  it('the 14-day trial is described as limited-time, with a direct link to the app', () => {
+    expect(plan('Semilla').priceNote).toMatch(/por tiempo limitado/);
+    const hero = read('src/components/organisms/Hero.astro');
+    const cta = read('src/components/organisms/CTAFooter.astro');
+    for (const text of [hero, cta]) {
+      expect(text).toContain('https://app.terracoreapp.co/ingresar');
+      expect(text).toMatch(/por tiempo limitado/);
+    }
+    expect(hero).not.toContain('Primero un diagnóstico gratis');
+    const trialFaq = FAQ.find((f) => f.q.includes('probar TerraCore'));
+    expect(trialFaq?.a).toContain('app.terracoreapp.co');
+    expect(trialFaq?.a).toMatch(/tiempo limitado/);
+  });
+});
+
 describe('trial and cancellation', () => {
   it('Semilla shows the 14-day trial without card', () => {
-    expect(plan('Semilla').priceNote).toBe('Prueba de 14 días sin tarjeta');
+    expect(plan('Semilla').priceNote).toBe(
+      'Prueba gratis de 14 días sin tarjeta, por tiempo limitado',
+    );
   });
 
   it('the cancellation FAQ states the 30-day notice and no charges in the meantime', () => {
@@ -149,7 +182,7 @@ describe('data after cancelling: read-only, no export or deadline promised', () 
       JSON.stringify([FAQ, BENEFITS]) + read('src/components/organisms/SecuritySection.astro');
     expect(everything).not.toMatch(/export[^.]*(Semilla|todos los planes)/i);
     expect(read('src/components/organisms/Benefits.astro')).toMatch(
-      /plan Profesional, exporta a CSV/,
+      /plan Profesional \(en preventa\), exporta a CSV/,
     );
   });
 });
@@ -182,6 +215,11 @@ describe('offline and billing claims match the product', () => {
     const privacy = read('src/pages/privacidad.astro');
     expect(privacy).toContain('Brevo');
     expect(privacy).not.toMatch(/gmail/i);
+  });
+
+  it('Términos allow suspending accounts for lack of use, without promising deadlines', () => {
+    const terms = read('src/pages/terminos.astro').replace(/\s+/g, ' ');
+    expect(terms).toMatch(/suspender las cuentas que no se estén utilizando/);
   });
 
   it('Términos use the product role names', () => {

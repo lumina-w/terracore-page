@@ -15,7 +15,8 @@ import { PLANS as plans } from '@utils/constants';
       </div>
       <p class="lead">
         Pago mensual. Cancela cuando quieras con 30 días de aviso. El precio definitivo se confirma
-        según tu operación.
+        según tu operación. Semilla está disponible hoy; Profesional está en preventa, con lista de
+        espera.
       </p>
     </div>
 
@@ -28,7 +29,9 @@ import { PLANS as plans } from '@utils/constants';
       {
         plans.map((p) => (
           <div class:list={['plan', p.featured && 'plan--featured']}>
-            {p.featured && <div class="plan-recommended">Recomendado</div>}
+            {(p.badge || p.featured) && (
+              <div class="plan-recommended">{p.badge ?? 'Recomendado'}</div>
+            )}
             <div class="plan-header">
               <div class="plan-name">{p.name}</div>
               <h3 class="plan__title">{p.desc}</h3>
@@ -78,7 +81,7 @@ import { PLANS as plans } from '@utils/constants';
 
     <p class="pricing-foot">
       Precios en pesos colombianos · IVA no incluido · Migración de datos incluida en el plan
-      Profesional
+      Profesional (en preventa)
     </p>
   </div>
 </section>
@@ -200,7 +203,7 @@ import { PLANS as plans } from '@utils/constants';
     border-radius: 999px;
   }
 
-  /* "Recomendado" badge overlapping the top-right corner of the featured card */
+  /* "Recomendado" / "Preventa" badge overlapping the top-right corner of the featured card */
   .plan-recommended {
     position: absolute;
     top: -12px;

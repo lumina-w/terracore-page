@@ -12,8 +12,10 @@ import ContactForm from '@components/ContactForm.astro';
           >
         </h2>
         <p class="cta-card__desc">
-          Déjanos tus datos y te mostramos TerraCore con datos de fincas reales. Sesión de
-          diagnóstico de 30 minutos, sin compromiso.
+          Déjanos tus datos y te mostramos TerraCore con datos de fincas reales. En la sesión de
+          diagnóstico de 30 minutos, sin compromiso, vemos qué plan te conviene y cómo son el
+          seguimiento, el apoyo y la importación de tu información. Si te interesa Profesional (en
+          preventa), aquí también puedes unirte a la lista de espera.
         </p>
 
         <ol class="steps-strip">
@@ -39,7 +41,15 @@ import ContactForm from '@components/ContactForm.astro';
           <ContactForm />
         </div>
 
-        <p class="cta-foot">Sin compromiso. Sin presión de venta.</p>
+        <p class="cta-foot">
+          Sin compromiso. Sin presión de venta. ¿Prefieres probar ya? <a
+            href="https://app.terracoreapp.co/ingresar"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="cta-foot__link"
+            >Crea tu cuenta en la app<span class="sr-only"> (abre en una pestaña nueva)</span></a
+          > y usa la prueba gratis de 14 días, por tiempo limitado.
+        </p>
       </div>
     </div>
   </div>
@@ -219,6 +229,13 @@ import ContactForm from '@components/ContactForm.astro';
       width: clamp(560px, 70vw, 760px);
       max-width: none;
     }
+  }
+
+  .cta-foot__link {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .cta-foot {

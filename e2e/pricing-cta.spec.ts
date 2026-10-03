@@ -12,6 +12,10 @@ test.describe('Pricing CTA -> demo form', () => {
     const size = await profesionalCta.getAttribute('data-plan-size');
     expect(size).toBeTruthy();
 
+    // Profesional is in presale: the card says so and the CTA joins the waitlist.
+    await expect(profesionalCta).toContainText('Unirme a la lista de espera');
+    await expect(page.locator('.plan--featured .plan-recommended')).toHaveText('Preventa');
+
     await profesionalCta.click();
 
     const radio = page.locator(`input[name="operation_size"][value="${size}"]`);

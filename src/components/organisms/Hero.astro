@@ -57,7 +57,15 @@ const ctaUrl = import.meta.env.MAIN_CTA_URL ?? '/#demo';
         </div>
 
         <p class="hero__trial-note">
-          Primero un diagnóstico gratis de 30 min. Si encaja, 14 días de prueba sin tarjeta.
+          Dos caminos: un diagnóstico gratis de 30 min para ver qué plan te conviene y cómo son el
+          seguimiento, el apoyo y la importación de tu información, o <a
+            href="https://app.terracoreapp.co/ingresar"
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick="window.trackEvent?.('click_login')"
+            class="hero__trial-link"
+            >crea tu cuenta en la app<span class="sr-only"> (abre en una pestaña nueva)</span></a
+          > y prueba gratis 14 días sin tarjeta (por tiempo limitado).
         </p>
 
         <div class="hero__meta">
@@ -415,6 +423,12 @@ const ctaUrl = import.meta.env.MAIN_CTA_URL ?? '/#demo';
     position: relative;
     background: transparent;
     transform: rotateY(-6deg) rotateX(2deg);
+  }
+  .hero__trial-link {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   .hero__example-note {
     margin: 12px 0 0;

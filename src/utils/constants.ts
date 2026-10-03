@@ -41,8 +41,10 @@ export interface Plan {
   cta: string;
   /** CTA destination. All plans route to the #demo lead form. */
   ctaHref: string;
-  /** Highlights the card as "Recomendado". Exactly one plan should set this. */
+  /** Highlights the card. Exactly one plan should set this. */
   featured: boolean;
+  /** Badge on the card corner; falls back to "Recomendado" when featured. */
+  badge?: string;
   /** Code of the `operation_size` radio in ContactForm.astro (OPERATION_SIZES
    *  in api/lead.ts); preselected when this plan's CTA is clicked. */
   operationSize: OperationSize;
@@ -55,7 +57,7 @@ export const PLANS: Plan[] = [
     priceMain: 'COP $2.500.000',
     priceSub: '/mes',
     priceIsLabel: false,
-    priceNote: 'Prueba de 14 días sin tarjeta',
+    priceNote: 'Prueba gratis de 14 días sin tarjeta, por tiempo limitado',
     valueNote: 'Menos de lo que cuesta una compra de urgencia evitable al mes.',
     features: [
       'Deja de operar de memoria y con cuadernos',
@@ -83,7 +85,7 @@ export const PLANS: Plan[] = [
     priceMain: 'COP $5.000.000',
     priceSub: '/mes',
     priceIsLabel: false,
-    priceNote: null,
+    priceNote: 'Preventa: únete a la lista de espera',
     features: [
       'Sabe exactamente qué área de tu finca es rentable',
       'Todo lo de Semilla +',
@@ -95,9 +97,10 @@ export const PLANS: Plan[] = [
       'Proveedores y compras',
       'Implementación en 3 a 5 días',
     ],
-    cta: 'Quiero el plan Profesional',
+    cta: 'Unirme a la lista de espera',
     ctaHref: '/#demo',
     featured: true,
+    badge: 'Preventa',
     operationSize: 'medium',
   },
 ];
@@ -144,12 +147,12 @@ export const BENEFITS: Benefit[] = [
   {
     icon: 'lucide:users',
     title: 'Pensado para varios roles',
-    desc: 'El administrador gestiona usuarios, sedes y suscripción. El operario registra en el campo. El colaborador consulta (plan Profesional). Todos sobre la misma información.',
+    desc: 'El administrador gestiona usuarios, sedes y suscripción. El operario registra en el campo. El colaborador consulta (plan Profesional, en preventa). Todos sobre la misma información.',
   },
   {
     icon: 'lucide:bar-chart-2',
     title: 'Decisiones con datos reales',
-    desc: 'Producción por mes, consumo de insumos por lote y, en Profesional, costo y margen por lote. Lo que antes era suposición, ahora es un número.',
+    desc: 'Producción por mes, consumo de insumos por lote y, en Profesional (en preventa), costo y margen por lote. Lo que antes era suposición, ahora es un número.',
   },
   {
     icon: 'lucide:alert-circle',
@@ -179,15 +182,19 @@ export interface FaqItem {
 export const FAQ: FaqItem[] = [
   {
     q: '¿Cuánto tiempo toma implementar TerraCore?',
-    a: 'Depende del plan. En Semilla arrancas en 24 horas: importas tu inventario desde Excel, defines usuarios y empiezas a registrar. En Profesional toma de 3 a 5 días, con sesiones de onboarding y migración de tus historiales.',
+    a: 'Depende del plan. En Semilla arrancas en 24 horas: importas tu inventario desde Excel, defines usuarios y empiezas a registrar. El plan Profesional está en preventa: cuando abra, la puesta en marcha tomará de 3 a 5 días, con sesiones de onboarding y migración de tus historiales.',
   },
   {
     q: '¿Cuánto cuesta?',
-    a: 'Desde $2.5M COP/mes según el tamaño de tu operación. El precio definitivo se confirma en una llamada, cuando conocemos tu número de sedes, usuarios y módulos. Pago mensual, sin permanencia forzada.',
+    a: 'Desde $2.5M COP/mes según el tamaño de tu operación. El precio definitivo se confirma en una llamada, cuando conocemos tu número de sedes, usuarios y módulos. Pago mensual, sin permanencia forzada. Semilla está disponible hoy y Profesional está en preventa, con lista de espera.',
   },
   {
     q: '¿Qué diferencia hay entre los planes?',
-    a: 'Semilla (1 sede, 5 usuarios) cubre animales, cultivos, salud animal, producción, insumos, dashboard y finanzas de solo lectura (resumen del mes, histórico y patrimonio estimado). Profesional (hasta 5 sedes, hasta 10 usuarios) suma herramientas, exportación CSV con aprobación, costos y rentabilidad por lote, proveedores y compras, y el rol Colaborador de solo consulta. Ves solo los módulos de tu operación (ganadera, agrícola o mixta). El detalle completo está en la sección de Planes.',
+    a: 'Semilla (1 sede, 5 usuarios) cubre animales, cultivos, salud animal, producción, insumos, dashboard y finanzas de solo lectura (resumen del mes, histórico y patrimonio estimado). Profesional (hasta 5 sedes, hasta 10 usuarios) está en preventa, con lista de espera: puedes unirte desde el formulario de esta página. Suma herramientas, exportación CSV con aprobación, costos y rentabilidad por lote, proveedores y compras, y el rol Colaborador de solo consulta. Ves solo los módulos de tu operación (ganadera, agrícola o mixta). El detalle completo está en la sección de Planes.',
+  },
+  {
+    q: '¿Puedo probar TerraCore antes de pagar?',
+    a: 'Sí, de dos maneras. Puedes pedir un diagnóstico gratis de 30 minutos para entender qué plan te conviene y cómo son el seguimiento, el apoyo y la importación de tu información. O puedes crear tu cuenta directamente en la app (app.terracoreapp.co) y probar Semilla gratis durante 14 días, sin tarjeta. La prueba de 14 días es un beneficio por tiempo limitado.',
   },
   {
     q: '¿Puedo cancelar en cualquier momento?',
@@ -195,11 +202,11 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: '¿Funciona si en mi finca no hay buena señal?',
-    a: 'Sí. Animales, Cultivos, Salud Animal, Producción, Insumos, Sedes, Finanzas y el dashboard funcionan sin internet (y Herramientas, en el plan Profesional): lo que registres queda guardado en tu dispositivo y se sincroniza cuando vuelva la señal. Lo que sí necesita conexión es iniciar sesión, crear la cuenta, cambiar la contraseña, pagar y activar una licencia. La primera vez que abres TerraCore en un dispositivo también necesitas internet.',
+    a: 'Sí. Animales, Cultivos, Salud Animal, Producción, Insumos, Sedes, Finanzas y el dashboard funcionan sin internet (y Herramientas, en el plan Profesional, en preventa): lo que registres queda guardado en tu dispositivo y se sincroniza cuando vuelva la señal. Lo que sí necesita conexión es iniciar sesión, crear la cuenta, cambiar la contraseña, pagar y activar una licencia. La primera vez que abres TerraCore en un dispositivo también necesitas internet.',
   },
   {
     q: '¿Puedo migrar desde Excel?',
-    a: 'Sí. Tenemos plantillas de importación CSV para animales, cultivos, insumos, herramientas (plan Profesional), producción e historiales sanitarios. La migración está incluida en el plan Profesional. En Semilla te damos las plantillas y lo haces tú mismo.',
+    a: 'Sí. Tenemos plantillas de importación CSV para animales, cultivos, insumos, herramientas (plan Profesional, en preventa), producción e historiales sanitarios. La migración estará incluida en el plan Profesional, que hoy está en preventa. En Semilla te damos las plantillas y lo haces tú mismo.',
   },
   {
     q: '¿Qué tipos de finca soporta?',
