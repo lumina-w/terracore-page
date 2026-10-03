@@ -26,7 +26,7 @@ const ctaUrl = import.meta.env.MAIN_CTA_URL ?? '/#demo';
         </span>
 
         <h1 class="hero__heading">
-          Reemplaza Excel y WhatsApp en tu <span class="hero__em">operación agrícola</span>.
+          Reemplaza Excel y WhatsApp en tu <span class="hero__em">operación agropecuaria</span>.
         </h1>
 
         <p class="hero__lead">
@@ -92,6 +92,7 @@ const ctaUrl = import.meta.env.MAIN_CTA_URL ?? '/#demo';
             decoding="async"
           />
         </div>
+        <p class="hero__example-note">Datos de ejemplo</p>
 
         <FloatChip
           icon="lucide:check"
@@ -414,6 +415,13 @@ const ctaUrl = import.meta.env.MAIN_CTA_URL ?? '/#demo';
     position: relative;
     background: transparent;
     transform: rotateY(-6deg) rotateX(2deg);
+  }
+  .hero__example-note {
+    margin: 12px 0 0;
+    font-size: 11px;
+    line-height: 1.4;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.6);
   }
   .hero__frame img {
     display: block;

@@ -26,12 +26,15 @@
 const PRODUCT = 'terracore';
 
 // Stable codes persisted in leads.operation_size; the labels are the UI copy.
-// ContactForm.astro renders its radios from this list and each plan in PLANS
-// (src/utils/constants.ts) points at one of these codes.
+// ContactForm.astro renders its radios from this list. These are operation
+// sizes, not plans: Semilla and Profesional (src/utils/constants.ts) point at
+// 'small' and 'medium'. 'large' stays so the codes already stored in the shared
+// table remain valid and bigger operations can still ask for a diagnosis; no
+// plan maps to it.
 export const OPERATION_SIZES = [
   { value: 'small', label: 'Pequeña (1 sede, hasta 5 personas)' },
   { value: 'medium', label: 'Mediana (hasta 5 sedes, hasta 10 personas)' },
-  { value: 'large', label: 'Grande (varias sedes o grupo empresarial)' },
+  { value: 'large', label: 'Más grande (más de 5 sedes o más de 10 personas)' },
 ] as const;
 export type OperationSize = (typeof OPERATION_SIZES)[number]['value'];
 

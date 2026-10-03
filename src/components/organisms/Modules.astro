@@ -40,7 +40,7 @@ const modules: Array<{
   },
   {
     num: '04',
-    name: 'Una aspersora dañada en fumigación cuesta más que el plan anual',
+    name: 'Una aspersora dañada en fumigación cuesta más que un mes de plan',
     icon: 'lucide:wrench',
     desc: 'Desde el plan Profesional, registra el estado de cada equipo, la fecha de su último mantenimiento y cuánto costó. Una aspersora dañada en época de fumigación cuesta más que cualquier plan.',
     table: {
@@ -97,7 +97,7 @@ const modules: Array<{
           </div>
           <p class="bento-tile__desc">
             Sabe qué está pasando en tu finca antes de salir de la casa. Animales activos, alertas
-            urgentes, producción del mes y costos, todo en una sola pantalla para tomar decisiones
+            urgentes, producción del mes e insumos, todo en una sola pantalla para tomar decisiones
             con información real, no con memoria.
           </p>
         </div>
@@ -139,6 +139,7 @@ const modules: Array<{
               <div class="demo-mini__sub">requieren atención</div>
             </div>
           </div>
+          <p class="example-note example-note--on-dark">Datos de ejemplo</p>
         </div>
       </div>
 
@@ -157,6 +158,7 @@ const modules: Array<{
             </div>
             <div class="bento-preview">
               <table class="mini-table">
+                <caption class="example-note">Datos de ejemplo</caption>
                 <thead>
                   <tr>
                     {m.table.cols.map((col) => (
@@ -203,6 +205,7 @@ const modules: Array<{
         </div>
         <div class="bento-preview">
           <table class="mini-table">
+            <caption class="example-note">Datos de ejemplo</caption>
             <thead><tr><th>Animal</th><th>Vacuna</th><th>Fecha</th><th>Veterinario</th></tr></thead>
             <tbody>
               <tr
@@ -222,10 +225,11 @@ const modules: Array<{
           <Eyebrow num="07">Integrado</Eyebrow>
           <h3 class="bento-integration__title">Una acción. Todo el sistema al día.</h3>
           <p class="bento-integration__desc">
-            Los módulos no son aislados: cuando aplicas un tratamiento, TerraCore descuenta el
-            insumo, agenda el refuerzo y actualiza el estado de salud del animal. Una acción, todo
-            el sistema al día. Así eliminas el doble trabajo, los errores de transcripción y la
-            información que vive en la cabeza de una sola persona.
+            Los módulos no son aislados: cuando registras una vacuna, TerraCore descuenta el insumo
+            que usaste, y si anotas la fecha de la próxima dosis, te avisa antes de que llegue y la
+            muestra en el calendario. Una acción, todo el sistema al día. Así eliminas el doble
+            trabajo, los errores de transcripción y la información que vive en la cabeza de una sola
+            persona.
           </p>
         </div>
         <div class="bento-integration__flow">
@@ -240,7 +244,7 @@ const modules: Array<{
               <span class="flow-row__val">−1 dosis</span>
             </div>
             <div class="flow-row flow-row--dashed">
-              <span>Próximo refuerzo</span>
+              <span>Alerta de próxima dosis</span>
               <span class="flow-row__val">14 may</span>
             </div>
           </div>
@@ -255,7 +259,7 @@ const modules: Array<{
               <span>Alerta automática al administrador</span>
             </div>
             <div class="flow-row flow-row--dashed">
-              <span>Pedido programado sin urgencia</span>
+              <span>Visible en el panel de control</span>
             </div>
           </div>
 
@@ -266,10 +270,10 @@ const modules: Array<{
             </div>
             <div class="flow-arrow">↓</div>
             <div class="flow-row flow-row--dashed">
-              <span>Costo por lote calculado</span>
+              <span>Insumos y horas guardados en el lote</span>
             </div>
             <div class="flow-row flow-row--dashed">
-              <span>Rentabilidad visible en el dashboard</span>
+              <span>Producción de los últimos 6 meses en el panel</span>
             </div>
           </div>
         </div>
@@ -414,6 +418,22 @@ const modules: Array<{
   }
   .bento-tile--salud .bento-preview {
     margin-top: 0;
+  }
+
+  /* Label for illustrative sample data */
+  .example-note {
+    caption-side: bottom;
+    flex: 1 1 100%;
+    margin: 0;
+    padding: 6px 12px;
+    font-size: 11px;
+    line-height: 1.4;
+    text-align: right;
+    color: var(--color-text-muted);
+  }
+  .example-note--on-dark {
+    padding: 0;
+    color: rgba(255, 255, 255, 0.6);
   }
 
   /* Demo mini widget */

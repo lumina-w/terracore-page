@@ -12,7 +12,9 @@ import { BENEFITS, FAQ, IMPACT_ROWS, PLANS } from './constants';
 //   sedes:    backend/facilities/views.py (FACILITY_LIMITS)
 //   usuarios: backend/accounts/views.py (limit 5 / 10)
 //   roles:    backend/accounts/serializers_users.py (_validate_role_for_plan)
-//   export:   backend/exports/views.py (IsProfessionalOrEnterprise)
+//   export:   backend/exports/views.py (Semilla gets 403; CSV export with approval is Profesional only here)
+//   offline:  front lib/db.ts + sync (every module but auth and payments), audit Anexo 05
+//   billing:  backend/billing/services.py (monthly 30-day cycle only; no annual plans, discounts or invoices)
 
 const read = (relative: string) =>
   readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8');
@@ -39,8 +41,22 @@ describe('plan limits and roles', () => {
     expect(text).toContain('Colaborador');
   });
 
-  it('Enterprise: usuarios y sedes ilimitados', () => {
-    expect(featureText('Enterprise')).toContain('Usuarios y sedes ilimitados');
+  it('sells only Semilla and Profesional, with no Enterprise anywhere customers can read', () => {
+    expect(PLANS.map((p) => p.name)).toEqual(['Semilla', 'Profesional']);
+    const visible = [
+      JSON.stringify([PLANS, FAQ, BENEFITS, IMPACT_ROWS]),
+      read('public/llms.txt'),
+      read('src/pages/index.astro'),
+      read('src/pages/terminos.astro'),
+      read('src/pages/privacidad.astro'),
+      read('src/pages/habeas-data.astro'),
+      read('src/components/organisms/Pricing.astro'),
+      read('src/components/organisms/SecuritySection.astro'),
+      read('src/components/organisms/Benefits.astro'),
+      read('src/components/ContactForm.astro'),
+    ].join('\n');
+    expect(visible).not.toMatch(/enterprise/i);
+    expect(visible).not.toMatch(/10\.000\.000|10000000/);
   });
 
   it('never states the old Profesional limits (3 sedes, 15 usuarios)', () => {
@@ -51,7 +67,8 @@ describe('plan limits and roles', () => {
   it('each plan CTA preselects the operation size that matches its limits', () => {
     expect(plan('Semilla').operationSize).toBe('small');
     expect(plan('Profesional').operationSize).toBe('medium');
-    expect(plan('Enterprise').operationSize).toBe('large');
+    // 'large' is an operation size kept for stored leads, not a plan.
+    expect(PLANS.map((p) => p.operationSize)).not.toContain('large');
 
     const label = (value: string) => OPERATION_SIZES.find((s) => s.value === value)?.label ?? '';
     expect(label('small')).toMatch(/1 sede.*5 personas/);
@@ -61,7 +78,6 @@ describe('plan limits and roles', () => {
   it('keeps the agreed monthly prices', () => {
     expect(plan('Semilla').priceMain).toBe('COP $2.500.000');
     expect(plan('Profesional').priceMain).toBe('COP $5.000.000');
-    expect(plan('Enterprise').priceMain).toBe('COP $10.000.000');
   });
 });
 
@@ -78,7 +94,6 @@ describe('modules by plan', () => {
     expect(featureText('Profesional')).toContain('Herramientas');
     expect(featureText('Profesional')).toContain('Exportación CSV por módulo, con aprobación');
     expect(featureText('Profesional')).toContain('Proveedores y compras');
-    expect(featureText('Enterprise')).toContain('registro de pérdidas');
   });
 
   it('does not sell an "advanced dashboard": the dashboard is the same in every plan', () => {
@@ -109,20 +124,90 @@ describe('trial and cancellation', () => {
   });
 });
 
-describe('data retention text is the same in the landing and the legal pages', () => {
+describe('data after cancelling: read-only, no export or deadline promised', () => {
   const faqRetention = FAQ.find((f) => f.q.includes('dejo de usar TerraCore'));
 
-  it('FAQ and SecuritySection say 90 days, not 48 hours', () => {
+  it('FAQ and SecuritySection say read-only and promise no export window', () => {
     const security = read('src/components/organisms/SecuritySection.astro');
-    expect(faqRetention?.a).toMatch(/90 días/);
-    expect(security).toMatch(/90\s+días/);
-    expect(faqRetention?.a).not.toMatch(/48/);
-    expect(security).not.toMatch(/48\s*(h|horas)/);
+    expect(faqRetention?.a).toMatch(/solo lectura/);
+    expect(security).toMatch(/solo lectura/);
+    expect(faqRetention?.a).not.toMatch(/export|descarg|90|noventa/i);
+    expect(security).not.toMatch(/90\s+días|descarga todo|descargar todo/i);
   });
 
-  it('Términos and Privacidad say noventa (90) días', () => {
-    expect(read('src/pages/terminos.astro')).toMatch(/noventa \(90\)\s+días/);
-    expect(read('src/pages/privacidad.astro')).toMatch(/noventa \(90\)\s+días/);
+  it('Términos and Privacidad do not promise a 90-day download after closing the account', () => {
+    for (const page of ['src/pages/terminos.astro', 'src/pages/privacidad.astro']) {
+      const text = read(page);
+      expect(text, page).not.toMatch(/noventa \(90\)|90 días/);
+      expect(text, page).toMatch(/solo lectura/);
+    }
+  });
+
+  it('Semilla never promises export; CSV export with approval is Profesional only', () => {
+    expect(featureText('Semilla')).not.toMatch(/export/i);
+    const everything =
+      JSON.stringify([FAQ, BENEFITS]) + read('src/components/organisms/SecuritySection.astro');
+    expect(everything).not.toMatch(/export[^.]*(Semilla|todos los planes)/i);
+    expect(read('src/components/organisms/Benefits.astro')).toMatch(
+      /plan Profesional, exporta a CSV/,
+    );
+  });
+});
+
+describe('offline and billing claims match the product', () => {
+  it('the offline FAQ lists what does need internet and no longer says Cultivos or Finanzas do', () => {
+    const faq = FAQ.find((f) => f.q.includes('buena señal'));
+    expect(faq?.a).not.toMatch(/requieren conexión/);
+    expect(faq?.a).toMatch(/iniciar sesión/);
+    expect(faq?.a).toMatch(/pagar/);
+    expect(read('public/llms.txt')).not.toMatch(
+      /Cultivos, Finanzas, Sedes y el dashboard requieren/,
+    );
+  });
+
+  it('nobody says that paying by card is the only thing that needs internet', () => {
+    const everything =
+      JSON.stringify([FAQ, BENEFITS]) + read('src/components/organisms/SecuritySection.astro');
+    expect(everything).not.toMatch(/lo único que necesita internet/i);
+  });
+
+  it('Términos describe only the monthly 30-day cycle: no annual billing, discounts or DIAN invoices', () => {
+    const terms = read('src/pages/terminos.astro');
+    expect(terms).not.toMatch(/\banual(es)?\b|Decreto 358|NIIF/i);
+    expect(terms).not.toMatch(/\bDIAN\b/);
+    expect(terms).toMatch(/30 días/);
+  });
+
+  it('Privacidad names Brevo and not Gmail as the transactional email provider', () => {
+    const privacy = read('src/pages/privacidad.astro');
+    expect(privacy).toContain('Brevo');
+    expect(privacy).not.toMatch(/gmail/i);
+  });
+
+  it('Términos use the product role names', () => {
+    const terms = read('src/pages/terminos.astro');
+    expect(terms).toMatch(/Operario/);
+    expect(terms).not.toMatch(/readonly|operador/i);
+  });
+
+  it('Modules no longer claims scheduled orders, automatic refuerzos or dashboard profitability', () => {
+    const modules = read('src/components/organisms/Modules.astro');
+    expect(modules).not.toMatch(
+      /Pedido programado|agenda el refuerzo|actualiza el estado de salud|Rentabilidad visible|Costo por lote calculado|plan anual/,
+    );
+    expect(modules).toMatch(/Datos de ejemplo/);
+  });
+
+  it('SecuritySection does not promise a nightly backup', () => {
+    expect(read('src/components/organisms/SecuritySection.astro')).not.toMatch(
+      /copia de seguridad|cada noche|respaldo/i,
+    );
+  });
+
+  it('no copy names "animales en tratamiento" alerts or "sin términos en inglés"', () => {
+    const everything =
+      JSON.stringify([BENEFITS, FAQ]) + read('src/components/organisms/Showcase.astro');
+    expect(everything).not.toMatch(/animales en tratamiento|sin términos en inglés/i);
   });
 });
 
@@ -155,6 +240,8 @@ describe('crops named in the landing', () => {
 describe('public text files', () => {
   it('llms.txt restates the current limits and none of the removed claims', () => {
     const llms = read('public/llms.txt');
+    expect(llms).not.toMatch(/enterprise/i);
+    expect(llms).not.toMatch(/\bDIAN\b|NIIF/);
     expect(llms).toMatch(/hasta 5 sedes/);
     expect(llms).toMatch(/hasta 10 usuarios/);
     expect(llms).not.toMatch(

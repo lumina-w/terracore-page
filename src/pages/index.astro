@@ -5,6 +5,9 @@ import LandingTemplate from '@templates/LandingTemplate.astro';
 import { FAQ } from '@utils/constants';
 import dashboardScreenshot from '../assets/screens/dashboard-2.webp';
 
+// Origin the site is built for (PUBLIC_SITE_URL), so the structured data follows the
+// canonical host instead of a hardcoded one.
+const site = new URL(Astro.site ?? 'https://www.terracoreapp.co').origin;
 const dashboardImage = await getImage({ src: dashboardScreenshot, width: 900 });
 
 const jsonLd = JSON.stringify([
@@ -12,8 +15,8 @@ const jsonLd = JSON.stringify([
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'TerraCore',
-    url: 'https://terracoreapp.co',
-    logo: 'https://terracoreapp.co/logo.ico',
+    url: site,
+    logo: `${site}/logo.ico`,
     description:
       'TerraCore ayuda a productores y administradores de finca a reducir pérdidas, controlar costos y tomar decisiones con datos reales. Funciona sin internet. Diseñada para el campo colombiano.',
     address: {
@@ -34,7 +37,7 @@ const jsonLd = JSON.stringify([
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'TerraCore',
-    url: 'https://terracoreapp.co',
+    url: site,
     description:
       'TerraCore ayuda a productores y administradores de finca a reducir pérdidas, controlar costos y tomar decisiones con datos reales. Funciona sin internet. Diseñada para el campo colombiano.',
     inLanguage: 'es-CO',
@@ -45,28 +48,28 @@ const jsonLd = JSON.stringify([
     name: 'TerraCore',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web, Android, iOS',
-    url: 'https://terracoreapp.co',
+    url: site,
     description:
       'Plataforma de gestión agroindustrial para reducir pérdidas, controlar costos y decidir con datos reales. Centraliza animales, salud, producción, insumos y finanzas de la finca en un solo lugar. Funciona sin internet y está diseñada para el campo colombiano.',
     inLanguage: 'es-CO',
-    image: 'https://terracoreapp.co/terracore.jpg',
-    screenshot: `https://terracoreapp.co${dashboardImage.src}`,
+    image: `${site}/terracore.jpg`,
+    screenshot: `${site}${dashboardImage.src}`,
     cancellationNoticeRequired: 'P30D',
     provider: {
       '@type': 'Organization',
       name: 'TerraCore',
-      url: 'https://terracoreapp.co',
+      url: site,
     },
     offers: [
       {
         '@type': 'AggregateOffer',
         lowPrice: '2500000',
-        highPrice: '10000000',
+        highPrice: '5000000',
         priceCurrency: 'COP',
-        offerCount: 3,
+        offerCount: 2,
         description:
-          'Tres planes mensuales desde COP $2.500.000/mes según el tamaño de la operación.',
-        url: 'https://terracoreapp.co/#precios',
+          'Dos planes mensuales desde COP $2.500.000/mes según el tamaño de la operación.',
+        url: `${site}/#precios`,
       },
       {
         '@type': 'Offer',
@@ -75,7 +78,7 @@ const jsonLd = JSON.stringify([
         price: '2500000',
         category: 'subscription',
         implementationTime: 'PT24H',
-        url: 'https://terracoreapp.co/#precios',
+        url: `${site}/#precios`,
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
           priceCurrency: 'COP',
@@ -90,25 +93,11 @@ const jsonLd = JSON.stringify([
         price: '5000000',
         category: 'subscription',
         implementationTime: 'P5D',
-        url: 'https://terracoreapp.co/#precios',
+        url: `${site}/#precios`,
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
           priceCurrency: 'COP',
           price: '5000000',
-          billingDuration: 'P1M',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Plan Enterprise',
-        priceCurrency: 'COP',
-        price: '10000000',
-        category: 'subscription',
-        url: 'https://terracoreapp.co/#precios',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          priceCurrency: 'COP',
-          price: '10000000',
           billingDuration: 'P1M',
         },
       },

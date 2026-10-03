@@ -100,31 +100,6 @@ export const PLANS: Plan[] = [
     featured: true,
     operationSize: 'medium',
   },
-  {
-    name: 'Enterprise',
-    desc: 'Para empresas con múltiples sedes, grupos empresariales y cooperativas.',
-    priceMain: 'COP $10.000.000',
-    priceSub: '/mes',
-    priceIsLabel: false,
-    priceNote: '* Precio base · plan personalizado según tu operación',
-    features: [
-      'Visibilidad consolidada de toda tu operación multifinca',
-      'Todo lo de Profesional +',
-      'Todos los módulos (incluida Finanzas avanzada)',
-      'Finanzas Enterprise: registro de pérdidas por causa (enfermedad, mortalidad, desperdicio) dentro del P&L',
-      'Reportes a medida y API',
-      'Base para integración DIAN/NIIF',
-      'Usuarios y sedes ilimitados',
-      'Soporte prioritario: respuesta en máximo 24 h',
-      'Implementación dedicada: onboarding con el equipo',
-      'Revisiones trimestrales de optimización y roadmap',
-      'Plazo de implementación personalizado',
-    ],
-    cta: 'Quiero el plan Enterprise',
-    ctaHref: '/#demo',
-    featured: false,
-    operationSize: 'large',
-  },
 ];
 
 export interface ImpactRow {
@@ -169,22 +144,22 @@ export const BENEFITS: Benefit[] = [
   {
     icon: 'lucide:users',
     title: 'Pensado para varios roles',
-    desc: 'El administrador gestiona usuarios, sedes y suscripción. El operario registra en el campo. El colaborador consulta (planes Profesional y Enterprise). Todos sobre la misma información.',
+    desc: 'El administrador gestiona usuarios, sedes y suscripción. El operario registra en el campo. El colaborador consulta (plan Profesional). Todos sobre la misma información.',
   },
   {
     icon: 'lucide:bar-chart-2',
     title: 'Decisiones con datos reales',
-    desc: 'Producción por mes, consumo de insumos por lote y, en Profesional y Enterprise, costo y margen por lote. Lo que antes era suposición, ahora es un número.',
+    desc: 'Producción por mes, consumo de insumos por lote y, en Profesional, costo y margen por lote. Lo que antes era suposición, ahora es un número.',
   },
   {
     icon: 'lucide:alert-circle',
     title: 'Nada se te pasa',
-    desc: 'Vacunas que vencen, stock bajo, animales en tratamiento. La alerta llega antes de que sea un problema.',
+    desc: 'Vacunas que vencen, stock bajo, animales enfermos. La alerta llega antes de que sea un problema.',
   },
   {
     icon: 'lucide:leaf',
     title: 'En español, para el campo',
-    desc: 'Sin jerga técnica. Sin términos en inglés. Hablamos de lotes, dosis, kilos y unidades, como en tu finca.',
+    desc: 'Sin jerga técnica. Hablamos de lotes, dosis, kilos y unidades, como en tu finca.',
   },
   {
     icon: 'lucide:handshake',
@@ -204,7 +179,7 @@ export interface FaqItem {
 export const FAQ: FaqItem[] = [
   {
     q: '¿Cuánto tiempo toma implementar TerraCore?',
-    a: 'Depende del plan. En Semilla arrancas en 24 horas: importas tu inventario desde Excel, defines usuarios y empiezas a registrar. En Profesional toma de 3 a 5 días, con sesiones de onboarding y migración de tus historiales. En Enterprise el despliegue es personalizado según el número de sedes e integraciones que necesites.',
+    a: 'Depende del plan. En Semilla arrancas en 24 horas: importas tu inventario desde Excel, defines usuarios y empiezas a registrar. En Profesional toma de 3 a 5 días, con sesiones de onboarding y migración de tus historiales.',
   },
   {
     q: '¿Cuánto cuesta?',
@@ -212,7 +187,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: '¿Qué diferencia hay entre los planes?',
-    a: 'Semilla (1 sede, 5 usuarios) cubre animales, cultivos, salud animal, producción, insumos, dashboard y finanzas de solo lectura (resumen del mes, histórico y patrimonio estimado). Profesional (hasta 5 sedes, hasta 10 usuarios) suma herramientas, exportación CSV, costos y rentabilidad por lote, proveedores y compras, y el rol Colaborador de solo consulta. Enterprise añade sedes y usuarios ilimitados, registro de pérdidas, vista consolidada multifinca, reportes a medida, API y soporte prioritario. Ves solo los módulos de tu operación (ganadera, agrícola o mixta). El detalle completo está en la sección de Planes.',
+    a: 'Semilla (1 sede, 5 usuarios) cubre animales, cultivos, salud animal, producción, insumos, dashboard y finanzas de solo lectura (resumen del mes, histórico y patrimonio estimado). Profesional (hasta 5 sedes, hasta 10 usuarios) suma herramientas, exportación CSV con aprobación, costos y rentabilidad por lote, proveedores y compras, y el rol Colaborador de solo consulta. Ves solo los módulos de tu operación (ganadera, agrícola o mixta). El detalle completo está en la sección de Planes.',
   },
   {
     q: '¿Puedo cancelar en cualquier momento?',
@@ -220,11 +195,11 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: '¿Funciona si en mi finca no hay buena señal?',
-    a: 'Sí, en los módulos de campo. Animales, Salud Animal, Producción, Insumos y Herramientas guardan lo que registres sin internet y sincronizan cuando vuelva la señal; mientras tanto quedan guardados en tu dispositivo. Cultivos, Finanzas, Sedes y el dashboard requieren conexión.',
+    a: 'Sí. Animales, Cultivos, Salud Animal, Producción, Insumos, Sedes, Finanzas y el dashboard funcionan sin internet (y Herramientas, en el plan Profesional): lo que registres queda guardado en tu dispositivo y se sincroniza cuando vuelva la señal. Lo que sí necesita conexión es iniciar sesión, crear la cuenta, cambiar la contraseña, pagar y activar una licencia. La primera vez que abres TerraCore en un dispositivo también necesitas internet.',
   },
   {
     q: '¿Puedo migrar desde Excel?',
-    a: 'Sí. Tenemos plantillas de importación CSV para animales, cultivos, insumos, herramientas (planes Profesional y Enterprise), producción e historiales sanitarios. La migración está incluida en planes Profesional y Enterprise. En Semilla te damos las plantillas y lo haces tú mismo.',
+    a: 'Sí. Tenemos plantillas de importación CSV para animales, cultivos, insumos, herramientas (plan Profesional), producción e historiales sanitarios. La migración está incluida en el plan Profesional. En Semilla te damos las plantillas y lo haces tú mismo.',
   },
   {
     q: '¿Qué tipos de finca soporta?',
@@ -244,7 +219,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: '¿Qué pasa con mis datos si dejo de usar TerraCore?',
-    a: 'Puedes descargar un export completo en CSV durante los 90 días siguientes al cierre de la cuenta. Después borramos tu información de nuestros servidores. Sin trampas, sin "datos rehén".',
+    a: 'Si cancelas, tu cuenta pasa a modo de solo lectura y tus datos se conservan, no se borran. Si prefieres que los eliminemos, escríbenos a contact@luminaw.co y atendemos tu solicitud conforme a la Ley 1581 de 2012.',
   },
   {
     q: '¿El soporte es en español?',
