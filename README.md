@@ -43,7 +43,7 @@ Copiar `.env.example` y completar:
 ```env
 PUBLIC_GA_ID=G-XXXXXXXXXX        # Google Analytics 4 (opcional; tracking desactivado si está vacío)
 MAIN_CTA_URL=/#demo                      # URL destino de los botones CTA (default /#demo)
-PUBLIC_SITE_URL=https://www.terracoreapp.co  # URL canónica del sitio (default https://www.terracoreapp.co)
+PUBLIC_SITE_URL=https://terracoreapp.co  # URL canónica del sitio (default https://terracoreapp.co)
 CONTACT_WHATSAPP=573108283088            # Número de WhatsApp de contacto, solo dígitos (default 573108283088)
 ```
 
