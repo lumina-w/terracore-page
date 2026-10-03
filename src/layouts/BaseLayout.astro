@@ -24,7 +24,7 @@ const {
   noindex = false,
 } = Astro.props;
 
-const siteBase = Astro.site ?? 'https://terracoreapp.co';
+const siteBase = Astro.site ?? 'https://www.terracoreapp.co';
 const canonicalURL = new URL(Astro.url.pathname, siteBase);
 const ogImageURL = new URL(ogImage, siteBase);
 const gaId = import.meta.env.PUBLIC_GA_ID;

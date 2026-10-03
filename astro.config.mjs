@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 
 // Config runs in Node at build time, not through Vite, so it reads process.env
 // directly rather than import.meta.env.
-const SITE_URL = process.env.PUBLIC_SITE_URL || 'https://terracoreapp.co';
+const SITE_URL = process.env.PUBLIC_SITE_URL || 'https://www.terracoreapp.co';
 
 export default defineConfig({
   output: 'static',
