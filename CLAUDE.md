@@ -82,7 +82,7 @@ Vercel Web Analytics and Speed Insights render as the `<Analytics />` and `<Spee
 
 - `PUBLIC_GA_ID` — GA4 measurement ID (optional; tracking disabled if absent)
 - `MAIN_CTA_URL` — primary CTA href (falls back to `/#demo` if absent)
-- `PUBLIC_SITE_URL` — canonical site URL, read at build time in `astro.config.mjs` (falls back to `https://www.terracoreapp.co` if absent; the apex redirects to www)
+- `PUBLIC_SITE_URL` — canonical site URL, read at build time in `astro.config.mjs` (falls back to `https://terracoreapp.co` if absent; the apex is the canonical host, www also resolves but is not canonical)
 - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` — server-only, read by `api/lead.ts`; set them in Vercel **Production only**, pointing at the shared production Supabase project (it answers 500 without them in production). Never set them for Preview: stg has no database, and the function refuses to store outside production anyway
 - `BREVO_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`: server-only, the lead email notification via Brevo; optional (missing ones skip the email, not the lead). `CONTACT_FROM` must be a Brevo-verified sender
 - `CONTACT_WHATSAPP` — contact WhatsApp number, digits only with country code, no `+` (falls back to `573108283088` if absent). Single source of truth is `WHATSAPP_NUMBER`/`waLink()` in `src/utils/constants.ts`, consumed by `ContactForm.astro`, `Footer.astro`, `WhatsAppFloat.astro` and the three legal pages, so the number is never hardcoded per-component.

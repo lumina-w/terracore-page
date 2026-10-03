@@ -7,7 +7,7 @@ import dashboardScreenshot from '../assets/screens/dashboard-2.webp';
 
 // Origin the site is built for (PUBLIC_SITE_URL), so the structured data follows the
 // canonical host instead of a hardcoded one.
-const site = new URL(Astro.site ?? 'https://www.terracoreapp.co').origin;
+const site = new URL(Astro.site ?? 'https://terracoreapp.co').origin;
 const dashboardImage = await getImage({ src: dashboardScreenshot, width: 900 });
 
 const jsonLd = JSON.stringify([
@@ -78,6 +78,8 @@ const jsonLd = JSON.stringify([
         price: '2500000',
         category: 'subscription',
         implementationTime: 'PT24H',
+        availability: 'https://schema.org/InStock',
+        description: 'Prueba gratis de 14 días sin tarjeta, por tiempo limitado.',
         url: `${site}/#precios`,
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
@@ -93,6 +95,8 @@ const jsonLd = JSON.stringify([
         price: '5000000',
         category: 'subscription',
         implementationTime: 'P5D',
+        availability: 'https://schema.org/PreOrder',
+        description: 'Plan en preventa, con lista de espera.',
         url: `${site}/#precios`,
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
