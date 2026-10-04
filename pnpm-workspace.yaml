@@ -27,3 +27,11 @@ overrides:
   # devalue (GHSA advisories: shared-memory serialization, quadratic strings,
   # stringifyAsync, sparse arrays), reaches us only through astro.
   'devalue@<5.9.3': '>=5.9.3 <6'
+# braces (GHSA-vfj7-8cjw-p6xm), stack exhaustion on deeply nested patterns.
+# The advisory lists >=3.0.4 as patched, but npm has no such release (latest is
+# 3.0.3), so no override can fix it. It reaches us only through tailwindcss,
+# a build-time tool that never runs on user input. Remove this entry once a
+# patched braces is published.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-vfj7-8cjw-p6xm
