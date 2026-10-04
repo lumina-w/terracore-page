@@ -2,6 +2,8 @@
 
 Landing page de **TerraCore** — plataforma colombiana de gestión agroindustrial para fincas medianas. Construida con Astro 7, Tailwind v3, sin framework de UI.
 
+> Última actualización: 2026-10-04
+
 ---
 
 ## Stack
