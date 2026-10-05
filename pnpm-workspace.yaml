@@ -24,3 +24,7 @@ overrides:
   'fast-uri@<3.1.5': '>=3.1.5'
   # undici (GHSA-4cwx-7wf7-3272), cross-user information disclosure.
   'undici@<7.29.0': '>=7.29.0'
+  # http-cache-semantics (GHSA-ch52-4w7c-c8xp), max-stale handling can disclose
+  # cross-user cached responses. Reaches us only through astro; 4.2.1 is the first
+  # patched release. Drop once astro moves off 4.2.0.
+  'http-cache-semantics@<4.2.1': '>=4.2.1'
