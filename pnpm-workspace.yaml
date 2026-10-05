@@ -28,3 +28,6 @@ overrides:
   # cross-user cached responses. Reaches us only through astro; 4.2.1 is the first
   # patched release. Drop once astro moves off 4.2.0.
   'http-cache-semantics@<4.2.1': '>=4.2.1'
+  # devalue (GHSA advisories: shared-memory serialization, quadratic strings,
+  # stringifyAsync, sparse arrays), reaches us only through astro.
+  'devalue@<5.9.3': '>=5.9.3 <6'
