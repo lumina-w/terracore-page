@@ -112,8 +112,6 @@ export const PLANS: Plan[] = [
       'Todo lo de Profesional +',
       'Todos los módulos (incluida Finanzas avanzada)',
       'Finanzas Enterprise: registro de pérdidas por causa (enfermedad, mortalidad, desperdicio) dentro del P&L',
-      'Reportes a medida y API',
-      'Base para integración DIAN/NIIF',
       'Usuarios y sedes ilimitados',
       'Soporte prioritario: respuesta en máximo 24 h',
       'Implementación dedicada: onboarding con el equipo',
@@ -212,7 +210,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: '¿Qué diferencia hay entre los planes?',
-    a: 'Semilla (1 sede, 5 usuarios) cubre animales, cultivos, salud animal, producción, insumos, dashboard y finanzas de solo lectura (resumen del mes, histórico y patrimonio estimado). Profesional (hasta 5 sedes, hasta 10 usuarios) suma herramientas, exportación CSV, costos y rentabilidad por lote, proveedores y compras, y el rol Colaborador de solo consulta. Enterprise añade sedes y usuarios ilimitados, registro de pérdidas, vista consolidada multifinca, reportes a medida, API y soporte prioritario. Ves solo los módulos de tu operación (ganadera, agrícola o mixta). El detalle completo está en la sección de Planes.',
+    a: 'Semilla (1 sede, 5 usuarios) cubre animales, cultivos, salud animal, producción, insumos, dashboard y finanzas de solo lectura (resumen del mes, histórico y patrimonio estimado). Profesional (hasta 5 sedes, hasta 10 usuarios) suma herramientas, exportación CSV, costos y rentabilidad por lote, proveedores y compras, y el rol Colaborador de solo consulta. Enterprise añade sedes y usuarios ilimitados, registro de pérdidas, vista consolidada multifinca y soporte prioritario. Ves solo los módulos de tu operación (ganadera, agrícola o mixta). El detalle completo está en la sección de Planes.',
   },
   {
     q: '¿Puedo cancelar en cualquier momento?',
@@ -220,7 +218,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: '¿Funciona si en mi finca no hay buena señal?',
-    a: 'Sí, en los módulos de campo. Animales, Salud Animal, Producción, Insumos y Herramientas guardan lo que registres sin internet y sincronizan cuando vuelva la señal; mientras tanto quedan guardados en tu dispositivo. Cultivos, Finanzas, Sedes y el dashboard requieren conexión.',
+    a: 'Sí. Todos los módulos guardan lo que registres sin internet y sincronizan cuando vuelva la señal; mientras tanto quedan guardados en tu dispositivo. Lo único que necesita conexión es pagar con tarjeta.',
   },
   {
     q: '¿Puedo migrar desde Excel?',
