@@ -31,3 +31,15 @@ overrides:
   # devalue (GHSA advisories: shared-memory serialization, quadratic strings,
   # stringifyAsync, sparse arrays), reaches us only through astro.
   'devalue@<5.9.3': '>=5.9.3 <6'
+  # source-map-js (GHSA-wq5f-xc86-pv6w), event-loop denial of service; reaches us
+  # only through astro>magicast.
+  'source-map-js@<1.2.2': '>=1.2.2'
+  # compression, memory denial of service; reaches us only through serve (E2E
+  # static server).
+  'compression@<1.8.2': '>=1.8.2'
+  # smol-toml, quadratic-time parse; reaches us only through astro.
+  'smol-toml@<1.8.1': '>=1.8.1'
+  # postcss-selector-parser, quadratic selector parsing; the vulnerable 6.x copies
+  # come only from tailwindcss and tailwindcss>postcss-nested, and 7.1.6 is the
+  # first patched release.
+  'postcss-selector-parser@<7.1.6': '>=7.1.6'
