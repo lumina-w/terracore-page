@@ -28,6 +28,18 @@ overrides:
   # cross-user cached responses. Reaches us only through astro; 4.2.1 is the first
   # patched release. Drop once astro moves off 4.2.0.
   'http-cache-semantics@<4.2.1': '>=4.2.1'
+  # compression (high: denial of service via memory exhaustion), reaches us only
+  # through serve (devDependency, E2E preview server), which pins 1.8.1 exactly.
+  # Drop once serve depends on 1.8.2 or later.
+  'compression@<1.8.2': '>=1.8.2 <2'
+  # @emnapi/runtime and @emnapi/core: rolldown's wasm32 binding (via astro)
+  # depends on 2.0.0-beta.2, and pnpm then hands the same beta to the
+  # @napi-rs/wasm-runtime peer of @astrojs/check, whose language server fails
+  # to load with it ("this.bridge.setLastError is not a function"), breaking
+  # `astro check`. Every @napi-rs/wasm-runtime in the tree accepts ^1.7.1, so
+  # keep the stable 1.x line. Drop once the 2.0 line is stable.
+  '@emnapi/runtime': '^1.11.3'
+  '@emnapi/core': '^1.11.3'
   # devalue (GHSA advisories: shared-memory serialization, quadratic strings,
   # stringifyAsync, sparse arrays), reaches us only through astro.
   'devalue@<5.9.3': '>=5.9.3 <6'
