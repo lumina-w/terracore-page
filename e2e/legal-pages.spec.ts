@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Legal pages', () => {
-  for (const path of ['/terminos/', '/privacidad/', '/habeas-data/']) {
+  for (const path of ['/terminos/', '/privacidad/', '/habeas-data/', '/soporte/']) {
     test(`${path} renders with a 200 and a heading`, async ({ page }) => {
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);
