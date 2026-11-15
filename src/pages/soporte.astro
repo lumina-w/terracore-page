@@ -1,0 +1,174 @@
+---
+import LegalLayout from '@layouts/LegalLayout.astro';
+import { Icon } from 'astro-icon/components';
+import { WHATSAPP_NUMBER, WHATSAPP_DISPLAY, waLink } from '@utils/constants';
+
+const email = 'contact@luminaw.co';
+const whatsapp = waLink('Hola, necesito soporte con TerraCore');
+---
+
+<LegalLayout
+  title="Soporte · TerraCore"
+  description="Soporte de TerraCore: escríbenos por WhatsApp o correo, o llámanos. Atención humana en español para tu finca. Lúmina W, Antioquia, Colombia."
+>
+  <!-- ── Hero ── -->
+  <section class="terms-hero reveal">
+    <div class="container">
+      <span class="eyebrow"><span class="num">·</span><span class="dot"></span>Soporte</span>
+      <h1>¿Necesitas <span class="em">ayuda</span>?</h1>
+      <p>
+        Personas reales te responden en español. Escríbenos por el canal que prefieras y cuéntanos
+        qué pasó, desde qué módulo y, si puedes, con una captura de pantalla.
+      </p>
+      <div class="terms-meta">
+        <div class="item">
+          <div class="l">Canal más rápido</div>
+          <div class="v">WhatsApp</div>
+        </div>
+        <div class="item">
+          <div class="l">Horario</div>
+          <div class="v">Horario hábil</div>
+        </div>
+        <div class="item">
+          <div class="l">Idioma</div>
+          <div class="v">Español</div>
+        </div>
+        <div class="item">
+          <div class="l">Ubicación</div>
+          <div class="v">Antioquia, Colombia</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Contact channels ── -->
+  <section class="tldr-band reveal">
+    <div class="container">
+      <div class="tldr-head">
+        <h2>Datos de contacto.</h2>
+        <p class="hint">
+          Si tu cuenta está en el plan Enterprise, menciónalo al escribir: tienes soporte
+          prioritario con respuesta en máximo 24 horas.
+        </p>
+      </div>
+      <div class="tldr-grid">
+        <a
+          class="tldr-card support-card"
+          href={whatsapp}
+          target="_blank"
+          rel="noopener noreferrer"
+          onclick="window.trackEvent?.('click_whatsapp_support')"
+        >
+          <div class="card-icon">
+            <Icon name="simple-icons:whatsapp" width={18} height={18} aria-hidden="true" />
+          </div>
+          <h3>WhatsApp</h3>
+          <p>{WHATSAPP_DISPLAY}</p>
+          <span class="support-cta"
+            >Abrir chat <Icon
+              name="lucide:arrow-up-right"
+              width={14}
+              height={14}
+              aria-hidden="true"
+            /><span class="sr-only"> (abre en una pestaña nueva)</span></span
+          >
+        </a>
+        <a
+          class="tldr-card support-card"
+          href={`mailto:${email}?subject=${encodeURIComponent('Soporte TerraCore')}`}
+          onclick="window.trackEvent?.('click_email_support')"
+        >
+          <div class="card-icon">
+            <Icon name="lucide:mail" width={18} height={18} aria-hidden="true" />
+          </div>
+          <h3>Correo</h3>
+          <p>{email}</p>
+          <span class="support-cta"
+            >Escribir correo <Icon
+              name="lucide:arrow-right"
+              width={14}
+              height={14}
+              aria-hidden="true"
+            /></span
+          >
+        </a>
+        <a
+          class="tldr-card support-card"
+          href={`tel:+${WHATSAPP_NUMBER}`}
+          onclick="window.trackEvent?.('click_tel_support')"
+        >
+          <div class="card-icon">
+            <Icon name="lucide:phone" width={18} height={18} aria-hidden="true" />
+          </div>
+          <h3>Teléfono</h3>
+          <p>{WHATSAPP_DISPLAY}</p>
+          <span class="support-cta"
+            >Llamar <Icon
+              name="lucide:arrow-right"
+              width={14}
+              height={14}
+              aria-hidden="true"
+            /></span
+          >
+        </a>
+        <div class="tldr-card">
+          <div class="card-icon">
+            <Icon name="lucide:clipboard-list" width={18} height={18} aria-hidden="true" />
+          </div>
+          <h3>Qué incluir</h3>
+          <p>
+            El correo de tu cuenta, el módulo (animales, cultivos, insumos...), qué esperabas que
+            pasara y qué pasó.
+          </p>
+        </div>
+        <div class="tldr-card">
+          <div class="card-icon">
+            <Icon name="lucide:wifi-off" width={18} height={18} aria-hidden="true" />
+          </div>
+          <h3>¿Sin conexión?</h3>
+          <p>
+            TerraCore sigue funcionando sin internet y sincroniza al volver la señal. Escríbenos si
+            algo no se sincroniza.
+          </p>
+        </div>
+        <div class="tldr-card">
+          <div class="card-icon">
+            <Icon name="lucide:shield-check" width={18} height={18} aria-hidden="true" />
+          </div>
+          <h3>Tus datos</h3>
+          <p>
+            Nunca te pediremos tu contraseña. Para consultas sobre datos personales, revisa la{' '}
+            <a class="tc-link" href="/habeas-data/">política de Habeas Data</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</LegalLayout>
+
+<style>
+  .support-card {
+    display: flex;
+    flex-direction: column;
+    color: inherit;
+    text-decoration: none;
+  }
+  .support-card p {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .support-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+  .support-card:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+</style>
