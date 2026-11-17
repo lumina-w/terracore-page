@@ -36,8 +36,7 @@ const NAV_LINKS = [
     <div class="nav-cta">
       <Button
         href="https://app.terracoreapp.co/ingresar"
-        variant="tertiary"
-        size="sm"
+        variant="secondary"
         iconLeft="lucide:log-in"
         class="nav-login"
         onclick="window.trackEvent?.('click_login')"
@@ -86,10 +85,9 @@ const NAV_LINKS = [
   <div class="mobile-divider" aria-hidden="true"></div>
   <Button
     href="https://app.terracoreapp.co/ingresar"
-    variant="tertiary"
+    variant="secondary"
     fullWidth
     iconLeft="lucide:log-in"
-    class="mobile-link"
     onclick="window.trackEvent?.('click_login')"
   >
     Iniciar sesión
@@ -280,8 +278,7 @@ const NAV_LINKS = [
     flex-direction: column;
     gap: 2px;
   }
-  .mobile-links .mobile-link,
-  .mobile-drawer > .mobile-link {
+  .mobile-links .mobile-link {
     justify-content: flex-start;
   }
 
