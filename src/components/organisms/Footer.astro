@@ -2,7 +2,6 @@
 import Button from '@atoms/Button.astro';
 import Brand from '@molecules/Brand.astro';
 import { Icon } from 'astro-icon/components';
-import { WHATSAPP_NUMBER, WHATSAPP_DISPLAY, waLink } from '@utils/constants';
 
 const NAV_LINKS = [
   { href: '/', label: 'Inicio', icon: 'lucide:house' },
@@ -87,28 +86,6 @@ const LEGAL_LINKS = [
               onclick="window.trackEvent?.('click_email_footer')"
             >
               <span class="sr-only">Correo: </span>contact@luminaw.co
-            </Button>
-          </li>
-          <li>
-            <Button
-              href={`tel:+${WHATSAPP_NUMBER}`}
-              variant="tertiary"
-              size="sm"
-              iconLeft="lucide:phone"
-              onclick="window.trackEvent?.('click_tel_footer')"
-            >
-              <span class="sr-only">Teléfono: </span>{WHATSAPP_DISPLAY}
-            </Button>
-          </li>
-          <li>
-            <Button
-              href={waLink()}
-              variant="tertiary"
-              size="sm"
-              iconLeft="simple-icons:whatsapp"
-              onclick="window.trackEvent?.('click_whatsapp_footer')"
-            >
-              WhatsApp<span class="sr-only"> (abre en una pestaña nueva)</span>
             </Button>
           </li>
           <li class="foot-location">
