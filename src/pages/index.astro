@@ -61,11 +61,11 @@ const jsonLd = JSON.stringify([
       {
         '@type': 'AggregateOffer',
         lowPrice: '2500000',
-        highPrice: '10000000',
+        highPrice: '5000000',
         priceCurrency: 'COP',
-        offerCount: 3,
+        offerCount: 2,
         description:
-          'Tres planes mensuales desde COP $2.500.000/mes según el tamaño de la operación.',
+          'Semilla a COP $2.500.000/mes, disponible con 14 días de prueba sin tarjeta. Profesional a COP $5.000.000/mes, en preventa con lista de espera.',
         url: 'https://terracoreapp.co/#precios',
       },
       {
@@ -74,6 +74,7 @@ const jsonLd = JSON.stringify([
         priceCurrency: 'COP',
         price: '2500000',
         category: 'subscription',
+        availability: 'https://schema.org/InStock',
         implementationTime: 'PT24H',
         url: 'https://terracoreapp.co/#precios',
         priceSpecification: {
@@ -89,26 +90,13 @@ const jsonLd = JSON.stringify([
         priceCurrency: 'COP',
         price: '5000000',
         category: 'subscription',
+        availability: 'https://schema.org/PreOrder',
         implementationTime: 'P5D',
         url: 'https://terracoreapp.co/#precios',
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
           priceCurrency: 'COP',
           price: '5000000',
-          billingDuration: 'P1M',
-        },
-      },
-      {
-        '@type': 'Offer',
-        name: 'Plan Enterprise',
-        priceCurrency: 'COP',
-        price: '10000000',
-        category: 'subscription',
-        url: 'https://terracoreapp.co/#precios',
-        priceSpecification: {
-          '@type': 'UnitPriceSpecification',
-          priceCurrency: 'COP',
-          price: '10000000',
           billingDuration: 'P1M',
         },
       },

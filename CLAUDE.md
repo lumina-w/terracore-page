@@ -24,10 +24,10 @@ Typecheck, unit tests and E2E are all correctness gates. CI (`.github/workflows/
 
 ## Architecture
 
-Astro `static` output, no React, no adapter. "Static" describes how the HTML is produced (pre-rendered at build time, no per-request server render), not whether the page has forms or interactivity, `ContactForm.astro`'s `#demo` form is fully functional on a static page because it posts to `/api/lead`, a Vercel Function in the repo-root `api/` folder that Vercel deploys next to the static build with no Astro adapter (see Lead capture). All routes are fully static: `index.astro` (landing), `terminos.astro`, `privacidad.astro`, `habeas-data.astro`, `404.astro`. Deployed on Vercel as a plain static site; there is no Astro adapter configured and the app has zero `prerender = false` routes. Server code lives only in `api/` (Vercel Functions), outside Astro.
+Astro `static` output, no React, no adapter. "Static" describes how the HTML is produced (pre-rendered at build time, no per-request server render), not whether the page has forms or interactivity, `ContactForm.astro`'s `#demo` form is fully functional on a static page because it posts to `/api/lead`, a Vercel Function in the repo-root `api/` folder that Vercel deploys next to the static build with no Astro adapter (see Lead capture). All routes are fully static: `index.astro` (landing), `terminos.astro`, `privacidad.astro`, `habeas-data.astro`, `soporte.astro` (support contact page), `404.astro`. Deployed on Vercel as a plain static site; there is no Astro adapter configured and the app has zero `prerender = false` routes. Server code lives only in `api/` (Vercel Functions), outside Astro.
 
 **Render path:**
-`index.astro` → `BaseLayout.astro` (head, GA4, fonts, Header, Footer, skip link) → `LandingTemplate.astro` (assembles all sections) → organisms/molecules/atoms. Legal pages use `LegalLayout.astro`, which wraps `BaseLayout`.
+`index.astro` → `BaseLayout.astro` (head, GA4, fonts, Header, Footer, skip link) → `LandingTemplate.astro` (assembles all sections) → organisms/molecules/atoms. Legal pages and `/soporte/` use `LegalLayout.astro`, which wraps `BaseLayout`.
 
 **Section order** (LandingTemplate):
 Hero → Impacto → ProofStrip → Modules → Showcase → Benefits → MetricsBand → CaseStudies → Testimonials → SecuritySection → Pricing → FAQSection → CTAFooter. Deliberate conversion-funnel ordering: hook (Hero) → agitate the pain (Impacto) → quick trust signal (ProofStrip) → explain the solution (Modules) → show it (Showcase) → differentiators (Benefits) → social proof (Metrics/CaseStudies/Testimonials, placed right before the price ask) → address the security/trust objection (SecuritySection) → price (Pricing, now trust-primed) → mop up remaining objections (FAQSection) → close (CTAFooter). MetricsBand, CaseStudies and Testimonials are validation-stage placeholders hidden (`display:none`) until real data exists.
@@ -70,7 +70,7 @@ The `#demo` lead form (`ContactForm.astro`) is for commercial leads only; suppor
 
 It only stores when `VERCEL_ENV` is `production`. The Preview deployment (stg) and local runs have no database for now: they validate and answer 503 `storage_disabled`, and the form shows its error message. In production, without the Supabase variables it answers 500 and stores nothing. The JS runs a client-side honeypot (`bot-field`) and minimum-fill-time check first; the function checks the same honeypot again. Tests: `src/utils/lead-api.test.ts`. (A Brevo-backed waitlist endpoint used to live at `api/waitlist.ts`, removed as dead code.)
 
-All three `PLANS` CTAs (`Pricing.astro`) route to `/#demo` (unified funnel, all leads land in `public.leads` with `product = 'terracore'`). Each plan's `operationSize` field is an `OPERATION_SIZES` code, the value of one `operation_size` radio in `ContactForm.astro`; a delegated click listener on `.plans` (not the individual `.plan-cta` links, since the desktop-tablet breakpoint clones cards into an infinite slider) preselects that radio when a plan's CTA is clicked, so the demo request arrives pre-scoped to the plan the visitor was looking at.
+`PLANS` has two plans: Semilla (available, with the 14-day trial) and Profesional (presale with a waiting list, `badge: 'Preventa'`; its CTA joins the waiting list through the same form). There is no Enterprise plan. Both CTAs (`Pricing.astro`) route to `/#demo` (unified funnel, all leads land in `public.leads` with `product = 'terracore'`). Each plan's `operationSize` field is an `OPERATION_SIZES` code, the value of one `operation_size` radio in `ContactForm.astro`; one delegated click listener on `.plans` preselects that radio when a plan's CTA is clicked, so the demo request arrives pre-scoped to the plan the visitor was looking at. The cards stack on mobile and sit in two columns from 760px; there is no slider.
 
 A `WhatsAppFloat.astro` organism renders in `BaseLayout.astro`, so it appears on every page (landing, legal pages, 404): a fixed-position button linking to `waLink('Hola, estoy interesado en TerraCore')` from `constants.ts`.
 
@@ -85,7 +85,7 @@ Vercel Web Analytics and Speed Insights render as the `<Analytics />` and `<Spee
 - `PUBLIC_SITE_URL` — canonical site URL, read at build time in `astro.config.mjs` (falls back to `https://terracoreapp.co` if absent)
 - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` — server-only, read by `api/lead.ts`; set them in Vercel **Production only**, pointing at the shared production Supabase project (it answers 500 without them in production). Never set them for Preview: stg has no database, and the function refuses to store outside production anyway
 - `BREVO_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`: server-only, the lead email notification via Brevo; optional (missing ones skip the email, not the lead). `CONTACT_FROM` must be a Brevo-verified sender
-- `CONTACT_WHATSAPP` — contact WhatsApp number, digits only with country code, no `+` (falls back to `573108283088` if absent). Single source of truth is `WHATSAPP_NUMBER`/`waLink()` in `src/utils/constants.ts`, consumed by `ContactForm.astro`, `Footer.astro`, `WhatsAppFloat.astro` and the three legal pages, so the number is never hardcoded per-component.
+- `CONTACT_WHATSAPP`: contact WhatsApp number, digits only with country code, no `+` (falls back to `573108283088` if absent). Single source of truth is `WHATSAPP_NUMBER`/`waLink()` in `src/utils/constants.ts`, consumed by `ContactForm.astro`, `Footer.astro`, `WhatsAppFloat.astro`, the three legal pages and `soporte.astro`, so the number is never hardcoded per-component.
 
 **Icons:** `astro-icon` with `@iconify-json/lucide` and `@iconify-json/simple-icons`. Usage: `<Icon name="lucide:check" width={18} height={18} />`; brand marks use the `simple-icons:` prefix (e.g. `simple-icons:whatsapp`).
 
@@ -127,7 +127,7 @@ The Playwright E2E `webServer` runs `pnpm run build && pnpm run preview:e2e`, **
 src/
 ├── components/    # atoms/, molecules/, organisms/, templates/ (see Atomic design layers above)
 ├── layouts/       # BaseLayout.astro, LegalLayout.astro
-├── pages/         # index.astro, terminos.astro, privacidad.astro, habeas-data.astro, 404.astro
+├── pages/         # index.astro, terminos.astro, privacidad.astro, habeas-data.astro, soporte.astro, 404.astro
 ├── scripts/       # standalone vanilla-JS modules imported by components (e.g. reveal.ts)
 ├── styles/        # globals.css (design tokens + Tailwind directives)
 ├── utils/         # constants.ts (typed static data, single source of truth per section)
@@ -209,7 +209,7 @@ through their `runner-label: '["self-hosted", "build", "lumina-w"]'` input.
 A job can only move to the ephemeral runner if it needs no Docker daemon (`services:`,
 `container:`, actions that `docker run`, image builds) and no `sudo`/`apt-get`.
 
-## Git conventions
+## Git
 
 <!-- shared-git-flow:start -->
 

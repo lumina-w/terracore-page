@@ -10,12 +10,12 @@ import { PLANS as plans } from '@utils/constants';
       <div>
         <Eyebrow num="05">Precios</Eyebrow>
         <h2 class="display lg" style="margin-top:16px">
-          Tres planes. <span class="accent-text">Sin sorpresas.</span>
+          Dos planes. <span class="accent-text">Sin sorpresas.</span>
         </h2>
       </div>
       <p class="lead">
-        Pago mensual. Cancela cuando quieras con 30 días de aviso. El precio definitivo se confirma
-        según tu operación.
+        Semilla está disponible hoy, con 14 días de prueba sin tarjeta. Profesional está en preventa
+        con lista de espera. Cobro cada 30 días; cancela cuando quieras con 30 días de aviso.
       </p>
     </div>
 
@@ -24,285 +24,71 @@ import { PLANS as plans } from '@utils/constants';
       <span class="accent-text">Todo lo demás es ganancia.</span>
     </p>
 
-    <div class="plans-slider">
-      <div class="slider-body">
-        <button class="slider-arrow slider-arrow--prev" type="button" aria-label="Plan anterior">
-          <Icon name="lucide:chevron-left" width={20} height={20} aria-hidden="true" />
-        </button>
-        <div class="plans-track">
-          <div class="plans">
-            {
-              plans.map((p) => (
-                <div class:list={['plan', p.featured && 'plan--featured']}>
-                  {p.featured && <div class="plan-recommended">Recomendado</div>}
-                  <div class="plan-header">
-                    <div class="plan-name">{p.name}</div>
-                    <h3 class="plan__title">{p.desc}</h3>
-                  </div>
-                  <div class="plan-offline-badge">
-                    <Icon name="lucide:wifi-off" width={13} height={13} aria-hidden="true" />
-                    Offline-first incluido
-                  </div>
-                  <div class="price-row">
-                    {p.priceIsLabel ? (
-                      <span class="price-label">{p.priceMain}</span>
-                    ) : (
-                      <>
-                        <span class="price-amount">
-                          {p.priceMain}
-                          <sup>*</sup>
-                        </span>
-                        <span class="price-suffix">{p.priceSub}</span>
-                      </>
-                    )}
-                  </div>
-                  {p.priceNote && <p class="price-note">{p.priceNote}</p>}
-                  {p.valueNote && <p class="price-value-note">{p.valueNote}</p>}
-                  <hr class="plan-divider" />
-                  <ul class="plan-features">
-                    {p.features.map((f) => (
-                      <li>
-                        <Icon name="lucide:check" width={16} height={16} aria-hidden="true" />
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                  <a
-                    href={p.ctaHref}
-                    data-plan-size={p.operationSize}
-                    data-plan-name={p.name}
-                    aria-label={`${p.cta}, plan ${p.name}`}
-                    class:list={['btn', p.featured ? 'btn-accent' : 'btn-ghost', 'plan-cta']}
-                  >
-                    {p.cta}
-                    <Icon name="lucide:arrow-right" width={14} height={14} aria-hidden="true" />
-                  </a>
-                </div>
-              ))
-            }
+    <div class="plans">
+      {
+        plans.map((p) => (
+          <div class:list={['plan', p.featured && 'plan--featured']}>
+            {p.badge && <div class="plan-badge">{p.badge}</div>}
+            <div class="plan-header">
+              <div class="plan-name">{p.name}</div>
+              <h3 class="plan__title">{p.desc}</h3>
+            </div>
+            <div class="plan-offline-badge">
+              <Icon name="lucide:wifi-off" width={13} height={13} aria-hidden="true" />
+              Offline-first incluido
+            </div>
+            <div class="price-row">
+              {p.priceIsLabel ? (
+                <span class="price-label">{p.priceMain}</span>
+              ) : (
+                <>
+                  <span class="price-amount">{p.priceMain}</span>
+                  <span class="price-suffix">{p.priceSub}</span>
+                </>
+              )}
+            </div>
+            {p.priceNote && <p class="price-note">{p.priceNote}</p>}
+            {p.valueNote && <p class="price-value-note">{p.valueNote}</p>}
+            <hr class="plan-divider" />
+            <ul class="plan-features">
+              {p.features.map((f) => (
+                <li>
+                  <Icon name="lucide:check" width={16} height={16} aria-hidden="true" />
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <a
+              href={p.ctaHref}
+              data-plan-size={p.operationSize}
+              data-plan-name={p.name}
+              aria-label={`${p.cta}, plan ${p.name}`}
+              class:list={['btn', p.featured ? 'btn-accent' : 'btn-ghost', 'plan-cta']}
+            >
+              {p.cta}
+              <Icon name="lucide:arrow-right" width={14} height={14} aria-hidden="true" />
+            </a>
           </div>
-        </div>
-        <button class="slider-arrow slider-arrow--next" type="button" aria-label="Plan siguiente">
-          <Icon name="lucide:chevron-right" width={20} height={20} aria-hidden="true" />
-        </button>
-      </div>
-      <button
-        class="slider-pause"
-        id="slider-pause"
-        type="button"
-        aria-pressed="false"
-        aria-label="Pausar rotación automática de planes"
-        hidden
-      >
-        <span class="slider-pause__glyph" aria-hidden="true"></span>
-        <span class="slider-pause__label">Pausar</span>
-      </button>
+        ))
+      }
     </div>
 
     <p class="pricing-foot">
-      Precios en pesos colombianos · IVA no incluido · Migración de datos incluida en planes
-      Profesional y Enterprise
+      Precios en pesos colombianos · Cobro con tarjeta cada 30 días · Para unirte a la lista de
+      espera de Profesional, usa el formulario o escríbenos por WhatsApp
     </p>
   </div>
 </section>
 
 <script>
-  // ── Infinite slider (clone-based) ──────────────────────────────────────────
-  //
-  // DOM after initSlider():
-  //   [clone_last, card0, card1, card2, clone_first]
-  //   idx:    0       1      2      3        4
-  //
-  // currentIndex stays in [1, TOTAL].
-  // Landing on 0 → snap to TOTAL. Landing on TOTAL+1 → snap to 1.
-
-  const TOTAL = 3;
-
-  const plansEl = document.querySelector<HTMLElement>('.plans');
-  const plansTrack = document.querySelector<HTMLElement>('.plans-track');
-  const prevBtn = document.querySelector<HTMLButtonElement>('.slider-arrow--prev');
-  const nextBtn = document.querySelector<HTMLButtonElement>('.slider-arrow--next');
-  const pauseBtn = document.getElementById('slider-pause') as HTMLButtonElement | null;
-  const sliderBody = document.querySelector<HTMLElement>('.slider-body');
-  const origCards = Array.from(plansEl?.querySelectorAll<HTMLElement>(':scope > .plan') ?? []);
-
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  let currentIndex = 1;
-  let sliderInited = false;
-  let isTransitioning = false;
-  let paused = prefersReduced;
-  let timer: number | undefined;
-  let resizeTimer: number | undefined;
-  let safetyTimeout: number | undefined;
-
-  const mqDesktop = window.matchMedia('(min-width: 1200px)');
-  const mqMobile = window.matchMedia('(max-width: 639px)');
-
-  function isSliderActive() {
-    return !mqDesktop.matches && !mqMobile.matches;
-  }
-
-  function getCardW() {
-    return plansTrack?.offsetWidth || 320;
-  }
-
-  function setPos(idx: number, animate: boolean) {
-    if (!plansEl) return;
-    if (!animate) plansEl.style.transition = 'none';
-    plansEl.style.transform = `translateX(-${getCardW() * idx}px)`;
-    if (!animate) {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          if (plansEl) plansEl.style.transition = '';
-        });
-      });
-    }
-  }
-
-  function goToIndex(idx: number) {
-    if (isTransitioning || !plansEl) return;
-    currentIndex = idx;
-    setPos(currentIndex, true);
-    isTransitioning = true;
-    if (safetyTimeout !== undefined) clearTimeout(safetyTimeout);
-    safetyTimeout = window.setTimeout(() => {
-      isTransitioning = false;
-    }, 500);
-  }
-
-  function initSlider() {
-    if (sliderInited || !plansEl || origCards.length !== TOTAL) return;
-
-    const cloneLast = origCards[TOTAL - 1].cloneNode(true) as HTMLElement;
-    cloneLast.dataset.sliderClone = 'true';
-    cloneLast.setAttribute('aria-hidden', 'true');
-    cloneLast.setAttribute('inert', '');
-    plansEl.insertBefore(cloneLast, origCards[0]);
-
-    const cloneFirst = origCards[0].cloneNode(true) as HTMLElement;
-    cloneFirst.dataset.sliderClone = 'true';
-    cloneFirst.setAttribute('aria-hidden', 'true');
-    cloneFirst.setAttribute('inert', '');
-    plansEl.appendChild(cloneFirst);
-
-    sliderInited = true;
-    currentIndex = 1;
-    setPos(currentIndex, false);
-  }
-
-  function destroySlider() {
-    if (!sliderInited || !plansEl) return;
-    plansEl.querySelectorAll('[data-slider-clone]').forEach((c) => c.remove());
-    plansEl.style.transform = '';
-    plansEl.style.transition = '';
-    sliderInited = false;
-    isTransitioning = false;
-  }
-
-  function startTimer() {
-    if (paused) return;
-    if (timer !== undefined) clearInterval(timer);
-    timer = window.setInterval(() => {
-      if (isSliderActive()) goToIndex(currentIndex + 1);
-    }, 5000);
-  }
-
-  function stopTimer() {
-    if (timer !== undefined) {
-      clearInterval(timer);
-      timer = undefined;
-    }
-  }
-
-  function setPaused(p: boolean) {
-    paused = p;
-    if (pauseBtn) {
-      pauseBtn.setAttribute('aria-pressed', String(p));
-      pauseBtn.setAttribute(
-        'aria-label',
-        p ? 'Reanudar rotación automática de planes' : 'Pausar rotación automática de planes',
-      );
-      pauseBtn.classList.toggle('is-paused', p);
-      const label = pauseBtn.querySelector('.slider-pause__label');
-      if (label) label.textContent = p ? 'Reanudar' : 'Pausar';
-    }
-    if (p) stopTimer();
-    else if (isSliderActive()) startTimer();
-  }
-
-  plansEl?.addEventListener('transitionend', (e) => {
-    if (e.target !== plansEl || (e as TransitionEvent).propertyName !== 'transform') return;
-    isTransitioning = false;
-    if (safetyTimeout !== undefined) clearTimeout(safetyTimeout);
-    if (!plansEl || !sliderInited) return;
-
-    if (currentIndex === 0) {
-      currentIndex = TOTAL;
-      setPos(currentIndex, false);
-    } else if (currentIndex === TOTAL + 1) {
-      currentIndex = 1;
-      setPos(currentIndex, false);
-    }
-  });
-
-  window.addEventListener('resize', () => {
-    if (!isSliderActive() || !plansEl || !sliderInited) return;
-    if (resizeTimer !== undefined) clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(() => setPos(currentIndex, false), 100);
-  });
-
-  prevBtn?.addEventListener('click', () => {
-    if (!isSliderActive()) return;
-    goToIndex(currentIndex - 1);
-    startTimer();
-  });
-
-  nextBtn?.addEventListener('click', () => {
-    if (!isSliderActive()) return;
-    goToIndex(currentIndex + 1);
-    startTimer();
-  });
-
-  function onBreakpointChange() {
-    if (isSliderActive()) {
-      initSlider();
-      if (pauseBtn) pauseBtn.hidden = false;
-      startTimer();
-    } else {
-      stopTimer();
-      destroySlider();
-      if (pauseBtn) pauseBtn.hidden = true;
-    }
-  }
-
-  mqDesktop.addEventListener('change', onBreakpointChange);
-  mqMobile.addEventListener('change', onBreakpointChange);
-
-  pauseBtn?.addEventListener('click', () => setPaused(!paused));
-
-  // Pause autoplay while interacting with the slider via keyboard
-  sliderBody?.addEventListener('focusin', stopTimer);
-  sliderBody?.addEventListener('focusout', () => {
-    if (!paused && isSliderActive()) startTimer();
-  });
-
-  if (prefersReduced) setPaused(true);
-
-  if (isSliderActive()) {
-    initSlider();
-    if (pauseBtn) pauseBtn.hidden = false;
-    startTimer();
-  }
-
   // Preselect the matching operation_size radio in the #demo form when
-  // a plan CTA is clicked. Delegated on .plans (not the individual .plan-cta
-  // links) because the infinite slider clones plan cards into the DOM.
+  // a plan CTA is clicked. Delegated on .plans so one listener covers every card.
+  const plansEl = document.querySelector<HTMLElement>('.plans');
   plansEl?.addEventListener('click', (e) => {
     const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('.plan-cta');
     if (!link) return;
 
-    // Per-plan conversion event (click_plan_semilla / _profesional / _enterprise)
+    // Per-plan conversion event (click_plan_semilla / _profesional)
     const planName = link.dataset.planName;
     if (planName) window.trackEvent?.(`click_plan_${planName.toLowerCase()}`);
 
@@ -350,99 +136,22 @@ import { PLANS as plans } from '@utils/constants';
     text-align: center;
   }
 
-  /* ── Slider shell ── */
-
-  .plans-slider {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .slider-body {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    width: 100%;
-  }
-
-  .plans-track {
-    overflow: visible;
-  }
-
-  /* Mobile base: single column, stacked */
+  /* ── Plans: stacked on mobile, two columns from 760px ── */
   .plans {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    transition: transform 400ms ease;
-  }
-
-  /* Arrow buttons — hidden by default (mobile) */
-  .slider-arrow {
-    display: none;
-    width: 40px;
-    height: 40px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    border: 1px solid var(--color-border);
-    background: var(--color-surface);
-    color: var(--color-text);
-    cursor: pointer;
-    align-items: center;
+    display: grid;
+    grid-template-columns: minmax(0, 500px);
     justify-content: center;
-    transition:
-      background 200ms,
-      border-color 200ms;
+    gap: 24px;
   }
 
-  .slider-arrow:hover {
-    background: var(--color-surface-raised, var(--color-surface));
-    border-color: var(--color-border-strong);
+  @media (min-width: 760px) {
+    .plans {
+      grid-template-columns: repeat(2, minmax(0, 500px));
+      align-items: stretch;
+    }
   }
 
-  /* Autoplay pause toggle */
-  .slider-pause {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 16px;
-    padding: 7px 14px;
-    border-radius: 999px;
-    border: 1px solid var(--color-border);
-    background: var(--color-surface);
-    color: var(--color-text-secondary);
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition:
-      background 200ms,
-      border-color 200ms;
-  }
-  .slider-pause[hidden] {
-    display: none;
-  }
-  .slider-pause:hover {
-    border-color: var(--color-border-strong);
-    color: var(--color-text);
-  }
-  .slider-pause__glyph {
-    width: 8px;
-    height: 10px;
-    border-left: 2px solid currentColor;
-    border-right: 2px solid currentColor;
-  }
-  .slider-pause.is-paused .slider-pause__glyph {
-    width: 0;
-    height: 0;
-    border: 0;
-    border-left: 9px solid currentColor;
-    border-top: 5px solid transparent;
-    border-bottom: 5px solid transparent;
-  }
-
-  /* ── Plan card (base — must come before media queries so overrides work) ── */
+  /* ── Plan card ── */
 
   .plan {
     background: var(--color-surface);
@@ -453,73 +162,11 @@ import { PLANS as plans } from '@utils/constants';
     flex-direction: column;
     gap: 28px;
     position: relative;
-    min-width: 320px;
-    max-width: 500px;
-    width: 100%;
   }
 
-  .plan[data-slider-clone] {
-    pointer-events: none;
-    user-select: none;
-  }
-
-  /* ── Slider: 640px–1199px ── */
-  @media (min-width: 640px) and (max-width: 1199px) {
-    .slider-body {
-      gap: 16px;
-    }
-
-    .plans-track {
-      /* flex: 1 1 0 lets track fill space between arrows, capped at 500px */
-      flex: 1 1 0;
-      min-width: 320px;
-      max-width: 500px;
-      overflow: hidden;
-    }
-
-    .plans {
-      flex-direction: row;
-      align-items: stretch;
-      gap: 0;
-      flex-wrap: nowrap;
-      /* explicit width makes flex-basis: 100% on cards resolve to track width */
-      width: 100%;
-    }
-
-    /* each card = exactly the track width; transform step = getCardW() */
+  @media (max-width: 400px) {
     .plan {
-      flex: 0 0 100%;
-      width: 100%;
-      min-width: unset;
-      max-width: unset;
-    }
-
-    .slider-arrow {
-      display: flex;
-    }
-  }
-
-  /* ── Desktop: ≥1200px — three columns ── */
-  @media (min-width: 1200px) {
-    .plans-track {
-      overflow: visible;
-      flex: none;
-      /* fill container up to 3×500px + 2×gap; slider-body centers it */
-      width: 100%;
-      max-width: calc(3 * 500px + 2 * 24px);
-    }
-
-    .plans {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(320px, 1fr));
-      align-items: stretch;
-      gap: 24px;
-    }
-
-    .plan {
-      width: auto;
-      min-width: unset;
-      flex: none;
+      padding: 24px 20px;
     }
   }
 
@@ -529,25 +176,11 @@ import { PLANS as plans } from '@utils/constants';
     color: #fff;
   }
 
-  .plan-tag {
+  /* Pill (e.g. "Preventa") overlapping the top-right corner of the card */
+  .plan-badge {
     position: absolute;
     top: -12px;
-    right: 24px;
-    background: var(--color-accent);
-    color: #fff;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    padding: 5px 10px;
-    border-radius: 999px;
-  }
-
-  /* "Recomendado" badge overlapping the top-right corner of the featured card */
-  .plan-recommended {
-    position: absolute;
-    top: -12px;
-    right: -10px;
+    right: 16px;
     z-index: 3;
     background: var(--color-accent);
     color: #fff;
@@ -558,13 +191,6 @@ import { PLANS as plans } from '@utils/constants';
     padding: 6px 14px;
     border-radius: 999px;
     box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.4);
-  }
-  /* Slider view clips overflow, tuck the badge inside the card corner */
-  @media (min-width: 640px) and (max-width: 1199px) {
-    .plan-recommended {
-      top: 12px;
-      right: 12px;
-    }
   }
 
   .plan-header {
