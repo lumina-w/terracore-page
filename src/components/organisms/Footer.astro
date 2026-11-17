@@ -1,7 +1,26 @@
 ---
+import Button from '@atoms/Button.astro';
 import Brand from '@molecules/Brand.astro';
 import { Icon } from 'astro-icon/components';
 import { WHATSAPP_NUMBER, WHATSAPP_DISPLAY, waLink } from '@utils/constants';
+
+const NAV_LINKS = [
+  { href: '/', label: 'Inicio', icon: 'lucide:house' },
+  { href: '/#beneficios', label: 'Beneficios', icon: 'lucide:circle-check' },
+  { href: '/#precios', label: 'Precios', icon: 'lucide:credit-card' },
+  { href: '/#preguntas', label: 'Preguntas', icon: 'lucide:circle-help' },
+  { href: '/#demo', label: 'Contacto', icon: 'lucide:send' },
+];
+const COMPANY_LINKS = [
+  { href: '/privacidad/', label: 'Privacidad', icon: 'lucide:shield-check' },
+  { href: '/terminos/', label: 'Términos', icon: 'lucide:scale' },
+  { href: '/soporte/', label: 'Soporte', icon: 'lucide:life-buoy' },
+];
+const LEGAL_LINKS = [
+  { href: '/terminos/', label: 'Términos', icon: 'lucide:scale' },
+  { href: '/privacidad/', label: 'Privacidad', icon: 'lucide:shield-check' },
+  { href: '/habeas-data/', label: 'Habeas Data', icon: 'lucide:file-lock' },
+];
 ---
 
 <footer class="site-footer">
@@ -17,11 +36,15 @@ import { WHATSAPP_NUMBER, WHATSAPP_DISPLAY, waLink } from '@utils/constants';
       <div>
         <p class="foot-col-title">Navegación</p>
         <ul class="foot-links">
-          <li><a href="/">Inicio</a></li>
-          <li><a href="/#beneficios">Beneficios</a></li>
-          <li><a href="/#precios">Precios</a></li>
-          <li><a href="/#preguntas">Preguntas</a></li>
-          <li><a href="/#demo">Contacto</a></li>
+          {
+            NAV_LINKS.map((link) => (
+              <li>
+                <Button href={link.href} variant="tertiary" size="sm" iconLeft={link.icon}>
+                  {link.label}
+                </Button>
+              </li>
+            ))
+          }
         </ul>
       </div>
 
@@ -30,13 +53,24 @@ import { WHATSAPP_NUMBER, WHATSAPP_DISPLAY, waLink } from '@utils/constants';
         <p class="foot-col-title">Compañía</p>
         <ul class="foot-links">
           <li>
-            <a href="https://luminaw.co" target="_blank" rel="noopener noreferrer"
-              >Sobre Lúmina W<span class="sr-only"> (abre en una pestaña nueva)</span></a
+            <Button
+              href="https://luminaw.co"
+              variant="tertiary"
+              size="sm"
+              iconLeft="lucide:building-2"
             >
+              Sobre Lúmina W<span class="sr-only"> (abre en una pestaña nueva)</span>
+            </Button>
           </li>
-          <li><a href="/privacidad/">Privacidad</a></li>
-          <li><a href="/terminos/">Términos</a></li>
-          <li><a href="/soporte/">Soporte</a></li>
+          {
+            COMPANY_LINKS.map((link) => (
+              <li>
+                <Button href={link.href} variant="tertiary" size="sm" iconLeft={link.icon}>
+                  {link.label}
+                </Button>
+              </li>
+            ))
+          }
         </ul>
       </div>
 
@@ -45,31 +79,40 @@ import { WHATSAPP_NUMBER, WHATSAPP_DISPLAY, waLink } from '@utils/constants';
         <p class="foot-col-title">Contacto</p>
         <ul class="foot-links foot-links--contact">
           <li>
-            <Icon name="lucide:mail" width={20} height={20} aria-hidden="true" />
-            <span class="sr-only">Correo: </span>
-            <a href="mailto:contact@luminaw.co" onclick="window.trackEvent?.('click_email_footer')"
-              >contact@luminaw.co</a
+            <Button
+              href="mailto:contact@luminaw.co"
+              variant="tertiary"
+              size="sm"
+              iconLeft="lucide:mail"
+              onclick="window.trackEvent?.('click_email_footer')"
             >
+              <span class="sr-only">Correo: </span>contact@luminaw.co
+            </Button>
           </li>
           <li>
-            <Icon name="lucide:phone" width={20} height={20} aria-hidden="true" />
-            <span class="sr-only">Teléfono: </span>
-            <a href={`tel:+${WHATSAPP_NUMBER}`} onclick="window.trackEvent?.('click_tel_footer')"
-              >{WHATSAPP_DISPLAY}</a
+            <Button
+              href={`tel:+${WHATSAPP_NUMBER}`}
+              variant="tertiary"
+              size="sm"
+              iconLeft="lucide:phone"
+              onclick="window.trackEvent?.('click_tel_footer')"
             >
+              <span class="sr-only">Teléfono: </span>{WHATSAPP_DISPLAY}
+            </Button>
           </li>
           <li>
-            <Icon name="simple-icons:whatsapp" width={18} height={18} aria-hidden="true" />
-            <a
+            <Button
               href={waLink()}
-              target="_blank"
-              rel="noopener noreferrer"
+              variant="tertiary"
+              size="sm"
+              iconLeft="simple-icons:whatsapp"
               onclick="window.trackEvent?.('click_whatsapp_footer')"
-              >WhatsApp<span class="sr-only"> (abre en una pestaña nueva)</span></a
             >
+              WhatsApp<span class="sr-only"> (abre en una pestaña nueva)</span>
+            </Button>
           </li>
-          <li>
-            <Icon name="lucide:map-pin" width={20} height={20} aria-hidden="true" />
+          <li class="foot-location">
+            <Icon name="lucide:map-pin" width={14} height={14} aria-hidden="true" />
             <span class="sr-only">Ubicación: </span>
             Antioquia, Colombia
           </li>
@@ -80,9 +123,13 @@ import { WHATSAPP_NUMBER, WHATSAPP_DISPLAY, waLink } from '@utils/constants';
     <div class="foot-bottom">
       <span>© 2024-2026 Lúmina W S.A.S. · TerraCore. Todos los derechos reservados.</span>
       <span class="foot-legal">
-        <a href="/terminos/">Términos</a>
-        <a href="/privacidad/">Privacidad</a>
-        <a href="/habeas-data/">Habeas Data</a>
+        {
+          LEGAL_LINKS.map((link) => (
+            <Button href={link.href} variant="tertiary" size="sm" iconLeft={link.icon}>
+              {link.label}
+            </Button>
+          ))
+        }
       </span>
     </div>
   </div>
@@ -131,37 +178,26 @@ import { WHATSAPP_NUMBER, WHATSAPP_DISPLAY, waLink } from '@utils/constants';
     font-weight: 600;
   }
 
-  /* Links */
+  /* Links: the buttons' side padding is pulled back so their text lines up with the column title */
   .foot-links {
     list-style: none;
     padding: 0;
-    margin: 0;
+    margin: 0 0 0 -12px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
     font-size: 14px;
     color: rgba(255, 255, 255, 0.65);
   }
-  .foot-links a:hover {
-    color: var(--color-accent-on-dark);
-    transform: scale(1.05);
-  }
-  .foot-links--contact li {
+  .foot-location {
     display: flex;
     align-items: center;
     gap: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
   }
-  .foot-links--contact li :global(svg) {
+  .foot-location :global(svg) {
     color: var(--color-accent-on-dark);
     flex-shrink: 0;
-  }
-  .foot-links--contact a {
-    color: inherit;
-    text-decoration: none;
-  }
-  .foot-links--contact a:hover {
-    color: var(--color-accent-on-dark);
-    transform: scale(1.05);
   }
 
   /* Bottom bar */
@@ -177,10 +213,7 @@ import { WHATSAPP_NUMBER, WHATSAPP_DISPLAY, waLink } from '@utils/constants';
   }
   .foot-legal {
     display: flex;
-    gap: 16px;
-  }
-  .foot-legal a:hover {
-    color: var(--color-accent-on-dark);
-    transform: scale(1.05);
+    flex-wrap: wrap;
+    margin-right: -12px;
   }
 </style>
