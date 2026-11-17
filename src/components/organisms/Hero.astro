@@ -22,7 +22,7 @@ const ctaUrl = import.meta.env.MAIN_CTA_URL ?? '/#demo';
 
         <span class="hero-offline-chip">
           <Icon name="lucide:check" width={14} height={14} aria-hidden="true" />
-          Funciona sin internet: sincroniza automáticamente
+          Funciona sin internet: sincroniza al volver la señal
         </span>
 
         <h1 class="hero__heading">
@@ -84,7 +84,7 @@ const ctaUrl = import.meta.env.MAIN_CTA_URL ?? '/#demo';
         <div class="hero__frame">
           <Image
             src={dashboardScreenshot}
-            alt="Panel de control de TerraCore con inventario, salud animal y finanzas de la finca"
+            alt="Panel Central de TerraCore con animales, producción, insumos y finanzas de la finca"
             width={900}
             height={600}
             loading="eager"
@@ -95,21 +95,21 @@ const ctaUrl = import.meta.env.MAIN_CTA_URL ?? '/#demo';
 
         <FloatChip
           icon="lucide:check"
-          title="88 saludables"
-          sub="Toño, Rosa, Chucho…"
+          title="41 saludables"
+          sub="La Canela, Luna, Paloma…"
           variant="success"
           class="float-chip--pos-a"
         />
         <FloatChip
           icon="lucide:alert-circle"
-          title="3 vacunas vencidas"
-          sub="Próximos 30 días"
+          title="3 refuerzos vencidos"
+          sub="Revisa la próxima dosis"
           variant="warning"
           class="float-chip--pos-b"
         />
         <FloatChip
           icon="lucide:trending-up"
-          title="+18% producción"
+          title="+3% producción"
           sub="vs. mes anterior"
           variant="info"
           class="float-chip--pos-c"
@@ -140,7 +140,7 @@ const ctaUrl = import.meta.env.MAIN_CTA_URL ?? '/#demo';
       preload="none"
       playsinline
       class="video-overlay__player"></video>
-    <p class="video-overlay__caption">TerraCore en uso real: finca ganadera, Antioquia.</p>
+    <p class="video-overlay__caption">Recorrido por TerraCore en una finca ganadera.</p>
   </div>
 </div>
 

@@ -25,7 +25,7 @@ const whatsapp = waLink();
       <div class="terms-meta">
         <div class="item">
           <div class="l">Última actualización</div>
-          <div class="v">24 de septiembre de 2026</div>
+          <div class="v">17 de noviembre de 2026</div>
         </div>
         <div class="item">
           <div class="l">Marco legal</div>
@@ -58,8 +58,9 @@ const whatsapp = waLink();
           <div class="card-icon"><Icon name="lucide:minimize-2" width={18} height={18} /></div>
           <h3>Solo lo necesario</h3>
           <p>
-            Recopilamos nombre, correo, teléfono y los datos operativos que tú mismo cargas. Nada
-            que no necesitemos para prestarte el servicio.
+            Recopilamos nombre, correo, teléfono y los datos operativos que tú mismo cargas. La
+            ubicación al ingresar y la verificación de identidad son opcionales y solo con tu
+            autorización.
           </p>
         </div>
         <div class="tldr-card">
@@ -96,10 +97,10 @@ const whatsapp = waLink();
         </div>
         <div class="tldr-card">
           <div class="card-icon"><Icon name="lucide:download" width={18} height={18} /></div>
-          <h3>Exporta o suprime</h3>
+          <h3>Accede o suprime</h3>
           <p>
-            Puedes descargar todos tus datos en cualquier momento. Al cerrar la cuenta los borramos
-            en 90 días. Tú decides.
+            Puedes pedir acceso, corrección o supresión de tus datos cuando quieras. Cancelar no los
+            borra: tu cuenta queda en solo lectura. Tú decides.
           </p>
         </div>
       </div>
@@ -176,19 +177,54 @@ const whatsapp = waLink();
             <ul>
               <li>Nombre completo o razón social.</li>
               <li>Correo electrónico y número de teléfono de contacto.</li>
+              <li>Tipo y número de documento de identidad, y NIT de la organización.</li>
               <li>Nombre de la finca u organización.</li>
-              <li>Información de facturación (en planes de pago).</li>
+              <li>Foto de perfil, si decides subirla.</li>
+              <li>
+                Información de facturación (en planes de pago): la marca y los últimos cuatro
+                dígitos de la tarjeta y la referencia que entrega Wompi. No guardamos el número
+                completo de la tarjeta.
+              </li>
             </ul>
             <h3>2.2. Datos operativos</h3>
             <p>
-              Registros de animales, producción, insumos, salud animal y finanzas que tú mismo
-              cargas en la plataforma. Estos datos son de tu propiedad; los procesamos únicamente
-              para prestarte el servicio.
+              Registros de animales, cultivos, producción, insumos, herramientas, salud animal,
+              sedes y finanzas (ventas, gastos, cobros, pagos y personal) que tú mismo cargas en la
+              plataforma. Estos datos son de tu propiedad; los procesamos únicamente para prestarte
+              el servicio. Si registras a tus trabajadores en Finanzas, sus datos (nombre, documento
+              y teléfono) los cargas tú como Responsable y nosotros los tratamos como Encargado.
             </p>
             <h3>2.3. Datos de uso y técnicos</h3>
             <ul>
               <li>Páginas visitadas y funciones utilizadas (anonimizados mediante GA4).</li>
               <li>Dirección IP, tipo de navegador y sistema operativo (para soporte técnico).</li>
+            </ul>
+            <h3>2.4. Datos opcionales, solo con tu autorización</h3>
+            <ul>
+              <li>
+                <strong>Ubicación aproximada al ingresar:</strong> si marcas la casilla "Compartir mi
+                ubicación aproximada en este inicio de sesión", guardamos la latitud y la longitud redondeadas
+                a dos decimales (alrededor de 1 km), la precisión que informa tu dispositivo y la fecha.
+                La casilla es opcional en cada ingreso.
+              </li>
+              <li>
+                <strong>Verificación de identidad y NIT:</strong> si el administrador la solicita, recibimos
+                su nombre, tipo y número de documento, el NIT, fotos del documento por ambas caras y,
+                si lo adjunta, el RUT. Los archivos se guardan en un almacenamiento privado que no se
+                publica en internet, solo los revisa nuestro equipo y se eliminan al revisar la solicitud.
+                Conservamos el resultado: quién la revisó, cuándo y, si se rechazó, el motivo.
+              </li>
+              <li>
+                <strong>Avisos en el dispositivo:</strong> si los activas, guardamos la suscripción de
+                tu navegador (la dirección de su servicio de notificaciones, sus llaves de cifrado y el
+                tipo de navegador) para enviarte las alertas de la app.
+              </li>
+              <li>
+                <strong>Clima en el Panel Central:</strong> para mostrar el clima, tu navegador consulta
+                a Open-Meteo con el lugar de la sede (tomado de su dirección) o, si lo autorizas, con
+                la ubicación aproximada de tu dispositivo (alrededor de 1 km), sin tu nombre ni tu correo.
+                Esa ubicación del dispositivo queda guardada solo en él.
+              </li>
             </ul>
           </section>
 
@@ -201,9 +237,17 @@ const whatsapp = waLink();
               <li>Gestionar la relación contractual y la facturación.</li>
               <li>
                 Enviar notificaciones relacionadas con el servicio (actualizaciones, alertas,
-                soporte).
+                soporte), en la app y, si los activas, como avisos en tu dispositivo.
               </li>
               <li>Brindar atención al cliente y soporte técnico.</li>
+              <li>
+                Verificar la identidad del administrador y el NIT de la organización, cuando se
+                solicita la verificación.
+              </li>
+              <li>
+                Conocer de forma aproximada en qué zonas se usa TerraCore, con la ubicación que
+                autorizas al ingresar.
+              </li>
               <li>Cumplir con obligaciones legales y regulatorias vigentes en Colombia.</li>
             </ol>
             <p>
@@ -226,6 +270,11 @@ const whatsapp = waLink();
                 estos términos.
               </li>
               <li>
+                <strong>Consentimiento específico:</strong> para la ubicación al ingresar, la verificación
+                de identidad y los avisos en el dispositivo. Son opcionales: si no los autorizas, sigues
+                usando el servicio.
+              </li>
+              <li>
                 <strong>Obligación legal:</strong> cumplimiento de normas tributarias, contables y regulatorias
                 colombianas.
               </li>
@@ -245,6 +294,14 @@ const whatsapp = waLink();
               <li>Control de acceso basado en roles.</li>
               <li>Revisiones periódicas de seguridad.</li>
               <li>Servidores Hostinger VPS ubicados en Europa.</li>
+              <li>
+                Los documentos de verificación se guardan aparte, en un almacenamiento privado sin
+                acceso público.
+              </li>
+              <li>
+                Para funcionar sin conexión, la app guarda en tu dispositivo los datos de tu cuenta
+                y los registros pendientes de sincronizar.
+              </li>
             </ul>
             <div class="doc-callout">
               <div class="callout-icon">
@@ -353,6 +410,48 @@ const whatsapp = waLink();
                     >.
                   </dd>
                 </div>
+                <div>
+                  <dt>Google <span class="doc-tag">inicio de sesión con Google</span></dt>
+                  <dd>
+                    Si ingresas con tu cuenta de Google, Google nos confirma tu nombre y tu correo.
+                    Consulta su <a
+                      class="tc-link"
+                      href="https://policies.google.com/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >política de privacidad<span class="sr-only">
+                        (abre en una pestaña nueva)</span
+                      ></a
+                    >.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Wompi <span class="doc-tag">pagos con tarjeta</span></dt>
+                  <dd>
+                    Wompi procesa los pagos con tarjeta. Los datos de la tarjeta van de tu navegador
+                    a Wompi; nosotros solo guardamos la referencia que devuelve, la marca y los
+                    últimos cuatro dígitos.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Open-Meteo <span class="doc-tag">clima del Panel Central</span></dt>
+                  <dd>
+                    Recibe desde tu navegador el lugar de la sede o una ubicación aproximada
+                    (alrededor de 1 km) para devolver el pronóstico, sin tu nombre ni tu correo.
+                  </dd>
+                </div>
+                <div>
+                  <dt>
+                    Servicios de notificaciones del navegador <span class="doc-tag"
+                      >avisos en el dispositivo</span
+                    >
+                  </dt>
+                  <dd>
+                    Si activas los avisos en el dispositivo, el servicio de notificaciones de tu
+                    navegador (por ejemplo Google, Apple, Mozilla o Microsoft) entrega cada aviso.
+                    El contenido viaja cifrado y ese servicio no puede leerlo.
+                  </dd>
+                </div>
               </dl>
             </div>
           </section>
@@ -360,7 +459,10 @@ const whatsapp = waLink();
           <section id="p7" class="doc-section">
             <span class="num">07 · Transferencias internacionales</span>
             <h2>Transferencias internacionales</h2>
-            <p>Tus datos se almacenan en la infraestructura de Hostinger VPS, Vercel y Supabase.</p>
+            <p>
+              Tus datos se almacenan en la infraestructura de Hostinger VPS, Vercel y Supabase. Los
+              proveedores de la sección 6.1 pueden procesarlos fuera de Colombia.
+            </p>
             <p>
               Toda transferencia internacional que esto implique se realiza conforme al artículo 24
               de la Ley 1581 de 2012, bajo contratos que obligan al receptor a las mismas garantías
@@ -377,10 +479,21 @@ const whatsapp = waLink();
             </p>
             <h3>8.1. Al cancelar la cuenta</h3>
             <p>
-              Los datos operativos permanecen disponibles para descarga durante noventa (90) días a
-              partir del cierre de la cuenta. Transcurrido ese plazo, son eliminados de forma segura
-              e irreversible de los sistemas productivos.
+              Cancelar la suscripción no borra tus datos: cuando la cancelación toma efecto, la
+              cuenta queda en solo lectura y los datos se conservan. Puedes solicitar su supresión
+              en cualquier momento siguiendo el procedimiento de la <a
+                class="tc-link"
+                href="/habeas-data/">Política de Habeas Data</a
+              >, salvo los que debamos conservar por obligación legal.
             </p>
+            <h3>8.1.1. Plazos específicos</h3>
+            <ul>
+              <li>Los documentos de verificación se eliminan al revisar la solicitud.</li>
+              <li>Las notificaciones de la app se eliminan a los 90 días.</li>
+              <li>
+                La ubicación aproximada de cada ingreso se conserva mientras exista tu usuario.
+              </li>
+            </ul>
             <h3>8.2. Obligaciones legales</h3>
             <p>
               Algunos datos de facturación y transaccionales pueden conservarse por el plazo que
@@ -479,7 +592,7 @@ const whatsapp = waLink();
             <h2>Contacto</h2>
             <p class="intro">
               Para cualquier consulta sobre privacidad, tratamiento de datos o ejercicio de
-              derechos, escríbenos. Respondemos en menos de un día hábil:
+              derechos, escríbenos. Respondemos dentro de los plazos de la Ley 1581 de 2012:
             </p>
             <dl>
               <div>
