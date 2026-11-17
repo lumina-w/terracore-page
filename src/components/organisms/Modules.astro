@@ -18,9 +18,9 @@ const modules: Array<{
     table: {
       cols: ['ID', 'Nombre', 'Raza', 'Peso', 'Ubicación'],
       rows: [
-        ['ANI-001', 'La Canela', 'Brahman', '480 kg', 'Potrero Norte'],
-        ['ANI-002', 'Estrella', 'Holstein', '512 kg', 'Corral 2'],
-        ['ANI-003', 'El Rocío', 'Cebú', '390 kg', 'Potrero Sur'],
+        ['BOV-001', 'La Canela', 'Brahman', '480 kg', 'Potrero Norte'],
+        ['BOV-002', 'Estrella', 'Holstein', '512 kg', 'Corral 2'],
+        ['BOV-003', 'El Rocío', 'Cebú', '390 kg', 'Potrero Sur'],
       ],
     },
   },
@@ -28,13 +28,13 @@ const modules: Array<{
     num: '03',
     name: 'Deja de correr: sabe qué se acaba antes de que se acabe',
     icon: 'lucide:package',
-    desc: 'TerraCore te avisa antes de que se acabe el concentrado o venza la vacuna. Menos corridas de último momento, menos plata perdida en compras urgentes, menos animales sin atención.',
+    desc: 'TerraCore te avisa antes de que se acabe el concentrado o la vacuna. Menos corridas de último momento, menos plata perdida en compras urgentes, menos animales sin atención.',
     table: {
       cols: ['Nombre', 'Categoría', 'Cantidad', 'Mínimo', 'Proveedor'],
       rows: [
-        ['Concentrado Lechero', 'Alimentación', '340 kg', '200 kg', 'Agroveterinaria Urabá'],
-        ['Vacuna Triple Bovina', 'Sanidad', '18 dosis', '10 dosis', 'Vetco Colombia'],
-        ['Sal Mineralizada', 'Suplemento', '85 kg', '50 kg', 'Nutril Agro'],
+        ['Concentrado Lechero', 'Alimento', '340 kg', '200 kg', 'Agroveterinaria Urabá'],
+        ['Vacuna Triple Bovina', 'Vacuna', '18 dosis', '10 dosis', 'Vetco Colombia'],
+        ['Sal Mineralizada', 'Suplementos', '85 kg', '50 kg', 'Nutril Agro'],
       ],
     },
   },
@@ -56,13 +56,13 @@ const modules: Array<{
     num: '05',
     name: 'Descubre qué parte de tu finca pone y qué parte pierde',
     icon: 'lucide:bar-chart-2',
-    desc: 'Registra cada lote con sus insumos y horas invertidas. Con el tiempo, TerraCore te muestra qué produce más y, desde el plan Profesional, qué cuesta más y dónde está el margen real de tu operación.',
+    desc: 'Registra cada lote con su origen, sus insumos y horas invertidas, y sus salidas por venta, consumo o pérdida. Con el tiempo, TerraCore te muestra qué produce más y, desde el plan Profesional, qué cuesta más y dónde está el margen real de tu operación.',
     table: {
       cols: ['Lote', 'Producto', 'Cantidad', 'Insumos'],
       rows: [
-        ['PRD-041', 'Leche cruda', '380 L', 'Concentrado 12 kg'],
-        ['PRD-042', 'Leche cruda', '362 L', 'Concentrado 12 kg'],
-        ['PRD-043', 'Leche cruda', '395 L', 'Concentrado 14 kg'],
+        ['LEC-041', 'Leche cruda', '380 L', 'Concentrado 12 kg'],
+        ['LEC-042', 'Leche cruda', '362 L', 'Concentrado 12 kg'],
+        ['LEC-043', 'Leche cruda', '395 L', 'Concentrado 14 kg'],
       ],
     },
   },
@@ -86,7 +86,7 @@ const modules: Array<{
     </div>
 
     <div class="bento">
-      <!-- Featured: Dashboard -->
+      <!-- Featured: Panel Central -->
       <div class="bento-tile bento-tile--featured">
         <div>
           <div class="bento-tile__header">
@@ -96,9 +96,10 @@ const modules: Array<{
             <h3 class="bento-tile__name">Opera con información real, no con suposiciones</h3>
           </div>
           <p class="bento-tile__desc">
-            Sabe qué está pasando en tu finca antes de salir de la casa. Animales activos, alertas
-            urgentes, producción del mes y costos, todo en una sola pantalla para tomar decisiones
-            con información real, no con memoria.
+            Sabe qué está pasando en tu finca antes de salir de la casa. El Panel Central reúne el
+            resultado del mes, el stock crítico, los refuerzos vencidos, la producción del mes y los
+            animales activos en una sola pantalla, para decidir con información real, no con
+            memoria.
           </p>
         </div>
         <div class="demo-mini">
@@ -114,16 +115,16 @@ const modules: Array<{
             <Icon name="lucide:droplets" width={48} height={48} class="kpi-icon" />
             <div class="demo-mini__text">
               <div class="demo-mini__val">3.202</div>
-              <div class="demo-mini__label">Producción mensual</div>
+              <div class="demo-mini__label">Producción del mes</div>
               <div class="demo-mini__sub">unidades este mes</div>
             </div>
           </div>
           <div class="demo-mini__stat">
-            <Icon name="lucide:package" width={48} height={48} class="kpi-icon" />
+            <Icon name="lucide:sprout" width={48} height={48} class="kpi-icon" />
             <div class="demo-mini__text">
-              <div class="demo-mini__val">9.274</div>
-              <div class="demo-mini__label">Insumos disponibles</div>
-              <div class="demo-mini__sub">en stock total</div>
+              <div class="demo-mini__val">12</div>
+              <div class="demo-mini__label">Cultivos en curso</div>
+              <div class="demo-mini__sub">en este momento</div>
             </div>
           </div>
           <div class="demo-mini__stat">
@@ -135,7 +136,7 @@ const modules: Array<{
             />
             <div class="demo-mini__text">
               <div class="demo-mini__val demo-mini__val--accent">6</div>
-              <div class="demo-mini__label">Alertas stock bajo</div>
+              <div class="demo-mini__label">Stock crítico</div>
               <div class="demo-mini__sub">requieren atención</div>
             </div>
           </div>
@@ -197,20 +198,20 @@ const modules: Array<{
             </h3>
           </div>
           <p class="bento-tile__desc">
-            Vacunas vencidas, alertas próximas y estado sanitario de cada animal. Prevenir una
-            muerte o un brote vale más que cualquier tratamiento de emergencia.
+            Vacunaciones, tratamientos, revisiones y cambios de estado de cada animal, con el lugar
+            donde estaba y el recordatorio de la próxima dosis. Prevenir una muerte o un brote vale
+            más que cualquier tratamiento de emergencia.
           </p>
         </div>
         <div class="bento-preview">
           <table class="mini-table">
-            <thead><tr><th>Animal</th><th>Vacuna</th><th>Fecha</th><th>Veterinario</th></tr></thead>
+            <thead
+              ><tr><th>Animal</th><th>Evento</th><th>Fecha</th><th>Próxima dosis</th></tr></thead
+            >
             <tbody>
-              <tr
-                ><td>La Canela</td><td>Triple Bovina</td><td>15 abr 2026</td><td>Dr. Ramírez</td
-                ></tr
-              >
-              <tr><td>Estrella</td><td>Aftosa</td><td>20 abr 2026</td><td>Dr. Ramírez</td></tr>
-              <tr><td>El Rocío</td><td>Brucelosis</td><td>28 feb 2026</td><td>Dr. Ramírez</td></tr>
+              <tr><td>La Canela</td><td>Vacunación</td><td>15 abr 2026</td><td>15 oct 2026</td></tr>
+              <tr><td>Estrella</td><td>Tratamiento</td><td>20 abr 2026</td><td>No aplica</td></tr>
+              <tr><td>El Rocío</td><td>Revisión</td><td>28 feb 2026</td><td>No aplica</td></tr>
             </tbody>
           </table>
         </div>
@@ -222,10 +223,10 @@ const modules: Array<{
           <Eyebrow num="07">Integrado</Eyebrow>
           <h3 class="bento-integration__title">Una acción. Todo el sistema al día.</h3>
           <p class="bento-integration__desc">
-            Los módulos no son aislados: cuando aplicas un tratamiento, TerraCore descuenta el
-            insumo, deja la fecha de vencimiento y te avisa antes de que llegue. Una acción, todo el
-            sistema al día. Así eliminas el doble trabajo, los errores de transcripción y la
-            información que vive en la cabeza de una sola persona.
+            Los módulos no son aislados: cuando aplicas una vacuna o un tratamiento, TerraCore
+            descuenta el insumo, guarda la fecha de la próxima dosis y te avisa antes de que llegue.
+            Una acción, todo el sistema al día. Así eliminas el doble trabajo, los errores de
+            transcripción y la información que vive en la cabeza de una sola persona.
           </p>
         </div>
         <div class="bento-integration__flow">
@@ -240,7 +241,7 @@ const modules: Array<{
               <span class="flow-row__val">−1 dosis</span>
             </div>
             <div class="flow-row flow-row--dashed">
-              <span>Vencimiento de la vacuna</span>
+              <span>Próxima dosis</span>
               <span class="flow-row__val">14 may</span>
             </div>
           </div>
@@ -252,10 +253,10 @@ const modules: Array<{
             </div>
             <div class="flow-arrow">↓</div>
             <div class="flow-row flow-row--dashed">
-              <span>Alerta automática al administrador</span>
+              <span>Alerta a administradores y operarios</span>
             </div>
             <div class="flow-row flow-row--dashed">
-              <span>Pedido programado sin urgencia</span>
+              <span>Stock crítico en el Panel Central</span>
             </div>
           </div>
 
@@ -266,10 +267,10 @@ const modules: Array<{
             </div>
             <div class="flow-arrow">↓</div>
             <div class="flow-row flow-row--dashed">
-              <span>Costo por lote calculado</span>
+              <span>Insumos usados descontados</span>
             </div>
             <div class="flow-row flow-row--dashed">
-              <span>Rentabilidad visible en el dashboard</span>
+              <span>Existencias listas para vender</span>
             </div>
           </div>
         </div>
