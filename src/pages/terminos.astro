@@ -25,7 +25,7 @@ const whatsapp = waLink();
       <div class="terms-meta">
         <div class="item">
           <div class="l">Última actualización</div>
-          <div class="v">18 de julio de 2026</div>
+          <div class="v">17 de noviembre de 2026</div>
         </div>
 
         <div class="item">
@@ -63,9 +63,9 @@ const whatsapp = waLink();
           <div class="card-icon"><Icon name="lucide:shield-check" width={18} height={18} /></div>
           <h3>Tus datos siguen siendo tuyos</h3>
           <p>
-            No vendemos tu información, no entrenamos modelos con ella. Al cerrar la cuenta puedes
-            descargar todo durante 90 días; la exportación CSV recurrente dentro de la plataforma
-            está disponible en los planes Profesional y Enterprise.
+            No vendemos tu información, no entrenamos modelos con ella. Cancelar no borra tus datos:
+            la cuenta queda en solo lectura. La exportación CSV dentro de la plataforma está
+            disponible en el plan Profesional.
           </p>
         </div>
         <div class="tldr-card">
@@ -80,8 +80,8 @@ const whatsapp = waLink();
           <div class="card-icon"><Icon name="lucide:dollar-sign" width={18} height={18} /></div>
           <h3>Suscripción y cancelación</h3>
           <p>
-            Cobramos por adelantado, mensual o anual. Puedes cancelar cuando quieras; no devolvemos
-            el periodo en curso salvo lo previsto en la ley.
+            Cobramos por adelantado cada 30 días. Puedes cancelar cuando quieras; no devolvemos el
+            periodo en curso salvo lo previsto en la ley.
           </p>
         </div>
         <div class="tldr-card warn">
@@ -167,7 +167,8 @@ const whatsapp = waLink();
                   <dt>Usuario</dt>
                   <dd>
                     Persona autorizada por el Cliente para acceder a la plataforma con un perfil
-                    determinado (administrador, operador o solo lectura).
+                    determinado (Administrador, Operario o, en el plan Profesional, Colaborador de
+                    solo consulta).
                   </dd>
                 </div>
                 <div>
@@ -205,11 +206,16 @@ const whatsapp = waLink();
             </p>
             <h3>2.1. Módulos incluidos</h3>
             <ul>
-              <li>Inventario animal y de insumos.</li>
-              <li>Producción (leche, carne, huevo, cultivos asociados).</li>
-              <li>Salud animal y plan sanitario.</li>
-              <li>Personal y roles.</li>
-              <li>Reportes y exportación de datos.</li>
+              <li>Panel Central con indicadores y gráficas de la operación.</li>
+              <li>Animales, cultivos e insumos.</li>
+              <li>Producción por lotes, con sus salidas y existencias.</li>
+              <li>Salud animal: vacunaciones, tratamientos, revisiones y cambios de estado.</li>
+              <li>Finanzas: ventas, gastos, personal, cobros y pagos.</li>
+              <li>Sedes, usuarios y roles.</li>
+              <li>
+                En el plan Profesional, además: herramientas, exportación de datos, rentabilidad por
+                lote, proveedores y compras.
+              </li>
               <li>Aplicación web progresiva (PWA) instalable, con funcionamiento offline.</li>
             </ul>
             <h3>2.2. Mejoras y nuevas funcionalidades</h3>
@@ -238,12 +244,10 @@ const whatsapp = waLink();
                   <tr>
                     <th scope="row">Profesional</th>
                     <td>3 a 5 días</td>
-                    <td>Onboarding de módulos avanzados y validación.</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Enterprise</th>
-                    <td>Personalizado</td>
-                    <td>A definir en la consultoría inicial.</td>
+                    <td>
+                      Módulos adicionales y validación de flujos. Hoy en preventa con lista de
+                      espera.
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -267,11 +271,12 @@ const whatsapp = waLink();
             <h3>3.2. Roles y permisos</h3>
             <p>
               El administrador de la cuenta podrá crear, editar y eliminar Usuarios, así como
-              asignarles uno de los tres perfiles disponibles: <strong>administrador</strong>, <strong
-                >operador</strong
+              asignarles uno de los perfiles disponibles: <strong>Administrador</strong> y <strong
+                >Operario</strong
               >
-              o <strong>solo lectura</strong> (readonly). La organización del Cliente es responsable de
-              aplicar el principio de mínimo privilegio dentro de su equipo.
+              en todos los planes, y <strong>Colaborador</strong> (solo consulta) en el plan Profesional.
+              La organización del Cliente es responsable de aplicar el principio de mínimo privilegio
+              dentro de su equipo.
             </p>
           </section>
 
@@ -286,8 +291,8 @@ const whatsapp = waLink();
             </p>
             <ol class="sub">
               <li>
-                La facturación se realiza por anticipado, en periodos mensuales o anuales según el
-                ciclo elegido.
+                El cobro se realiza por anticipado cada 30 días, con la tarjeta registrada, a través
+                de Wompi.
               </li>
               <li>
                 El Prestador podrá revisar las tarifas una vez al año, notificando al Cliente con al
@@ -298,23 +303,10 @@ const whatsapp = waLink();
                 aplicables de la DIAN.
               </li>
               <li>
-                En caso de mora superior a treinta (30) días, el servicio podrá ser suspendido tras
-                notificación previa al Cliente.
+                Si un cobro es rechazado, la cuenta pasa a solo lectura hasta que el cobro se
+                complete con un medio de pago válido.
               </li>
             </ol>
-            <div class="doc-callout">
-              <div class="callout-icon">
-                <Icon name="lucide:alert-triangle" width={18} height={18} />
-              </div>
-              <div>
-                <div class="callout-label">A tener en cuenta</div>
-                <p>
-                  Los descuentos por contratación anual no son acumulables con otras promociones y
-                  se pierden si el Cliente termina anticipadamente el periodo, sin que esto genere
-                  derecho a reembolso.
-                </p>
-              </div>
-            </div>
           </section>
 
           <section id="s5" class="doc-section">
@@ -332,12 +324,10 @@ const whatsapp = waLink();
               solicitarla desde la propia plataforma o escribiendo a <a
                 class="tc-link"
                 href={`mailto:${email}`}>{email}</a
-              >.
+              >. Mientras corre el aviso conservas el acceso completo y puedes revertir la
+              cancelación. Cuando toma efecto, la cuenta queda en solo lectura.
             </p>
-            <p>
-              Esta política de cancelación aplica por igual a todos los planes: Semilla, Profesional
-              y Enterprise.
-            </p>
+            <p>Esta política de cancelación aplica por igual a todos los planes.</p>
             <h3>5.2. Reembolsos</h3>
             <p>
               Como regla general no se otorgan reembolsos por periodos ya iniciados, salvo en los
@@ -424,16 +414,15 @@ const whatsapp = waLink();
                 durante la relación y por dos (2) años posteriores a su terminación.
               </li>
               <li>
-                Independientemente del plan contratado, al terminar la relación todos los Clientes
-                conservan el derecho a descargar sus Datos del Cliente. Estos permanecerán
-                disponibles durante noventa (90) días desde el cierre de la cuenta, tras los cuales
-                serán eliminados de los sistemas productivos del Prestador.
+                Cancelar la Suscripción no elimina los Datos del Cliente: al terminar la relación,
+                la cuenta queda en solo lectura y los datos se conservan. El Cliente puede solicitar
+                en cualquier momento su supresión conforme a la Política de Habeas Data, salvo los
+                que deban conservarse por obligación legal.
               </li>
               <li>
-                Además de ese derecho de portabilidad, los planes Profesional y Enterprise incluyen
-                una función de exportación a CSV o formato equivalente desde la propia plataforma,
-                disponible en cualquier momento mientras la Suscripción esté activa, sin costo
-                adicional. El plan Semilla no incluye esta función recurrente.
+                El plan Profesional incluye una función de exportación a CSV desde la propia
+                plataforma, mediante una solicitud que aprueba un administrador, sin costo
+                adicional. El plan Semilla no incluye esta función.
               </li>
             </ol>
           </section>
@@ -488,22 +477,12 @@ const whatsapp = waLink();
             <ul>
               <li>Plan Semilla: mejor esfuerzo, sin compromiso formal de SLA.</li>
               <li>Plan Profesional: mejor esfuerzo, sin compromiso formal de SLA.</li>
-              <li>
-                Plan Enterprise: mejor esfuerzo, sin compromiso formal de SLA. SLA formal con
-                créditos se activará en una versión futura.
-              </li>
             </ul>
             <h3>10.1. Exclusiones</h3>
             <p>
               No se computan como indisponibilidad: las ventanas de mantenimiento programado
               notificadas con 48 horas de anticipación, las fallas atribuibles al Cliente o a su
               conectividad, ni los eventos de fuerza mayor o caso fortuito.
-            </p>
-            <h3>10.2. Soporte Prioritario Enterprise</h3>
-            <p>
-              Los clientes Enterprise reciben respuesta a issues críticos en un máximo de 24 horas.
-              El plan incluye además revisiones operacionales trimestrales y soporte dedicado en la
-              implementación.
             </p>
           </section>
 
@@ -546,9 +525,9 @@ const whatsapp = waLink();
             </p>
             <h3>12.2. Efectos</h3>
             <p>
-              A la terminación, el acceso del Cliente y sus Usuarios a la plataforma cesará al final
-              del periodo facturado. Los Datos del Cliente quedarán disponibles para descarga
-              durante noventa (90) días según lo previsto en la sección 8.
+              A la terminación, al final del periodo facturado, la cuenta del Cliente y de sus
+              Usuarios queda en solo lectura. Los Datos del Cliente se conservan según lo previsto
+              en la sección 8.
             </p>
           </section>
 
