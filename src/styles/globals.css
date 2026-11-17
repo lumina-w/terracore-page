@@ -203,6 +203,10 @@
   --shadow-xl: 0 24px 64px rgba(13, 42, 31, 0.16);
   --shadow-fab: 0 12px 32px rgba(13, 42, 31, 0.25);
   --radius-panel: 16px;
+  /* Nav and footer content: app header padding, centered past the max width */
+  --shell-max-width: 1600px;
+  --shell-pad-left: max(16px, calc((100% - var(--shell-max-width)) / 2 + 16px));
+  --shell-pad-right: max(28px, calc((100% - var(--shell-max-width)) / 2 + 28px));
   --shadow-focus: 0 0 0 3px var(--color-ring);
 
   /* Motion */
@@ -327,7 +331,7 @@
 @layer components {
   /* Container */
   .container {
-    max-width: 1280px;
+    max-width: var(--shell-max-width);
     margin: 0 auto;
     padding: 0 32px;
   }
@@ -516,6 +520,7 @@
   @media (min-width: 1024px) {
     .page-frame {
       margin: 8px;
+      margin-top: 0;
       border: 1px solid var(--color-border);
       border-radius: var(--radius-panel);
       overflow: clip;

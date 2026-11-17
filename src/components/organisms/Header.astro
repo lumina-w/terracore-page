@@ -172,24 +172,29 @@ const NAV_LINKS = [
     background: #ffffff;
     border-bottom: 1px solid var(--color-border);
   }
-  @media (min-width: 1024px) {
-    .nav {
-      top: 8px;
-      margin: 8px 8px 0;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-panel);
-      /* covers the gap above the sticky bar so content never scrolls through it */
-      box-shadow: 0 -9px 0 var(--color-bg);
-    }
-  }
-  /* Spans the whole bar instead of the page's centered container, with the
-     app header's side padding (pl-3 pr-4, md:pl-4 md:pr-7) */
+  /* Spans the whole bar with the app header's side padding (pl-4 pr-7), and
+     past --shell-max-width (1600px, as in the app) the content stays centered */
   .nav-inner {
-    padding: 0 28px 0 16px;
+    padding: 0 var(--shell-pad-right) 0 var(--shell-pad-left);
     display: flex;
     align-items: center;
     justify-content: space-between;
     height: 68px;
+  }
+
+  /* From lg the bar is a rounded panel on a strip of page background, so the
+     content scrolling under it never shows around the panel */
+  @media (min-width: 1024px) {
+    .nav {
+      padding: 8px;
+      background: var(--color-bg);
+      border-bottom: 0;
+    }
+    .nav-inner {
+      background: #ffffff;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-panel);
+    }
   }
 
   .nav-links {

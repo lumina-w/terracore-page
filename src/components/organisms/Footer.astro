@@ -23,11 +23,11 @@ const LEGAL_LINKS = [
 ---
 
 <footer class="site-footer">
-  <div class="container">
+  <div class="foot-inner">
     <div class="foot-grid">
       <!-- Brand col -->
       <div>
-        <Brand mono size={44} />
+        <Brand size={44} />
         <p class="foot-tagline">Menos pérdidas. Más control. Más finca.</p>
       </div>
 
@@ -98,7 +98,6 @@ const LEGAL_LINKS = [
     </div>
 
     <div class="foot-bottom">
-      <span>© 2024-2026 Lúmina W S.A.S. · TerraCore. Todos los derechos reservados.</span>
       <span class="foot-legal">
         {
           LEGAL_LINKS.map((link) => (
@@ -108,25 +107,33 @@ const LEGAL_LINKS = [
           ))
         }
       </span>
+      <span>© 2026 TerraCore. Todos los derechos reservados.</span>
     </div>
   </div>
 </footer>
 
 <style>
   .site-footer {
-    background: var(--color-primary-active);
-    color: rgba(255, 255, 255, 0.65);
+    background: #ffffff;
+    color: var(--color-text-secondary);
+    border-top: 1px solid var(--color-border);
     padding: 64px 0 32px;
   }
   @media (min-width: 1024px) {
     .site-footer {
       margin: 0 8px 8px;
+      border: 1px solid var(--color-border);
       border-radius: var(--radius-panel);
     }
   }
-  /* On the dark green the light amber keeps the tertiary links readable (AA) */
-  .site-footer :global(.tc-btn--tertiary) {
-    color: var(--color-accent-on-dark);
+  /* Same width and side padding as the nav bar, so both line up */
+  .foot-inner {
+    padding: 0 var(--shell-pad-right) 0 var(--shell-pad-left);
+  }
+  @media (max-width: 640px) {
+    .foot-inner {
+      padding: 0 16px 0 12px;
+    }
   }
 
   .foot-grid {
@@ -152,7 +159,6 @@ const LEGAL_LINKS = [
     line-height: 22px;
     max-width: 32ch;
     margin: 16px 0 0;
-    color: rgba(255, 255, 255, 0.65);
   }
 
   /* Column titles */
@@ -160,7 +166,7 @@ const LEGAL_LINKS = [
     font-size: 11px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--color-accent-on-dark);
+    color: var(--color-accent);
     margin: 0 0 16px;
     font-weight: 600;
   }
@@ -173,7 +179,6 @@ const LEGAL_LINKS = [
     display: flex;
     flex-direction: column;
     font-size: 14px;
-    color: rgba(255, 255, 255, 0.65);
   }
   .foot-location {
     display: flex;
@@ -183,24 +188,24 @@ const LEGAL_LINKS = [
     font-size: 13px;
   }
   .foot-location :global(svg) {
-    color: var(--color-accent-on-dark);
+    color: var(--color-accent);
     flex-shrink: 0;
   }
 
   /* Bottom bar */
   .foot-bottom {
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid var(--color-border);
     padding-top: 24px;
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
     align-items: center;
+    text-align: center;
     font-size: 12px;
-    flex-wrap: wrap;
     gap: 12px;
   }
   .foot-legal {
     display: flex;
     flex-wrap: wrap;
-    margin-right: -12px;
+    justify-content: center;
   }
 </style>
