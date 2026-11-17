@@ -1,5 +1,6 @@
 ---
 import Button from '@atoms/Button.astro';
+import TextAction from '@atoms/TextAction.astro';
 import BaseLayout from '@layouts/BaseLayout.astro';
 
 const demoUrl = import.meta.env.MAIN_CTA_URL ?? '/#demo';
@@ -34,18 +35,12 @@ const demoUrl = import.meta.env.MAIN_CTA_URL ?? '/#demo';
           <Button href="/" variant="secondary" size="lg" iconLeft="lucide:house">
             Volver al inicio
           </Button>
-          <Button variant="on-dark" size="lg" iconLeft="lucide:arrow-left" onclick="history.back()">
+          <Button variant="outline" size="lg" iconLeft="lucide:arrow-left" onclick="history.back()">
             Página anterior
           </Button>
-          <Button
-            href="mailto:contact@luminaw.co"
-            variant="tertiary"
-            size="lg"
-            iconLeft="lucide:mail"
-            class="nf-report"
-          >
+          <TextAction href="mailto:contact@luminaw.co" icon="lucide:mail" tone="inverse">
             Reportar enlace roto
-          </Button>
+          </TextAction>
         </div>
 
         <div class="nf-suggested">
@@ -759,8 +754,5 @@ const demoUrl = import.meta.env.MAIN_CTA_URL ?? '/#demo';
     50% {
       opacity: 0;
     }
-  }
-  .nf-actions .nf-report {
-    color: var(--color-accent-on-dark);
   }
 </style>

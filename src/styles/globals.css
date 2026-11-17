@@ -167,6 +167,7 @@
   --color-border: #e5e7e1;
   --color-border-strong: #cfd2cc;
   --color-ring: rgba(27, 67, 50, 0.22);
+  --color-ring-soft: rgba(27, 67, 50, 0.12);
 
   --color-success: #4caf50;
   --color-success-bg: #e8f5e9;
@@ -200,6 +201,7 @@
   --shadow-md: 0 4px 12px rgba(13, 42, 31, 0.08), 0 2px 4px rgba(13, 42, 31, 0.04);
   --shadow-lg: 0 12px 32px rgba(13, 42, 31, 0.1), 0 4px 8px rgba(13, 42, 31, 0.04);
   --shadow-xl: 0 24px 64px rgba(13, 42, 31, 0.16);
+  --shadow-fab: 0 12px 32px rgba(13, 42, 31, 0.25);
   --shadow-focus: 0 0 0 3px var(--color-ring);
 
   /* Motion */

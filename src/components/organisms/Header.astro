@@ -1,5 +1,6 @@
 ---
 import Button from '@atoms/Button.astro';
+import TextAction from '@atoms/TextAction.astro';
 import Brand from '@molecules/Brand.astro';
 import { Icon } from 'astro-icon/components';
 
@@ -24,15 +25,14 @@ const ctaUrl = import.meta.env.MAIN_CTA_URL ?? '/#demo';
 
     <!-- Desktop CTA + mobile hamburger -->
     <div class="nav-cta">
-      <Button
+      <TextAction
         href="https://app.terracoreapp.co/ingresar"
-        variant="tertiary"
-        iconLeft="lucide:log-in"
+        icon="lucide:log-in"
         class="nav-login"
         onclick="window.trackEvent?.('click_login')"
       >
         Iniciar sesión
-      </Button>
+      </TextAction>
       <Button
         href={ctaUrl}
         iconLeft="lucide:arrow-right"

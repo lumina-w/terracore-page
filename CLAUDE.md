@@ -34,7 +34,7 @@ Hero → Impacto → ProofStrip → Modules → Showcase → Benefits → Metric
 
 **Atomic design layers** — import aliases enforce the hierarchy:
 
-- `@atoms/*`: Eyebrow, Button (the app's Button ported: same variants and sizes, plus `on-dark` for dark sections; variant/size lists in `button-variants.ts`)
+- `@atoms/*`: Eyebrow, Button and TextAction (the app's components rebuilt in Astro, same variants, sizes and colors; icons always on the left)
 - `@molecules/*` — Brand (logo+name), FloatChip
 - `@organisms/*` — all page sections, including Hero, Header, Footer, FAQSection, CTAFooter
 - `@components/*` — catch-all root (ContactForm lives here)

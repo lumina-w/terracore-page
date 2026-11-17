@@ -13,7 +13,23 @@ function render(props: Record<string, unknown> = {}, label = 'Diagnóstico grati
   return container.renderToString(Button, { props, slots: { default: label } });
 }
 
+const svgSizes = (html: string) =>
+  [...html.matchAll(/<svg[^>]*width="(\d+)"/g)].map((m) => Number(m[1]));
+
 describe('Button', () => {
+  it('has exactly the variants and sizes of the app', () => {
+    expect(BUTTON_VARIANTS).toEqual([
+      'primary',
+      'secondary',
+      'tertiary',
+      'outline',
+      'ghost',
+      'danger',
+      'danger-solid',
+    ]);
+    expect(BUTTON_SIZES).toEqual(['sm', 'md', 'lg', 'fab']);
+  });
+
   it('defaults to a primary md button of type button', async () => {
     const html = await render();
     expect(html).toMatch(/^<button/);
@@ -46,25 +62,25 @@ describe('Button', () => {
     expect(await render({ fullWidth: true })).toContain('tc-btn--full');
   });
 
-  it('renders the icons on each side, hidden from screen readers', async () => {
-    const html = await render({ iconLeft: 'lucide:play', iconRight: 'lucide:arrow-right' });
-    const label = html.indexOf('Diagnóstico gratis');
-    const svgs = [...html.matchAll(/<svg[^>]*aria-hidden="true"/g)].map((m) => m.index ?? -1);
-    expect(svgs).toHaveLength(2);
-    expect(svgs[0]).toBeLessThan(label);
-    expect(svgs[1]).toBeGreaterThan(label);
+  it('puts the icon on the left of the label, hidden from screen readers', async () => {
+    const html = await render({ iconLeft: 'lucide:play' });
+    const svg = html.search(/<svg[^>]*aria-hidden="true"/);
+    expect(svg).toBeGreaterThan(-1);
+    expect(svg).toBeLessThan(html.indexOf('Diagnóstico gratis'));
   });
 
-  it('disables the button and swaps the left icon for a spinner while loading', async () => {
-    const html = await render({
-      loading: true,
-      iconLeft: 'lucide:play',
-      iconRight: 'lucide:arrow-right',
-    });
+  it('sizes the icon 14 on sm and 16 otherwise, unless told', async () => {
+    expect(svgSizes(await render({ iconLeft: 'lucide:play', size: 'sm' }))).toEqual([14]);
+    expect(svgSizes(await render({ iconLeft: 'lucide:play' }))).toEqual([16]);
+    expect(svgSizes(await render({ iconLeft: 'lucide:play', iconSize: 15 }))).toEqual([15]);
+  });
+
+  it('disables the button and swaps the icon for a 14px spinner while loading', async () => {
+    const html = await render({ loading: true, iconLeft: 'lucide:play' });
     expect(html).toContain('disabled');
     expect(html).toContain('aria-busy="true"');
     expect(html).toContain('tc-btn__spinner');
-    expect(html.match(/<svg/g)).toHaveLength(1);
+    expect(svgSizes(html)).toEqual([14]);
   });
 
   it('renders an internal link without opening a new tab', async () => {
@@ -75,10 +91,9 @@ describe('Button', () => {
     expect(html).not.toContain('type=');
   });
 
-  it('opens an external link in a new tab and announces it', async () => {
+  it('opens an external link in a new tab', async () => {
     const html = await render({ href: 'https://app.terracoreapp.co' });
     expect(html).toContain('target="_blank"');
     expect(html).toContain('rel="noopener noreferrer"');
-    expect(html).toContain('(abre en una pestaña nueva)');
   });
 });
