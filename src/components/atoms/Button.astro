@@ -1,0 +1,258 @@
+---
+/**
+ * The one button of the landing, ported from the app's `Button`
+ * (terracore-front-app `src/components/ui/button.tsx`) so both products share
+ * variants, sizes and states. Pick the variant by the role of the action:
+ * - `primary`: the main action of a section (green, white text).
+ * - `secondary`: a second strong action, the conversion CTA (amber, white text).
+ * - `tertiary`: a light, link-like action (amber text, no fill).
+ * - `outline`: a neutral action next to a primary one (white, green border and text).
+ * - `ghost`: a quiet action (no fill, dark text).
+ * - `danger`: a destructive action offered next to others (white, red border and text).
+ * - `danger-solid`: the confirm button of a destructive action (red, white text).
+ * - `on-dark`: landing only, a neutral action over a dark section (Hero, CTA, 404),
+ *   the app has no dark surfaces.
+ *
+ * Amber fills use `--color-accent-fill`, not the app's `--color-accent`: white
+ * text on the brighter amber fails WCAG AA contrast.
+ *
+ * With `href` it renders a link with the look of the button. A link to another
+ * origin opens in a new tab and announces it to screen readers.
+ */
+import { Icon } from 'astro-icon/components';
+import type { HTMLAttributes } from 'astro/types';
+import type { ButtonSize, ButtonVariant } from './button-variants';
+
+type Props = {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  /** astro-icon name, e.g. `lucide:arrow-right`. */
+  iconLeft?: string;
+  iconRight?: string;
+  loading?: boolean;
+  fullWidth?: boolean;
+  href?: string;
+} & Omit<HTMLAttributes<'button'>, 'type'> & {
+    type?: 'button' | 'submit' | 'reset';
+  };
+
+const {
+  variant = 'primary',
+  size = 'md',
+  iconLeft,
+  iconRight,
+  loading = false,
+  fullWidth = false,
+  disabled = false,
+  href,
+  type = 'button',
+  class: className,
+  ...rest
+} = Astro.props;
+
+const ICON_SIZE: Record<ButtonSize, number> = { sm: 14, md: 16, lg: 16 };
+const iconSize = ICON_SIZE[size];
+const external = href !== undefined && /^https?:/.test(href);
+const classes = [
+  'tc-btn',
+  `tc-btn--${variant}`,
+  `tc-btn--${size}`,
+  fullWidth && 'tc-btn--full',
+  className,
+];
+---
+
+{
+  href !== undefined ? (
+    <a
+      href={href}
+      class:list={classes}
+      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      {...rest}
+    >
+      {iconLeft && <Icon name={iconLeft} width={iconSize} height={iconSize} aria-hidden="true" />}
+      <slot />
+      {iconRight && <Icon name={iconRight} width={iconSize} height={iconSize} aria-hidden="true" />}
+      {external && <span class="sr-only">(abre en una pestaña nueva)</span>}
+    </a>
+  ) : (
+    <button
+      type={type}
+      class:list={classes}
+      disabled={disabled || loading}
+      aria-busy={loading ? 'true' : undefined}
+      {...rest}
+    >
+      {loading ? (
+        <Icon
+          name="lucide:loader-circle"
+          width={iconSize}
+          height={iconSize}
+          class="tc-btn__spinner"
+          aria-hidden="true"
+        />
+      ) : (
+        iconLeft && <Icon name={iconLeft} width={iconSize} height={iconSize} aria-hidden="true" />
+      )}
+      <slot />
+      {!loading && iconRight && (
+        <Icon name={iconRight} width={iconSize} height={iconSize} aria-hidden="true" />
+      )}
+    </button>
+  )
+}
+
+<style>
+  .tc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid transparent;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    white-space: nowrap;
+    user-select: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition:
+      background-color var(--dur-fast) var(--ease-standard),
+      border-color var(--dur-fast) var(--ease-standard),
+      color var(--dur-fast) var(--ease-standard),
+      box-shadow var(--dur-fast) var(--ease-standard),
+      scale var(--dur-fast) var(--ease-standard),
+      translate var(--dur-fast) var(--ease-standard);
+  }
+  .tc-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--shadow-focus);
+  }
+  .tc-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .tc-btn:not(:disabled):active {
+    scale: 0.97;
+    translate: 0 1px;
+  }
+  .tc-btn--full {
+    width: 100%;
+  }
+
+  .tc-btn--sm {
+    height: 32px;
+    padding: 0 12px;
+    font-size: 13px;
+    line-height: 18px;
+    border-radius: 6px;
+  }
+  .tc-btn--md {
+    height: 40px;
+    padding: 0 16px;
+    font-size: 14px;
+    line-height: 20px;
+    border-radius: 8px;
+  }
+  .tc-btn--lg {
+    height: 46px;
+    padding: 0 20px;
+    font-size: 15px;
+    line-height: 22px;
+    border-radius: 10px;
+  }
+  /* Touch target on phones, same as the app. */
+  @media (max-width: 767px) {
+    .tc-btn--md,
+    .tc-btn--lg {
+      min-height: 48px;
+    }
+    .tc-btn--lg {
+      border-radius: 14px;
+    }
+  }
+
+  .tc-btn--primary {
+    background: var(--color-primary);
+    color: var(--color-primary-fg);
+  }
+  .tc-btn--primary:not(:disabled):hover {
+    background: var(--color-primary-hover);
+  }
+
+  .tc-btn--secondary {
+    background: var(--color-accent-fill);
+    color: var(--color-accent-fg);
+  }
+  .tc-btn--secondary:not(:disabled):hover {
+    background: var(--color-accent-fill-hover);
+  }
+
+  .tc-btn--tertiary {
+    background: transparent;
+    color: var(--color-text-link);
+  }
+  .tc-btn--tertiary:not(:disabled):hover {
+    background: var(--tc-amber-50);
+    color: var(--color-text-link-hover);
+  }
+
+  .tc-btn--outline {
+    background: var(--color-surface);
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+  .tc-btn--outline:not(:disabled):hover {
+    background: var(--tc-green-50);
+  }
+
+  .tc-btn--ghost {
+    background: transparent;
+    color: var(--color-text);
+  }
+  .tc-btn--ghost:not(:disabled):hover {
+    background: var(--color-surface-sunken);
+  }
+
+  .tc-btn--danger {
+    background: var(--color-surface);
+    color: var(--color-error-fg);
+    border-color: var(--color-error-border);
+  }
+  .tc-btn--danger:not(:disabled):hover {
+    background: var(--color-error-bg);
+  }
+
+  .tc-btn--danger-solid {
+    background: var(--color-error-fill);
+    color: var(--color-text-on-dark);
+  }
+  .tc-btn--danger-solid:not(:disabled):hover {
+    background: var(--color-error-fg);
+  }
+
+  .tc-btn--on-dark {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--color-text-on-dark);
+    border-color: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(2px);
+  }
+  .tc-btn--on-dark:not(:disabled):hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .tc-btn__spinner {
+    animation: tc-btn-spin 1s linear infinite;
+  }
+  @keyframes tc-btn-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tc-btn,
+    .tc-btn__spinner {
+      transition: none;
+      animation: none;
+    }
+  }
+</style>

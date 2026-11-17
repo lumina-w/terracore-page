@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import Button from '@atoms/Button.astro';
 import FloatChip from '@molecules/FloatChip.astro';
 import { Icon } from 'astro-icon/components';
 import dashboardScreenshot from '../../assets/screens/dashboard-2.webp';
@@ -37,23 +38,24 @@ const ctaUrl = import.meta.env.MAIN_CTA_URL ?? '/#demo';
         <p class="hero__tagline">Diseñado con productores de Urabá para el campo colombiano.</p>
 
         <div class="hero__ctas">
-          <a
+          <Button
             href={ctaUrl}
-            rel="noopener noreferrer"
-            class="btn btn-accent"
+            variant="secondary"
+            size="lg"
+            iconLeft="lucide:trending-down"
             onclick="window.trackEvent?.('click_cta_hero')"
           >
             Descubre cuánto pierdes al mes
-            <Icon name="lucide:arrow-right" width={16} height={16} aria-hidden="true" />
-          </a>
-          <button
-            class="btn btn-ghost-dark"
+          </Button>
+          <Button
+            variant="on-dark"
+            size="lg"
+            iconLeft="lucide:play"
             id="video-open-btn"
             onclick="window.trackEvent?.('click_video_demo')"
           >
             Ver demo en video
-            <Icon name="lucide:play" width={14} height={14} aria-hidden="true" />
-          </button>
+          </Button>
         </div>
 
         <p class="hero__trial-note">

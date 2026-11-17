@@ -1,4 +1,5 @@
 ---
+import Button from '@atoms/Button.astro';
 import BaseLayout from '@layouts/BaseLayout.astro';
 
 const demoUrl = import.meta.env.MAIN_CTA_URL ?? '/#demo';
@@ -30,13 +31,21 @@ const demoUrl = import.meta.env.MAIN_CTA_URL ?? '/#demo';
         </p>
 
         <div class="nf-actions">
-          <a href="/" class="btn btn-accent"> Volver al inicio </a>
-          <button type="button" class="btn btn-ghost-dark" onclick="history.back()">
+          <Button href="/" variant="secondary" size="lg" iconLeft="lucide:house">
+            Volver al inicio
+          </Button>
+          <Button variant="on-dark" size="lg" iconLeft="lucide:arrow-left" onclick="history.back()">
             Página anterior
-          </button>
-          <a href="mailto:contact@luminaw.co" class="btn-link" style="color:#fff;margin-left:6px;">
+          </Button>
+          <Button
+            href="mailto:contact@luminaw.co"
+            variant="tertiary"
+            size="lg"
+            iconLeft="lucide:mail"
+            class="nf-report"
+          >
             Reportar enlace roto
-          </a>
+          </Button>
         </div>
 
         <div class="nf-suggested">
@@ -750,5 +759,8 @@ const demoUrl = import.meta.env.MAIN_CTA_URL ?? '/#demo';
     50% {
       opacity: 0;
     }
+  }
+  .nf-actions .nf-report {
+    color: var(--color-accent-on-dark);
   }
 </style>

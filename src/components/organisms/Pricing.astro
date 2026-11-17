@@ -1,4 +1,5 @@
 ---
+import Button from '@atoms/Button.astro';
 import Eyebrow from '@atoms/Eyebrow.astro';
 import { Icon } from 'astro-icon/components';
 import { PLANS as plans } from '@utils/constants';
@@ -58,16 +59,19 @@ import { PLANS as plans } from '@utils/constants';
                 </li>
               ))}
             </ul>
-            <a
+            <Button
               href={p.ctaHref}
+              variant={p.featured ? 'secondary' : 'outline'}
+              size="lg"
+              fullWidth
+              iconLeft="lucide:arrow-right"
+              class="plan-cta"
               data-plan-size={p.operationSize}
               data-plan-name={p.name}
               aria-label={`${p.cta}, plan ${p.name}`}
-              class:list={['btn', p.featured ? 'btn-accent' : 'btn-ghost', 'plan-cta']}
             >
               {p.cta}
-              <Icon name="lucide:arrow-right" width={14} height={14} aria-hidden="true" />
-            </a>
+            </Button>
           </div>
         ))
       }
@@ -350,11 +354,6 @@ import { PLANS as plans } from '@utils/constants';
 
   .plan--featured .plan-features li :global(svg) {
     color: var(--color-accent);
-  }
-
-  .plan-cta {
-    width: 100%;
-    justify-content: center;
   }
 
   .pricing-foot {

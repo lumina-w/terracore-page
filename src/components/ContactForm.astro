@@ -1,4 +1,5 @@
 ---
+import Button from '@atoms/Button.astro';
 import { Icon } from 'astro-icon/components';
 import { waLink } from '@utils/constants';
 import { OPERATION_SIZES } from '../../api/lead';
@@ -147,10 +148,18 @@ const { whatsappUrl = waLink('Quiero solicitar un diagnóstico de TerraCore para
       </span>
     </label>
 
-    <button type="submit" class="btn btn-accent lead-submit" data-lead-submit disabled>
+    <Button
+      type="submit"
+      variant="secondary"
+      size="lg"
+      fullWidth
+      iconLeft="lucide:send"
+      class="lead-submit"
+      data-lead-submit
+      disabled
+    >
       <span data-submit-label>Quiero mi diagnóstico gratis</span>
-      <Icon name="lucide:arrow-right" width={16} height={16} aria-hidden="true" />
-    </button>
+    </Button>
 
     <p class="lead-error" data-lead-error role="alert" hidden>
       Algo salió mal. Intenta de nuevo o escríbenos directo por WhatsApp.
@@ -159,17 +168,17 @@ const { whatsappUrl = waLink('Quiero solicitar un diagnóstico de TerraCore para
     <div class="lead-divider" aria-hidden="true">
       <span>¿Prefieres escribir directo?</span>
     </div>
-    <a
+    <Button
       href={whatsappUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="btn btn-ghost-dark"
+      variant="on-dark"
+      size="lg"
+      fullWidth
+      iconLeft="simple-icons:whatsapp"
+      class="lead-whatsapp"
       onclick="window.trackEvent?.('click_whatsapp_form')"
     >
       Hablar por WhatsApp
-      <Icon name="simple-icons:whatsapp" width={18} height={18} aria-hidden="true" />
-      <span class="sr-only">(abre en una pestaña nueva)</span>
-    </a>
+    </Button>
   </form>
 
   <div class="lead-success" data-lead-success role="status" hidden>
@@ -181,17 +190,15 @@ const { whatsappUrl = waLink('Quiero solicitar un diagnóstico de TerraCore para
       Te contactamos por WhatsApp o correo pronto.<br />
       Mientras tanto, si tienes una pregunta urgente:
     </p>
-    <a
+    <Button
       href={whatsappUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="btn btn-accent"
+      variant="secondary"
+      size="lg"
+      iconLeft="simple-icons:whatsapp"
       onclick="window.trackEvent?.('click_whatsapp_success')"
     >
       Hablar por WhatsApp
-      <Icon name="simple-icons:whatsapp" width={18} height={18} aria-hidden="true" />
-      <span class="sr-only">(abre en una pestaña nueva)</span>
-    </a>
+    </Button>
   </div>
 </div>
 
@@ -584,22 +591,8 @@ const { whatsappUrl = waLink('Quiero solicitar un diagnóstico de TerraCore para
   }
 
   /* ── Submit ─────────────────────────────────────────────────── */
-  .lead-submit {
+  .lead-form .lead-submit {
     margin-top: 2px;
-    justify-content: center;
-    width: 100%;
-    padding: 16px 22px;
-    font-size: 16px;
-    border-radius: 12px;
-    box-shadow: 0 10px 24px rgba(217, 119, 6, 0.32);
-  }
-  .lead-submit:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-    box-shadow: none;
-  }
-  .lead-submit:disabled:hover {
-    transform: none;
   }
 
   /* ── Error ──────────────────────────────────────────────────── */
@@ -634,13 +627,7 @@ const { whatsappUrl = waLink('Quiero solicitar un diagnóstico de TerraCore para
     flex: 0 0 auto;
   }
 
-  .lead-form > .btn-ghost-dark {
-    width: 100%;
-    justify-content: center;
-    padding: 14px 22px;
-    border-radius: 12px;
-  }
-  .lead-form > .btn-ghost-dark :global(svg) {
+  .lead-form > .lead-whatsapp :global(svg) {
     color: #25d366;
   }
 
