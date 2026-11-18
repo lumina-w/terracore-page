@@ -1,0 +1,58 @@
+---
+/**
+ * The app's `TypeIconChip` (terracore-front-app `src/components/ui/type-icon-chip.tsx`)
+ * rebuilt in Astro: a glyph on a soft colored square. The landing has no record
+ * types, so the tone is one of the status tones instead of a type's own color.
+ */
+import { Icon } from 'astro-icon/components';
+
+type Props = {
+  icon: string;
+  tone: 'success' | 'warning' | 'error' | 'info' | 'brand';
+  size?: 32 | 36 | 40 | 48;
+  /** Accessible name; without it the chip is decorative. */
+  label?: string;
+  class?: string;
+};
+
+const { icon, tone, size = 36, label, class: className } = Astro.props;
+const glyph = Math.round(size * 0.55);
+---
+
+<span
+  class:list={['tc-type-icon', `tc-type-icon--${tone}`, className]}
+  style={`width:${size}px;height:${size}px`}
+  {...label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' }}
+>
+  <Icon name={icon} width={glyph} height={glyph} stroke-width={1.75} aria-hidden="true" />
+</span>
+
+<style>
+  .tc-type-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+  }
+  .tc-type-icon--success {
+    background: var(--color-success-bg);
+    color: var(--color-success-fg);
+  }
+  .tc-type-icon--warning {
+    background: var(--color-warning-bg);
+    color: var(--color-warning-fg);
+  }
+  .tc-type-icon--error {
+    background: var(--color-error-bg);
+    color: var(--color-error-fg);
+  }
+  .tc-type-icon--info {
+    background: var(--color-info-bg);
+    color: var(--color-info-fg);
+  }
+  .tc-type-icon--brand {
+    background: var(--tc-green-50);
+    color: var(--color-primary);
+  }
+</style>

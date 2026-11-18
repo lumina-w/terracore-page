@@ -1,0 +1,103 @@
+---
+/**
+ * The app's `SectionCard` (terracore-front-app `src/components/molecules/section-card.tsx`)
+ * rebuilt in Astro: a white card with a header (title, subtitle, action slot) over
+ * its content. `info` and `warning` tint the border and the header.
+ */
+type Props = {
+  title?: string;
+  subtitle?: string;
+  /** Divider under the header (list cards); off for chart cards. */
+  divided?: boolean;
+  tone?: 'info' | 'warning';
+  /** Heading level of the title, so the card fits the page outline. */
+  headingLevel?: 2 | 3 | 4;
+  class?: string;
+};
+
+const { title, subtitle, divided = true, tone, headingLevel = 3, class: className } = Astro.props;
+const Heading = `h${headingLevel}` as const;
+const hasAction = Astro.slots.has('action');
+---
+
+<section class:list={['tc-section-card', tone && `tc-section-card--${tone}`, className]}>
+  {
+    (title || hasAction) && (
+      <div class:list={['tc-section-card__head', divided && 'tc-section-card__head--divided']}>
+        <div class="tc-section-card__titles">
+          {title && <Heading class="tc-section-card__title">{title}</Heading>}
+          {subtitle && <span class="tc-section-card__subtitle">{subtitle}</span>}
+        </div>
+        <slot name="action" />
+      </div>
+    )
+  }
+  <slot />
+</section>
+
+<style>
+  /* As tall as its content, never stretched by a taller neighbour; an empty card
+     keeps a minimum so it still reads as a card */
+  .tc-section-card {
+    --card-border: var(--color-border);
+    display: flex;
+    flex-direction: column;
+    height: fit-content;
+    min-height: 256px;
+    overflow: hidden;
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    background: #ffffff;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  }
+  .tc-section-card--info {
+    --card-border: var(--color-info-border);
+  }
+  .tc-section-card--warning {
+    --card-border: var(--color-warning-border);
+  }
+
+  .tc-section-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 18px 20px;
+  }
+  .tc-section-card__head--divided {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .tc-section-card--info .tc-section-card__head {
+    background: var(--color-info-bg);
+  }
+  .tc-section-card--warning .tc-section-card__head {
+    background: var(--color-warning-bg);
+  }
+
+  .tc-section-card__titles {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .tc-section-card__title {
+    margin: 0;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+    letter-spacing: normal;
+    color: var(--color-text);
+  }
+  .tc-section-card--info .tc-section-card__title {
+    color: var(--color-info-fg);
+  }
+  .tc-section-card--warning .tc-section-card__title {
+    color: var(--color-warning-fg);
+  }
+  .tc-section-card__subtitle {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--color-text-secondary);
+  }
+</style>

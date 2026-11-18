@@ -1,0 +1,84 @@
+---
+/**
+ * The app's `Chip` (terracore-front-app `src/components/ui/chip.tsx`) rebuilt in
+ * Astro. In the app it is a filter button; the landing only shows facts with it,
+ * so it renders a span, with an optional leading icon and count.
+ */
+import { Icon } from 'astro-icon/components';
+
+type Props = {
+  /** Filled green, as the selected chip of the app. */
+  active?: boolean;
+  count?: number | string;
+  icon?: string;
+  class?: string;
+};
+
+const { active, count, icon, class: className } = Astro.props;
+const hasCount = count !== undefined;
+---
+
+<span
+  class:list={[
+    'tc-chip',
+    active ? 'tc-chip--active' : 'tc-chip--idle',
+    hasCount && 'tc-chip--count',
+    className,
+  ]}
+>
+  {icon && <Icon name={icon} width={16} height={16} aria-hidden="true" class="tc-chip__icon" />}
+  <span><slot /></span>
+  {hasCount && <span class="tc-chip__count">{count}</span>}
+</span>
+
+<style>
+  .tc-chip {
+    display: inline-flex;
+    min-height: 32px;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 14px;
+    line-height: 1.375;
+    font-weight: 500;
+    text-align: left;
+    white-space: normal;
+  }
+  .tc-chip--count {
+    padding-right: 6px;
+  }
+  .tc-chip--idle {
+    border: 1px solid var(--color-border);
+    background: #ffffff;
+    color: var(--color-text);
+  }
+  .tc-chip--active {
+    background: var(--color-primary);
+    color: #ffffff;
+  }
+  .tc-chip__icon {
+    flex-shrink: 0;
+    color: var(--color-accent);
+  }
+  .tc-chip--active .tc-chip__icon {
+    color: currentColor;
+  }
+  .tc-chip__count {
+    display: flex;
+    height: 20px;
+    flex-shrink: 0;
+    align-items: center;
+    padding: 0 6px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: #f4f2ee;
+    color: var(--color-text-secondary);
+  }
+  .tc-chip--active .tc-chip__count {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+  }
+</style>

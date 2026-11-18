@@ -1,0 +1,108 @@
+---
+/**
+ * The app's `ListRow` (terracore-front-app `src/components/molecules/list-row.tsx`)
+ * rebuilt in Astro: an icon chip, a title with an optional meta line, and a
+ * trailing slot. The landing's rows lead nowhere, so the clickable mode is left out.
+ */
+import { Icon } from 'astro-icon/components';
+
+type Tone = 'primary' | 'accent' | 'success' | 'warning' | 'danger' | 'info' | 'neutral';
+
+type Props = {
+  title: string;
+  meta?: string;
+  icon?: string;
+  iconTone?: Tone;
+  /** Rendered as a list item, for rows inside a `<ul>`. */
+  as?: 'div' | 'li';
+  class?: string;
+};
+
+const { title, meta, icon, iconTone = 'accent', as: Root = 'div', class: className } = Astro.props;
+---
+
+<Root class:list={['tc-list-row', className]}>
+  {
+    icon && (
+      <span class:list={['tc-list-row__chip', `tc-list-row__chip--${iconTone}`]} aria-hidden="true">
+        <Icon name={icon} width={16} height={16} />
+      </span>
+    )
+  }
+  <span class="tc-list-row__text">
+    <span class="tc-list-row__title">{title}</span>
+    {meta && <span class="tc-list-row__meta">{meta}</span>}
+  </span>
+  <slot name="trailing" />
+</Root>
+
+<style>
+  .tc-list-row {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--color-surface-sunken);
+    background: #ffffff;
+    text-align: left;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  }
+
+  .tc-list-row__chip {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+  .tc-list-row__chip--primary {
+    background: var(--tc-green-50);
+    color: var(--color-primary);
+  }
+  .tc-list-row__chip--accent {
+    background: var(--tc-amber-50);
+    color: var(--tc-amber-700);
+  }
+  .tc-list-row__chip--success {
+    background: var(--color-success-bg);
+    color: var(--color-success-fg);
+  }
+  .tc-list-row__chip--warning {
+    background: var(--color-warning-bg);
+    color: var(--color-warning-fg);
+  }
+  .tc-list-row__chip--danger {
+    background: var(--color-error-bg);
+    color: var(--color-error-fg);
+  }
+  .tc-list-row__chip--info {
+    background: var(--color-info-bg);
+    color: var(--color-info-fg);
+  }
+  .tc-list-row__chip--neutral {
+    background: var(--color-surface-sunken);
+    color: var(--color-primary);
+  }
+
+  .tc-list-row__text {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .tc-list-row__title {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .tc-list-row__meta {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--color-text-secondary);
+  }
+</style>

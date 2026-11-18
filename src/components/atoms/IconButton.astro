@@ -1,0 +1,105 @@
+---
+/**
+ * The app's `IconButton` (terracore-front-app `src/components/ui/icon-button.tsx`)
+ * rebuilt in Astro: a square button holding one icon, with a mandatory
+ * accessible name since there is no visible label.
+ */
+import { Icon } from 'astro-icon/components';
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  'aria-label': string;
+  /** astro-icon name, e.g. `lucide:x`. */
+  icon: string;
+  iconSize?: number;
+  variant?: 'subtle' | 'ghost' | 'outline' | 'inverse';
+  size?: 'sm' | 'md' | 'lg';
+} & Omit<HTMLAttributes<'button'>, 'type'> & { type?: 'button' | 'submit' | 'reset' };
+
+const {
+  icon,
+  iconSize = 16,
+  variant = 'subtle',
+  size = 'md',
+  type = 'button',
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<button
+  type={type}
+  class:list={['tc-icon-btn', `tc-icon-btn--${variant}`, `tc-icon-btn--${size}`, className]}
+  {...rest}
+>
+  <Icon name={icon} width={iconSize} height={iconSize} aria-hidden="true" />
+</button>
+
+<style>
+  .tc-icon-btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+    transition-property: color, background-color, border-color;
+    transition-duration: 120ms;
+    transition-timing-function: var(--ease-standard);
+  }
+  .tc-icon-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--color-ring);
+  }
+  .tc-icon-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .tc-icon-btn--sm {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+  }
+  .tc-icon-btn--md {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+  }
+  .tc-icon-btn--lg {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+  }
+  .tc-icon-btn--subtle {
+    background: var(--color-surface-sunken);
+    color: var(--color-text);
+  }
+  .tc-icon-btn--subtle:enabled:hover {
+    background: var(--tc-green-100);
+  }
+  .tc-icon-btn--ghost {
+    background: transparent;
+    color: var(--color-text-secondary);
+  }
+  .tc-icon-btn--ghost:enabled:hover {
+    background: var(--color-surface-sunken);
+    color: var(--color-text);
+  }
+  .tc-icon-btn--outline {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+  }
+  .tc-icon-btn--outline:enabled:hover {
+    background: var(--color-surface-sunken);
+  }
+  .tc-icon-btn--inverse {
+    background: transparent;
+    color: rgba(255, 255, 255, 0.6);
+  }
+  .tc-icon-btn--inverse:enabled:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--color-text-on-dark);
+  }
+</style>

@@ -1,0 +1,246 @@
+---
+/**
+ * The app's `DataTable` (terracore-front-app `src/components/shared/DataTable.tsx`)
+ * rebuilt in Astro as a read-only preview: static headers, an ID cell in mono, a
+ * bold name cell and status cells drawn with `Badge`. Like the app's mobile cards,
+ * when its box is too narrow for the columns each row turns into a card (a
+ * container query), so the table never scrolls sideways. Sorting, filters,
+ * selection and row actions of the app are left out.
+ */
+import Badge from '@atoms/Badge.astro';
+
+type Tone = 'success' | 'warning' | 'error' | 'info' | 'neutral' | 'brand';
+export type Cell = string | { badge: string; tone: Tone };
+export type Column = { label: string; kind?: 'id' | 'name' | 'number' | 'date' | 'status' };
+
+type Props = {
+  columns: Column[];
+  rows: Cell[][];
+  /** Accessible name of the table. */
+  label: string;
+  class?: string;
+};
+
+const { columns, rows, label, class: className } = Astro.props;
+// The more columns, the more room the table needs before it fits.
+const wide = columns.length > 5;
+const extraWide = columns.length > 6;
+const at = (row: Cell[], kind: Column['kind']) => {
+  const i = columns.findIndex((c) => c.kind === kind);
+  return i < 0 ? undefined : row[i];
+};
+---
+
+<div
+  class:list={[
+    'tc-data-table',
+    wide && 'tc-data-table--wide',
+    extraWide && 'tc-data-table--extra-wide',
+    className,
+  ]}
+>
+  <table class="tc-data-table__table" aria-label={label}>
+    <thead>
+      <tr>
+        {
+          columns.map((c) => (
+            <th scope="col" class:list={[c.kind === 'number' && 'tc-data-table__num']}>
+              {c.label}
+            </th>
+          ))
+        }
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr>
+            {row.map((cell, i) => {
+              const kind = columns[i]?.kind;
+              return (
+                <td
+                  class:list={[
+                    kind === 'id' && 'tc-data-table__id',
+                    kind === 'name' && 'tc-data-table__name',
+                    kind === 'number' && 'tc-data-table__num',
+                    kind === 'date' && 'tc-data-table__date',
+                  ]}
+                >
+                  {typeof cell === 'string' ? cell : <Badge tone={cell.tone}>{cell.badge}</Badge>}
+                </td>
+              );
+            })}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+
+  <ul class="tc-data-table__cards" aria-label={label}>
+    {
+      rows.map((row) => {
+        const name = at(row, 'name');
+        const id = at(row, 'id');
+        const status = at(row, 'status');
+        const rest = columns
+          .map((c, i) => ({ c, cell: row[i] }))
+          .filter(({ c }) => !['name', 'id', 'status'].includes(c.kind ?? ''));
+        return (
+          <li class="tc-data-table__card">
+            <div class="tc-data-table__card-head">
+              <span class="tc-data-table__card-title">
+                {typeof name === 'string' && <span class="tc-data-table__name">{name}</span>}
+                {typeof id === 'string' && <span class="tc-data-table__id">{id}</span>}
+              </span>
+              {status && typeof status !== 'string' && (
+                <Badge tone={status.tone}>{status.badge}</Badge>
+              )}
+            </div>
+            <dl class="tc-data-table__fields">
+              {rest.map(({ c, cell }) => (
+                <div>
+                  <dt>{c.label}</dt>
+                  <dd>
+                    {typeof cell === 'string' ? cell : <Badge tone={cell.tone}>{cell.badge}</Badge>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        );
+      })
+    }
+  </ul>
+</div>
+
+<style>
+  .tc-data-table {
+    container-type: inline-size;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  }
+
+  .tc-data-table__table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #ffffff;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  th {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg);
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    vertical-align: bottom;
+    color: var(--color-text-muted);
+  }
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--color-surface-sunken);
+    color: var(--color-text-secondary);
+  }
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .tc-data-table__id {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    white-space: nowrap;
+    color: var(--color-text-muted);
+  }
+  .tc-data-table__name {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .tc-data-table__date {
+    white-space: nowrap;
+  }
+  .tc-data-table__num {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Cards: the app's mobile list */
+  .tc-data-table__cards {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tc-data-table__card {
+    padding: 12px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: #ffffff;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .tc-data-table__card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .tc-data-table__card-title {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+  }
+  .tc-data-table__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 8px 12px;
+    margin: 0;
+  }
+  .tc-data-table__fields dt {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .tc-data-table__fields dd {
+    margin: 2px 0 0;
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  @container (max-width: 460px) {
+    .tc-data-table__table {
+      display: none;
+    }
+    .tc-data-table__cards {
+      display: flex;
+    }
+  }
+  @container (max-width: 600px) {
+    .tc-data-table--wide .tc-data-table__table {
+      display: none;
+    }
+    .tc-data-table--wide .tc-data-table__cards {
+      display: flex;
+    }
+  }
+  @container (max-width: 700px) {
+    .tc-data-table--extra-wide .tc-data-table__table {
+      display: none;
+    }
+    .tc-data-table--extra-wide .tc-data-table__cards {
+      display: flex;
+    }
+  }
+</style>
