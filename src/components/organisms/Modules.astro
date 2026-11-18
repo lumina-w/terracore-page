@@ -1,277 +1,480 @@
 ---
-import Eyebrow from '@atoms/Eyebrow.astro';
+import SectionHead from '@molecules/SectionHead.astro';
+import DataTable, { type Cell, type Column } from '@molecules/DataTable.astro';
+import KpiCard from '@molecules/KpiCard.astro';
 import { Icon } from 'astro-icon/components';
 
-type Cell = string | { text: string; badge: 'ok' | 'warn' | 'error' };
-const modules: Array<{
-  num: string;
-  name: string;
+/* Example records, written with the columns, labels and states of each module of
+   the app (same column order as its table, a subset of them). */
+type Module = {
+  key: string;
   icon: string;
+  name: string;
   desc: string;
-  table: { cols: string[]; rows: Cell[][] };
-}> = [
+  table: { columns: Column[]; rows: Cell[][] };
+};
+
+const ok = (badge: string): Cell => ({ badge, tone: 'success' });
+const warn = (badge: string): Cell => ({ badge, tone: 'warning' });
+const bad = (badge: string): Cell => ({ badge, tone: 'error' });
+const info = (badge: string): Cell => ({ badge, tone: 'info' });
+const muted = (badge: string): Cell => ({ badge, tone: 'neutral' });
+
+const modules: Module[] = [
   {
-    num: '02',
+    key: 'animales',
+    icon: 'lucide:beef',
     name: 'Nunca más pierdas un animal por falta de historial',
-    icon: 'lucide:paw-print',
-    desc: 'Sabe exactamente en qué estado está cada animal: peso, salud, ubicación e historial. Sin depender de la memoria del mayordomo ni de cuadernos que se pierden.',
+    desc: 'Bovinos, porcinos, equinos, ovinos, caprinos y aves, cada uno con su especie, raza, sexo, peso, ubicación y estado de salud. Registra los nacimientos ligados a la madre y da de baja por venta o muerte sin perder su historia.',
     table: {
-      cols: ['ID', 'Nombre', 'Raza', 'Peso', 'Ubicación'],
+      columns: [
+        { label: 'ID', kind: 'id' },
+        { label: 'Nombre', kind: 'name' },
+        { label: 'Raza' },
+        { label: 'Sexo' },
+        { label: 'Peso', kind: 'number' },
+        { label: 'Ubicación' },
+        { label: 'Salud', kind: 'status' },
+      ],
       rows: [
-        ['BOV-001', 'La Canela', 'Brahman', '480 kg', 'Potrero Norte'],
-        ['BOV-002', 'Estrella', 'Holstein', '512 kg', 'Corral 2'],
-        ['BOV-003', 'El Rocío', 'Cebú', '390 kg', 'Potrero Sur'],
+        ['BOV-001', 'La Canela', 'Brahman', 'Hembra', '480 kg', 'Potrero norte', ok('Saludable')],
+        ['BOV-002', 'Estrella', 'Holstein', 'Hembra', '512 kg', 'Corral 2', ok('Saludable')],
+        ['BOV-003', 'El Rocío', 'Cebú', 'Macho', '390 kg', 'Potrero sur', warn('Cuarentena')],
       ],
     },
   },
   {
-    num: '03',
-    name: 'Deja de correr: sabe qué se acaba antes de que se acabe',
-    icon: 'lucide:package',
-    desc: 'TerraCore te avisa antes de que se acabe el concentrado o la vacuna. Menos corridas de último momento, menos plata perdida en compras urgentes, menos animales sin atención.',
+    key: 'salud',
+    icon: 'lucide:stethoscope',
+    name: 'Prevenir un brote vale más que una emergencia',
+    desc: 'Vacunaciones, tratamientos, revisiones y cambios de estado de cada animal, con el veterinario, la dosis, el insumo descontado y el costo. La próxima dosis queda agendada y lo que vence aparece en Alertas y en el calendario.',
     table: {
-      cols: ['Nombre', 'Categoría', 'Cantidad', 'Mínimo', 'Proveedor'],
+      columns: [
+        { label: 'Nombre', kind: 'name' },
+        { label: 'Tipo' },
+        { label: 'Fecha', kind: 'date' },
+        { label: 'Próxima dosis', kind: 'date' },
+        { label: 'Veterinario' },
+        { label: 'Estado próxima dosis', kind: 'status' },
+      ],
       rows: [
-        ['Concentrado Lechero', 'Alimento', '340 kg', '200 kg', 'Agroveterinaria Urabá'],
-        ['Vacuna Triple Bovina', 'Vacuna', '18 dosis', '10 dosis', 'Vetco Colombia'],
-        ['Sal Mineralizada', 'Suplementos', '85 kg', '50 kg', 'Nutril Agro'],
+        ['La Canela', 'Vacunación', '15 jun 2026', '15 dic 2026', 'Dra. Ríos', info('Por vencer')],
+        ['Estrella', 'Vacunación', '02 may 2026', '02 nov 2026', 'Dra. Ríos', bad('Vencida')],
+        ['El Rocío', 'Tratamiento', '20 oct 2026', '20 ene 2027', 'Dr. Mesa', muted('Pendiente')],
       ],
     },
   },
   {
-    num: '04',
-    name: 'Una aspersora dañada en fumigación cuesta más que el plan anual',
-    icon: 'lucide:wrench',
-    desc: 'Desde el plan Profesional, registra el estado de cada equipo, la fecha de su último mantenimiento y cuánto costó. Una aspersora dañada en época de fumigación cuesta más que cualquier plan.',
+    key: 'cultivos',
+    icon: 'lucide:sprout',
+    name: 'Cada ciclo, de la siembra al cierre',
+    desc: 'Cada cultivo con su tipo, variedad, área, ubicación y sus costos de siembra y mantenimiento. Anota las pérdidas parciales y cierra el ciclo por cosecha final, pérdida total o renovación.',
     table: {
-      cols: ['Nombre', 'Condición', 'Notas'],
+      columns: [
+        { label: 'ID', kind: 'id' },
+        { label: 'Nombre', kind: 'name' },
+        { label: 'Tipo' },
+        { label: 'Siembra', kind: 'date' },
+        { label: 'Área', kind: 'number' },
+        { label: 'Costo siembra', kind: 'number' },
+        { label: 'Estado', kind: 'status' },
+      ],
       rows: [
-        ['Aspersora 20 L', 'Buena', 'Lista para uso'],
-        ['Báscula ganadera', 'Buena', 'Calibrada'],
-        ['Bomba de agua 2HP', 'Regular', 'Revisar sello'],
+        [
+          'BEB-001',
+          'Café lote alto',
+          'Cultivos para bebidas',
+          '12 mar 2026',
+          '3,5 ha',
+          '$ 8.400.000',
+          ok('En curso'),
+        ],
+        [
+          'FRU-002',
+          'Plátano hartón',
+          'Frutales',
+          '04 feb 2026',
+          '6 ha',
+          '$ 5.100.000',
+          ok('En curso'),
+        ],
+        [
+          'HOR-001',
+          'Tomate chonto',
+          'Hortalizas',
+          '10 jun 2026',
+          '0,8 ha',
+          '$ 2.300.000',
+          muted('Cosecha final'),
+        ],
       ],
     },
   },
   {
-    num: '05',
+    key: 'produccion',
+    icon: 'lucide:trending-up',
     name: 'Descubre qué parte de tu finca pone y qué parte pierde',
-    icon: 'lucide:bar-chart-2',
-    desc: 'Registra cada lote con su origen, sus insumos y horas invertidas, y sus salidas por venta, consumo o pérdida. Con el tiempo, TerraCore te muestra qué produce más y, desde el plan Profesional, qué cuesta más y dónde está el margen real de tu operación.',
+    desc: 'Cada lote, pecuario o agrícola, con su origen (los animales o el ciclo de cultivo), la cantidad, los insumos que usó y su costo. Registra salidas y ajustes y sabe cuánto queda disponible para vender.',
     table: {
-      cols: ['Lote', 'Producto', 'Cantidad', 'Insumos'],
+      columns: [
+        { label: 'ID', kind: 'id' },
+        { label: 'Producto', kind: 'name' },
+        { label: 'Rama' },
+        { label: 'Origen' },
+        { label: 'Cantidad', kind: 'number' },
+        { label: 'Disponible', kind: 'number' },
+        { label: 'Estado', kind: 'status' },
+      ],
       rows: [
-        ['LEC-041', 'Leche cruda', '380 L', 'Concentrado 12 kg'],
-        ['LEC-042', 'Leche cruda', '362 L', 'Concentrado 12 kg'],
-        ['LEC-043', 'Leche cruda', '395 L', 'Concentrado 14 kg'],
+        ['LEC-041', 'Leche cruda', 'Pecuaria', '12 vacas', '380 L', '120 L', ok('Disponible')],
+        [
+          'HUE-012',
+          'Huevo rojo',
+          'Pecuaria',
+          'Galpón 1',
+          '900 unidades',
+          '0 unidades',
+          muted('Agotado'),
+        ],
+        [
+          'CAF-003',
+          'Café pergamino',
+          'Agrícola',
+          'Café lote alto',
+          '450 kg',
+          '450 kg',
+          ok('Disponible'),
+        ],
+      ],
+    },
+  },
+  {
+    key: 'insumos',
+    icon: 'lucide:package',
+    name: 'Sabe qué se acaba antes de que se acabe',
+    desc: 'Concentrado, vacunas, fertilizantes y más, con su cantidad, su mínimo y su ubicación, y cada entrada y salida en Movimientos. Cuando un insumo llega a su stock mínimo te avisa, y los lotes y las vacunas descuentan solos lo que usan.',
+    table: {
+      columns: [
+        { label: 'Nombre', kind: 'name' },
+        { label: 'Tipo' },
+        { label: 'Cantidad', kind: 'number' },
+        { label: 'Mínimo', kind: 'number' },
+      ],
+      rows: [
+        ['Concentrado lechero', 'Alimento', '340 kg', '200 kg'],
+        ['Vacuna triple bovina', 'Vacuna', '8 dosis', '10 dosis'],
+        ['Sal mineralizada', 'Suplementos', '85 kg', '50 kg'],
+      ],
+    },
+  },
+  {
+    key: 'finanzas',
+    icon: 'lucide:dollar-sign',
+    name: 'Sabe cuánto ganaste este mes, no cuánto crees',
+    desc: 'Registra ventas, gastos y personal, con pagos parciales y lo que queda por cobrar y por pagar. El Resumen muestra ingresos, gastos y utilidad del periodo, el Histórico guarda cada mes y Rentabilidad te dice cuánto deja cada animal y cada cultivo. Las ventas y los costos de cada módulo llegan solos.',
+    table: {
+      columns: [
+        { label: 'Fecha', kind: 'date' },
+        { label: 'Producto', kind: 'name' },
+        { label: 'Cliente' },
+        { label: 'Total', kind: 'number' },
+        { label: 'Por cobrar', kind: 'number' },
+        { label: 'Estado', kind: 'status' },
+      ],
+      rows: [
+        [
+          '14 nov 2026',
+          'Leche cruda',
+          'Cooperativa La Esperanza',
+          '$ 646.000',
+          '$ 0',
+          ok('Pagada'),
+        ],
+        [
+          '10 nov 2026',
+          'Café pergamino',
+          'Trilladora El Alto',
+          '$ 7.200.000',
+          '$ 3.200.000',
+          warn('Parcial'),
+        ],
+        [
+          '08 nov 2026',
+          'Novillo BOV-017',
+          'Feria ganadera',
+          '$ 3.100.000',
+          '$ 3.100.000',
+          bad('Pendiente'),
+        ],
+      ],
+    },
+  },
+  {
+    key: 'equipo',
+    icon: 'lucide:users',
+    name: 'Tu equipo, cada quien con su rol',
+    desc: 'Invita a tu gente como Administrador u Operario y decide a qué sedes entra cada quien. Cada sede tiene sus ubicaciones. Con varias sedes (desde el plan Profesional) ves los datos de cada una por separado o todos juntos.',
+    table: {
+      columns: [
+        { label: 'Nombre', kind: 'name' },
+        { label: 'Rol' },
+        { label: 'Sede' },
+        { label: 'Estado', kind: 'status' },
+      ],
+      rows: [
+        ['Laura Gómez', 'Administrador', 'Todas', ok('Activo')],
+        ['Andrés Mesa', 'Operario', 'Finca La Esperanza', ok('Activo')],
+        ['Camilo Ríos', 'Operario', 'Finca La Esperanza', muted('Inactivo')],
+      ],
+    },
+  },
+  {
+    key: 'herramientas',
+    icon: 'lucide:wrench',
+    name: 'Sabe en qué estado está cada equipo',
+    desc: 'Cada equipo con su condición, su último mantenimiento y lo que cuesta mantenerlo, para que una aspersora dañada no te sorprenda en plena fumigación.',
+    table: {
+      columns: [
+        { label: 'ID', kind: 'id' },
+        { label: 'Herramienta', kind: 'name' },
+        { label: 'Último mant.', kind: 'date' },
+        { label: 'Costo mant.', kind: 'number' },
+        { label: 'Condición', kind: 'status' },
+      ],
+      rows: [
+        ['HER-001', 'Aspersora 20 L', '02 oct 2026', '$ 45.000', ok('Bueno')],
+        ['HER-002', 'Báscula ganadera', '18 sep 2026', '$ 120.000', ok('Bueno')],
+        ['HER-003', 'Bomba de agua 2 HP', '05 jul 2026', '$ 180.000', warn('Regular')],
       ],
     },
   },
 ];
+
+/* The Panel Central cards, with the labels, icons and tones of the app's Panel. */
+const kpis: Array<{
+  label: string;
+  value: string;
+  sub: string;
+  icon: string;
+  tone?: 'danger' | 'warning';
+  valueTone?: 'positive';
+}> = [
+  {
+    label: 'Animales activos',
+    value: '43',
+    sub: 'activos · 25 hembras, 18 machos',
+    icon: 'lucide:beef',
+  },
+  {
+    label: 'Cultivos en curso',
+    value: '7',
+    sub: 'ciclos abiertos · 18,4 ha',
+    icon: 'lucide:sprout',
+  },
+  {
+    label: 'Producción del mes',
+    value: '5.893 L',
+    sub: 'leche en 31 lotes',
+    icon: 'lucide:trending-up',
+  },
+  {
+    label: 'Stock crítico',
+    value: '3',
+    sub: 'insumos bajo su mínimo',
+    icon: 'lucide:triangle-alert',
+    tone: 'danger',
+  },
+  {
+    label: 'Refuerzos vencidos',
+    value: '2',
+    sub: 'vacunas sin aplicar',
+    icon: 'lucide:syringe',
+    tone: 'warning',
+  },
+  {
+    label: 'Resultado del mes',
+    value: '$ 4.250.000',
+    sub: 'ingresos menos gastos',
+    icon: 'lucide:dollar-sign',
+    valueTone: 'positive',
+  },
+];
+/* Irregular bento: a wide and a narrow stack (7/12 and 5/12), each card as tall as its
+   content. The modules with the widest tables go in the wide stack. */
+const stacks: { width: 'wide' | 'narrow'; keys: string[] }[] = [
+  { width: 'wide', keys: ['panel', 'cultivos', 'produccion', 'finanzas', 'equipo'] },
+  // The offline card closes the narrow stack, beside Equipo
+  { width: 'narrow', keys: ['animales', 'salud', 'insumos', 'herramientas', 'offline'] },
+];
+const offlineSteps = [
+  { icon: 'lucide:wifi-off', label: 'Sin señal en el potrero', value: 'Guardado en el celular' },
+  { icon: 'lucide:refresh-cw', label: 'Vuelve la señal', value: 'Sincroniza solo' },
+];
+const byKey = new Map(modules.map((m) => [m.key, m]));
 ---
 
 <section class="section-pad reveal" id="modulos">
   <div class="container">
-    <div class="section-head">
-      <div>
-        <Eyebrow num="01">Producto</Eyebrow>
-        <h2 class="display lg" style="margin-top:16px">
-          Todo lo que necesitas para <span class="accent-text">operar mejor y perder menos</span>.
-        </h2>
-      </div>
-      <p class="lead">
-        Inventario, producción, salud animal y finanzas en un solo lugar. Cuando algo cambia en un
-        lado, todo el sistema se actualiza solo, y funciona sin conexión: registra en el campo y
-        sincroniza cuando vuelve la señal.
-      </p>
-    </div>
+    <SectionHead eyebrow="Producto" num="01">
+      Todo lo que necesitas para <span class="accent-text">operar mejor y perder menos</span>.
+      <Fragment slot="lead">
+        Animales, cultivos, insumos, producción, salud animal y finanzas en un solo lugar. Cuando
+        algo cambia en un lado, todo el sistema se actualiza solo, y funciona sin conexión: registra
+        en el campo y sincroniza cuando vuelve la señal. Ves solo los módulos de tu operación:
+        ganadera, agrícola o mixta.
+      </Fragment>
+    </SectionHead>
 
     <div class="bento">
-      <!-- Featured: Panel Central -->
-      <div class="bento-tile bento-tile--featured">
-        <div>
-          <div class="bento-tile__header">
-            <div class="bento-tile__icon-sq">
-              <Icon name="lucide:layout-dashboard" width={22} height={22} />
-            </div>
-            <h3 class="bento-tile__name">Opera con información real, no con suposiciones</h3>
-          </div>
-          <p class="bento-tile__desc">
-            Sabe qué está pasando en tu finca antes de salir de la casa. El Panel Central reúne el
-            resultado del mes, el stock crítico, los refuerzos vencidos, la producción del mes y los
-            animales activos en una sola pantalla, para decidir con información real, no con
-            memoria.
-          </p>
-        </div>
-        <div class="demo-mini">
-          <div class="demo-mini__stat">
-            <Icon name="lucide:paw-print" width={48} height={48} class="kpi-icon" />
-            <div class="demo-mini__text">
-              <div class="demo-mini__val">43</div>
-              <div class="demo-mini__label">Animales activos</div>
-              <div class="demo-mini__sub">en finca</div>
-            </div>
-          </div>
-          <div class="demo-mini__stat">
-            <Icon name="lucide:droplets" width={48} height={48} class="kpi-icon" />
-            <div class="demo-mini__text">
-              <div class="demo-mini__val">5.893</div>
-              <div class="demo-mini__label">Producción del mes</div>
-              <div class="demo-mini__sub">unidades este mes</div>
-            </div>
-          </div>
-          <div class="demo-mini__stat">
-            <Icon name="lucide:sprout" width={48} height={48} class="kpi-icon" />
-            <div class="demo-mini__text">
-              <div class="demo-mini__val">7</div>
-              <div class="demo-mini__label">Cultivos en curso</div>
-              <div class="demo-mini__sub">en este momento</div>
-            </div>
-          </div>
-          <div class="demo-mini__stat">
-            <Icon
-              name="lucide:alert-triangle"
-              width={48}
-              height={48}
-              class="kpi-icon kpi-icon--accent"
-            />
-            <div class="demo-mini__text">
-              <div class="demo-mini__val demo-mini__val--accent">5</div>
-              <div class="demo-mini__label">Stock crítico</div>
-              <div class="demo-mini__sub">requieren atención</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Standard module tiles -->
       {
-        modules.map((m) => (
-          <div class:list={['bento-tile', m.num === '05' && 'bento-tile--span4']}>
-            <div>
-              <div class="bento-tile__header">
-                <div class="bento-tile__icon-sq">
-                  <Icon name={m.icon} width={22} height={22} />
+        stacks.map(({ width, keys }) => (
+          <div class={`bento-stack bento-stack--${width}`}>
+            {keys.map((key) => {
+              if (key === 'panel')
+                return (
+                  <div class="bento-tile bento-tile--featured">
+                    <div>
+                      <div class="bento-tile__header">
+                        <div class="bento-tile__icon-sq">
+                          <Icon name="lucide:layout-dashboard" width={22} height={22} />
+                        </div>
+                        <h3 class="bento-tile__name">
+                          Opera con información real, no con suposiciones
+                        </h3>
+                      </div>
+                      <p class="bento-tile__desc">
+                        Sabe qué está pasando en tu finca antes de salir de la casa. El Panel
+                        Central reúne los animales activos, los cultivos en curso, la producción y
+                        el resultado del mes, el stock crítico y los refuerzos vencidos en una sola
+                        pantalla, también sin señal.
+                      </p>
+                    </div>
+                    <div class="panel-kpis">
+                      {kpis.map((k) => (
+                        <KpiCard
+                          label={k.label}
+                          value={k.value}
+                          sub={k.sub}
+                          icon={k.icon}
+                          tone={k.tone}
+                          valueTone={k.valueTone}
+                          density="compact"
+                        />
+                      ))}
+                    </div>
+                  </div>
+                );
+              if (key === 'offline')
+                return (
+                  <div class="bento-tile bento-tile--offline">
+                    <div>
+                      <div class="bento-tile__header">
+                        <div class="bento-tile__icon-sq">
+                          <Icon name="lucide:wifi-off" width={22} height={22} />
+                        </div>
+                        <h3 class="bento-tile__name">Todo funciona sin conexión</h3>
+                      </div>
+                      <p class="bento-tile__desc">
+                        Registra en el campo aunque no haya señal. Cuando vuelve la conexión,
+                        TerraCore sincroniza solo y el Panel Central queda al día.
+                      </p>
+                    </div>
+                    <ul class="offline-steps">
+                      {offlineSteps.map((step) => (
+                        <li class="offline-step">
+                          <Icon name={step.icon} width={14} height={14} aria-hidden="true" />
+                          <span>{step.label}</span>
+                          <span class="offline-step__val">{step.value}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              const m = byKey.get(key)!;
+              return (
+                <div class="bento-tile">
+                  <div>
+                    <div class="bento-tile__header">
+                      <div class="bento-tile__icon-sq">
+                        <Icon name={m.icon} width={22} height={22} />
+                      </div>
+                      <h3 class="bento-tile__name">{m.name}</h3>
+                    </div>
+                    <p class="bento-tile__desc">{m.desc}</p>
+                  </div>
+                  <DataTable
+                    label={`Ejemplo de ${m.key}`}
+                    columns={m.table.columns}
+                    rows={m.table.rows}
+                  />
                 </div>
-                <h3 class="bento-tile__name">{m.name}</h3>
-              </div>
-              <p class="bento-tile__desc">{m.desc}</p>
-            </div>
-            <div class="bento-preview">
-              <table class="mini-table">
-                <thead>
-                  <tr>
-                    {m.table.cols.map((col) => (
-                      <th>{col}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {m.table.rows.map((row) => (
-                    <tr>
-                      {row.map((cell) =>
-                        typeof cell === 'string' ? (
-                          <td>{cell}</td>
-                        ) : (
-                          <td>
-                            <span class={`badge badge--${cell.badge}`}>{cell.text}</span>
-                          </td>
-                        ),
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+              );
+            })}
           </div>
         ))
       }
+    </div>
 
-      <!-- Salud Animal — sub-tabs -->
-      <div class="bento-tile bento-tile--wide bento-tile--salud">
-        <div>
-          <div class="bento-tile__header">
-            <div class="bento-tile__icon-sq">
-              <Icon name="lucide:stethoscope" width={22} height={22} />
-            </div>
-            <h3 class="bento-tile__name">
-              Prevenir un brote vale más que cualquier tratamiento de emergencia
-            </h3>
-          </div>
-          <p class="bento-tile__desc">
-            Vacunaciones, tratamientos, revisiones y cambios de estado de cada animal, con el lugar
-            donde estaba y el recordatorio de la próxima dosis. Prevenir una muerte o un brote vale
-            más que cualquier tratamiento de emergencia.
-          </p>
-        </div>
-        <div class="bento-preview">
-          <table class="mini-table">
-            <thead
-              ><tr><th>Animal</th><th>Evento</th><th>Fecha</th><th>Próxima dosis</th></tr></thead
-            >
-            <tbody>
-              <tr><td>La Canela</td><td>Vacunación</td><td>15 abr 2026</td><td>15 oct 2026</td></tr>
-              <tr><td>Estrella</td><td>Tratamiento</td><td>20 abr 2026</td><td>No aplica</td></tr>
-              <tr><td>El Rocío</td><td>Revisión</td><td>28 feb 2026</td><td>No aplica</td></tr>
-            </tbody>
-          </table>
-        </div>
+    <div class="bento-tile bento-integration">
+      <div class="bento-integration__copy">
+        <SectionHead
+          eyebrow="Integrado"
+          num="02"
+          level={3}
+          size="md"
+          class="bento-integration__head"
+        >
+          Una acción. Todo el sistema al día.
+          <Fragment slot="lead">
+            Los módulos no están aislados: cuando registras una vacunación, TerraCore descuenta la
+            dosis del insumo, guarda la fecha de la próxima dosis y te avisa la víspera. Cuando
+            registras un lote, descuenta los insumos que usó. Así eliminas el doble trabajo, los
+            errores de transcripción y la información que vive en la cabeza de una sola persona.
+          </Fragment>
+        </SectionHead>
       </div>
-
-      <!-- Wide integration tile -->
-      <div class="bento-tile bento-tile--wide bento-integration">
-        <div class="bento-integration__copy">
-          <Eyebrow num="07">Integrado</Eyebrow>
-          <h3 class="bento-integration__title">Una acción. Todo el sistema al día.</h3>
-          <p class="bento-integration__desc">
-            Los módulos no son aislados: cuando aplicas una vacuna o un tratamiento, TerraCore
-            descuenta el insumo, guarda la fecha de la próxima dosis y te avisa antes de que llegue.
-            Una acción, todo el sistema al día. Así eliminas el doble trabajo, los errores de
-            transcripción y la información que vive en la cabeza de una sola persona.
-          </p>
+      <div class="bento-integration__flow">
+        <div class="flow-card">
+          <div class="flow-row flow-row--success">
+            <Icon name="lucide:syringe" width={14} height={14} />
+            Vacunación registrada · Triple bovina
+          </div>
+          <div class="flow-arrow" aria-hidden="true">↓</div>
+          <div class="flow-row flow-row--dashed">
+            <span>Dosis descontada del insumo</span>
+            <span class="flow-row__val">−1 dosis</span>
+          </div>
+          <div class="flow-row flow-row--dashed">
+            <span>Aviso la víspera de la próxima dosis</span>
+            <span class="flow-row__val">14 may</span>
+          </div>
         </div>
-        <div class="bento-integration__flow">
-          <div class="flow-card">
-            <div class="flow-row flow-row--success">
-              <Icon name="lucide:check" width={14} height={14} />
-              Vacuna aplicada · Triple Bovina
-            </div>
-            <div class="flow-arrow">↓</div>
-            <div class="flow-row flow-row--dashed">
-              <span>Insumo descontado</span>
-              <span class="flow-row__val">−1 dosis</span>
-            </div>
-            <div class="flow-row flow-row--dashed">
-              <span>Próxima dosis</span>
-              <span class="flow-row__val">14 may</span>
-            </div>
-          </div>
 
-          <div class="flow-card">
-            <div class="flow-row flow-row--success">
-              <Icon name="lucide:package" width={14} height={14} />
-              Insumo en stock mínimo
-            </div>
-            <div class="flow-arrow">↓</div>
-            <div class="flow-row flow-row--dashed">
-              <span>Alerta a administradores y operarios</span>
-            </div>
-            <div class="flow-row flow-row--dashed">
-              <span>Stock crítico en el Panel Central</span>
-            </div>
+        <div class="flow-card">
+          <div class="flow-row flow-row--success">
+            <Icon name="lucide:package" width={14} height={14} />
+            Insumo en stock mínimo
           </div>
+          <div class="flow-arrow" aria-hidden="true">↓</div>
+          <div class="flow-row flow-row--dashed">
+            <span>Alerta a administradores y operarios</span>
+          </div>
+          <div class="flow-row flow-row--dashed">
+            <span>Stock crítico en el Panel Central</span>
+          </div>
+        </div>
 
-          <div class="flow-card">
-            <div class="flow-row flow-row--success">
-              <Icon name="lucide:sprout" width={14} height={14} />
-              Producción registrada
-            </div>
-            <div class="flow-arrow">↓</div>
-            <div class="flow-row flow-row--dashed">
-              <span>Insumos usados descontados</span>
-            </div>
-            <div class="flow-row flow-row--dashed">
-              <span>Existencias listas para vender</span>
-            </div>
+        <div class="flow-card">
+          <div class="flow-row flow-row--success">
+            <Icon name="lucide:trending-up" width={14} height={14} />
+            Lote de producción registrado
+          </div>
+          <div class="flow-arrow" aria-hidden="true">↓</div>
+          <div class="flow-row flow-row--dashed">
+            <span>Insumos usados descontados</span>
+          </div>
+          <div class="flow-row flow-row--dashed">
+            <span>Disponible para vender en Finanzas</span>
           </div>
         </div>
       </div>
@@ -280,34 +483,31 @@ const modules: Array<{
 </section>
 
 <style>
-  .accent-text {
-    color: var(--color-text-link);
-  }
-
-  #modulos .section-head {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    align-items: start;
-  }
-
   /* ── Bento grid ────────────────────────────────────────────── */
+  /* Two stacks of unequal width; every card keeps the height of its content */
   .bento {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    grid-auto-rows: minmax(220px, auto);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: 16px;
+  }
+  .bento-stack {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
     gap: 16px;
   }
 
   .bento-tile {
     position: relative;
-    grid-column: span 2;
+    min-width: 0;
     border-radius: 14px;
     padding: 28px;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    gap: 20px;
     overflow: hidden;
     transition: all 220ms var(--ease-standard);
   }
@@ -317,21 +517,8 @@ const modules: Array<{
     box-shadow: var(--shadow-md);
   }
 
-  .bento-tile__num {
-    position: absolute;
-    top: 20px;
-    right: 24px;
-    font-family: var(--font-display);
-    font-size: 14px;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.06em;
-    color: var(--color-text-muted);
-    font-weight: 500;
-  }
-
   .bento-tile__header {
     display: flex;
-    flex-direction: row;
     align-items: center;
     gap: 12px;
     margin-bottom: 12px;
@@ -347,14 +534,13 @@ const modules: Array<{
     justify-content: center;
     flex-shrink: 0;
   }
-
   .bento-tile__name {
     font-family: var(--font-display);
-    font-size: 24px;
+    font-size: 22px;
     line-height: 1.3;
     letter-spacing: -0.015em;
     font-weight: 700;
-    margin: 0 0 8px;
+    margin: 0;
     color: var(--color-text);
   }
   .bento-tile__desc {
@@ -364,14 +550,11 @@ const modules: Array<{
     margin: 0;
   }
 
-  /* Featured tile */
+  /* Featured tile: the Panel Central */
   .bento-tile--featured {
-    grid-column: span 4;
-    grid-row: span 2;
     background: var(--color-primary-active);
-    color: #fff;
     border-color: var(--color-primary-active);
-    padding: 36px;
+    padding: 32px;
   }
   .bento-tile--featured::before {
     content: '';
@@ -380,135 +563,82 @@ const modules: Array<{
     background: radial-gradient(420px 320px at 100% 0%, rgba(217, 119, 6, 0.32), transparent 60%);
     pointer-events: none;
   }
+  .bento-tile--featured > * {
+    position: relative;
+  }
   .bento-tile--featured .bento-tile__icon-sq {
     background: var(--color-accent);
   }
   .bento-tile--featured .bento-tile__name {
     color: #fff;
-    font-size: 36px;
+    font-size: 34px;
   }
   .bento-tile--featured .bento-tile__desc {
     color: rgba(255, 255, 255, 0.78);
     font-size: 16px;
     line-height: 26px;
   }
-  .bento-tile--featured .bento-tile__num {
-    color: rgba(255, 255, 255, 0.6);
-  }
-
-  /* Wide tile */
-  .bento-tile--wide {
-    grid-column: span 6;
-  }
-
-  /* Span-4 tile (varied rhythm) */
-  .bento-tile--span4 {
-    grid-column: span 4;
-  }
-
-  /* Salud: full-width, copy + table side by side */
-  .bento-tile--salud {
+  .panel-kpis {
     display: grid;
-    grid-template-columns: 1fr 1.25fr;
-    gap: 32px;
-    align-items: center;
-  }
-  .bento-tile--salud .bento-preview {
-    margin-top: 0;
-  }
-
-  /* Demo mini widget */
-  .demo-mini {
-    margin-top: 20px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 10px;
-    padding: 20px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 24px 16px;
-    justify-content: center;
-  }
-  .demo-mini__stat {
-    flex: 1 1 calc(33.33% - 32px);
-    min-width: 140px;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
-  .demo-mini__text {
+
+  /* Offline tile: light amber highlight */
+  .bento-tile--offline {
+    background: var(--color-warning-bg);
+    border-color: var(--color-warning-border);
+  }
+  .bento-tile--offline .bento-tile__icon-sq {
+    background: var(--color-accent);
+  }
+  .offline-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: flex;
     flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
   }
-  @media (max-width: 520px) {
-    .demo-mini__stat {
-      flex: 1 1 100%;
-    }
+  .offline-step {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: #fff;
+    border: 1px dashed var(--color-warning-border);
+    color: var(--color-text);
   }
-  .kpi-icon {
+  .offline-step :global(svg) {
+    color: var(--color-accent-fill);
     flex-shrink: 0;
-    color: rgba(255, 255, 255, 0.7);
   }
-  .kpi-icon--accent {
-    color: var(--color-accent);
-  }
-  .demo-mini__label {
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.6);
-    margin-bottom: 6px;
-  }
-  .demo-mini__val {
-    font-family: var(--font-display);
-    font-size: 18px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: #fff;
-    line-height: 1.2;
-  }
-  .demo-mini__val--accent {
-    color: var(--color-accent-on-dark);
-  }
-  .demo-mini__sub {
-    font-size: 9px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.62);
-    margin-top: 2px;
+  .offline-step__val {
+    margin-left: auto;
+    color: var(--color-warning-fg);
+    font-weight: 600;
   }
 
-  /* Integration wide tile */
+  /* Integration tile */
   .bento-integration {
-    display: grid !important;
-    grid-template-columns: 1.4fr 1fr;
-    gap: 32px;
-    align-items: center;
-    background: var(--color-bg) !important;
-    padding: 32px 36px !important;
+    display: grid;
+    margin-top: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    background: var(--color-bg);
+    padding: 32px 36px;
   }
   .bento-integration:hover {
-    transform: none !important;
+    transform: none;
   }
-
-  .bento-integration__title {
-    font-family: var(--font-display);
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    color: var(--color-text);
-    margin: 12px 0 8px;
-  }
-  .bento-integration__desc {
-    font-size: 14px;
-    line-height: 22px;
-    color: var(--color-text-secondary);
-  }
-
+  /* The three examples sit side by side under the title and description */
   .bento-integration__flow {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
     gap: 12px;
   }
   .flow-card {
@@ -549,134 +679,42 @@ const modules: Array<{
     font-size: 12px;
   }
 
-  /* Mini preview table */
-  .bento-preview {
-    margin-top: 16px;
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    font-size: 11px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-primary) transparent;
-  }
-  .bento-preview::-webkit-scrollbar {
-    height: 4px;
-  }
-  .bento-preview::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  .bento-preview::-webkit-scrollbar-thumb {
-    background: var(--color-primary);
-    border-radius: 2px;
-  }
-  .mini-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 11px;
-  }
-  .mini-table th {
-    padding: 5px 8px;
-    text-align: left;
-    font-size: 9px;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    font-weight: 600;
-    border-bottom: 1px solid var(--color-border);
-    background: var(--color-bg);
-  }
-  .mini-table td {
-    padding: 5px 8px;
-    color: var(--color-text-secondary);
-    border-bottom: 1px solid var(--color-border);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 120px;
-  }
-  .mini-table tr:last-child td {
-    border-bottom: none;
-  }
-  .mini-table td:first-child {
-    color: var(--color-text);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-  }
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-  }
-  .badge--ok {
-    background: var(--color-success-bg);
-    color: var(--color-success-fg);
-  }
-  .badge--warn {
-    background: rgba(217, 119, 6, 0.12);
-    color: var(--color-accent-active);
-  }
-  .badge--error {
-    background: rgba(220, 38, 38, 0.1);
-    color: #dc2626;
-  }
-  /* Animal info ficha */
-  .animal-info {
-    padding: 4px 0;
-  }
-  .animal-info__row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 4px 8px;
-    border-bottom: 1px solid var(--color-border);
-    font-size: 11px;
-    gap: 8px;
-  }
-  .animal-info__row:last-child {
-    border-bottom: none;
-  }
-  .animal-info__key {
-    color: var(--color-text-muted);
-    font-size: 9px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    font-weight: 600;
-    flex-shrink: 0;
-  }
-
   /* Responsive */
   @media (max-width: 1024px) {
     .bento {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .bento-tile,
-    .bento-tile--featured,
-    .bento-tile--wide,
-    .bento-tile--span4 {
-      grid-column: span 2;
-      grid-row: auto;
-    }
-    .bento-tile--salud {
-      display: flex;
+      grid-template-columns: minmax(0, 1fr);
     }
     .bento-tile--featured .bento-tile__name {
       font-size: 28px;
     }
-    .bento-integration {
-      grid-template-columns: 1fr;
+    .panel-kpis {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .bento-integration__flow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 760px) {
+    .panel-kpis {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   @media (max-width: 600px) {
-    .bento {
+    .bento-tile,
+    .bento-integration {
+      padding: 22px;
+    }
+    .bento-tile__name {
+      font-size: 20px;
+    }
+    .bento-tile--featured .bento-tile__name {
+      font-size: 24px;
+    }
+    .panel-kpis {
       grid-template-columns: 1fr;
     }
-    .bento-tile {
-      grid-column: span 1 !important;
-    }
+  }
+  .bento-integration :global(.bento-integration__head) {
+    margin-bottom: 0;
   }
 </style>

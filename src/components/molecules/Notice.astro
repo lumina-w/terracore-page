@@ -1,0 +1,129 @@
+---
+/**
+ * The app's `Notice` (terracore-front-app `src/components/molecules/notice.tsx`)
+ * rebuilt in Astro: a tinted strip with an icon and a message. With a `title`, the
+ * icon sits in a white square and the slot reads as the title's detail. The
+ * clickable mode of the app is left out.
+ */
+import { Icon } from 'astro-icon/components';
+
+type Tone = 'info' | 'success' | 'warning' | 'error' | 'brand';
+
+type Props = {
+  tone?: Tone;
+  /** Iconify name; defaults to the tone's own icon. */
+  icon?: string;
+  title?: string;
+  role?: 'alert' | 'status';
+  class?: string;
+};
+
+const TONE_ICON: Record<Tone, string> = {
+  brand: 'lucide:info',
+  info: 'lucide:info',
+  success: 'lucide:circle-check',
+  warning: 'lucide:circle-alert',
+  error: 'lucide:circle-alert',
+};
+
+const { tone = 'brand', icon, title, role, class: className } = Astro.props;
+const iconName = icon ?? TONE_ICON[tone];
+---
+
+<div class:list={['tc-notice', `tc-notice--${tone}`, className]} role={role}>
+  {
+    title ? (
+      <span class="tc-notice__chip" aria-hidden="true">
+        <Icon name={iconName} width={16} height={16} />
+      </span>
+    ) : (
+      <Icon name={iconName} width={16} height={16} class="tc-notice__icon" aria-hidden="true" />
+    )
+  }
+  {
+    title ? (
+      <span class="tc-notice__body">
+        <span class="tc-notice__title">{title}</span>
+        {Astro.slots.has('default') && (
+          <span class="tc-notice__detail">
+            <slot />
+          </span>
+        )}
+      </span>
+    ) : (
+      <span>
+        <slot />
+      </span>
+    )
+  }
+</div>
+
+<style>
+  .tc-notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid;
+    border-radius: 8px;
+    text-align: left;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .tc-notice--brand {
+    background: var(--tc-green-50);
+    border-color: var(--tc-green-100);
+    color: var(--color-primary);
+  }
+  .tc-notice--info {
+    background: var(--color-info-bg);
+    border-color: var(--color-info-border);
+    color: var(--color-info-fg);
+  }
+  .tc-notice--success {
+    background: var(--color-success-bg);
+    border-color: var(--color-success-border);
+    color: var(--color-success-fg);
+  }
+  .tc-notice--warning {
+    background: var(--color-warning-bg);
+    border-color: var(--color-warning-border);
+    color: var(--color-warning-fg);
+  }
+  .tc-notice--error {
+    background: var(--color-error-bg);
+    border-color: var(--color-error-border);
+    color: var(--color-error-fg);
+  }
+
+  .tc-notice__icon {
+    flex-shrink: 0;
+  }
+  .tc-notice__chip {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #ffffff;
+  }
+  .tc-notice__body {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .tc-notice__title {
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 600;
+  }
+  .tc-notice__detail {
+    font-size: 12px;
+    line-height: 16px;
+  }
+</style>

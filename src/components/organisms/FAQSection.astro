@@ -1,5 +1,5 @@
 ---
-import Eyebrow from '@atoms/Eyebrow.astro';
+import SectionHead from '@molecules/SectionHead.astro';
 import { Icon } from 'astro-icon/components';
 import { FAQ } from '@utils/constants';
 
@@ -10,17 +10,14 @@ const qs = FAQ;
 <section class="section-pad reveal" id="preguntas">
   <div class="container">
     <div class="faq-wrap">
-      <div>
-        <Eyebrow num="06">Preguntas</Eyebrow>
-        <h2 class="display lg" style="margin-top:16px; margin-bottom:16px">
-          Las dudas<br />que siempre nos hacen.
-        </h2>
-        <p class="lead">
+      <SectionHead eyebrow="Preguntas" num="06" class="faq-head">
+        Las dudas que siempre nos hacen.
+        <Fragment slot="lead">
           ¿No ves la tuya? Escríbenos a{' '}
           <a href="mailto:contact@luminaw.co" class="faq-link">contact@luminaw.co</a>{' '}
-          y te respondemos en menos de un día hábil.
-        </p>
-      </div>
+          y te respondemos en horario hábil.
+        </Fragment>
+      </SectionHead>
 
       <div class="faq-list">
         {
@@ -176,5 +173,8 @@ const qs = FAQ;
     line-height: 24px;
     color: var(--color-text-secondary);
     max-width: 64ch;
+  }
+  .faq-wrap :global(.faq-head) {
+    margin-bottom: 0;
   }
 </style>

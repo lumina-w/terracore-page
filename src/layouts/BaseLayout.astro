@@ -110,7 +110,9 @@ const gaId = import.meta.env.PUBLIC_GA_ID;
       <div class="page-loader__spinner"></div>
     </div>
     <Header />
-    <slot />
+    <div class="page-frame">
+      <slot />
+    </div>
     <Footer />
     <WhatsAppFloat />
     <Analytics />

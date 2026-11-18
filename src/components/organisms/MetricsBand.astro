@@ -1,5 +1,5 @@
 ---
-import Eyebrow from '@atoms/Eyebrow.astro';
+import SectionHead from '@molecules/SectionHead.astro';
 
 // ── PLACEHOLDER ───────────────────────────────────────────────
 // Métricas reales de pilotos. Oculto hasta tener datos verificables.
@@ -14,13 +14,12 @@ const METRICS = [
 
 <section class="section-pad metrics-band" id="metricas" hidden>
   <div class="container">
-    <div class="section-head">
-      <div>
-        <Eyebrow num="·">Resultados medidos</Eyebrow>
-        <h2 class="display lg" style="margin-top:16px">El impacto, en números reales.</h2>
-      </div>
-      <p class="lead">Placeholder. Se publica solo con datos verificables de pilotos.</p>
-    </div>
+    <SectionHead eyebrow="Resultados medidos">
+      El impacto, en números reales.
+      <Fragment slot="lead"
+        >Placeholder. Se publica solo con datos verificables de pilotos.</Fragment
+      >
+    </SectionHead>
 
     <div class="metrics-grid">
       {

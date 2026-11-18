@@ -1,0 +1,93 @@
+---
+/**
+ * The app's `Badge` (terracore-front-app `src/components/ui/badge.tsx`) rebuilt
+ * in Astro: a status pill with a leading dot in the color of its tone.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  tone?: 'success' | 'warning' | 'error' | 'info' | 'neutral' | 'brand';
+  dot?: boolean;
+} & HTMLAttributes<'span'>;
+
+const { tone = 'neutral', dot = true, class: className, ...rest } = Astro.props;
+---
+
+<span
+  class:list={['tc-badge', `tc-badge--${tone}`, !dot && 'tc-badge--no-dot', className]}
+  {...rest}
+>
+  {dot && <span class="tc-badge__dot" aria-hidden="true" />}
+  <slot />
+</span>
+
+<style>
+  .tc-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px 3px 8px;
+    border: 1px solid;
+    border-radius: 9999px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tc-badge--no-dot {
+    padding-left: 10px;
+  }
+  .tc-badge__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+  }
+  .tc-badge--success {
+    background: var(--color-success-bg);
+    border-color: var(--color-success-border);
+    color: var(--color-success-fg);
+  }
+  .tc-badge--success .tc-badge__dot {
+    background: var(--color-success);
+  }
+  .tc-badge--warning {
+    background: var(--color-warning-bg);
+    border-color: var(--color-warning-border);
+    color: var(--color-warning-fg);
+  }
+  .tc-badge--warning .tc-badge__dot {
+    background: var(--color-warning-dot);
+  }
+  .tc-badge--error {
+    background: var(--color-error-bg);
+    border-color: var(--color-error-border);
+    color: var(--color-error-fg);
+  }
+  .tc-badge--error .tc-badge__dot {
+    background: var(--color-error);
+  }
+  .tc-badge--info {
+    background: var(--color-info-bg);
+    border-color: var(--color-info-border);
+    color: var(--color-info-fg);
+  }
+  .tc-badge--info .tc-badge__dot {
+    background: var(--color-info);
+  }
+  .tc-badge--neutral {
+    background: var(--color-surface-sunken);
+    border-color: var(--color-border);
+    color: var(--color-text-secondary);
+  }
+  .tc-badge--neutral .tc-badge__dot {
+    background: var(--color-border-strong);
+  }
+  .tc-badge--brand {
+    background: var(--tc-green-50);
+    border-color: var(--tc-green-100);
+    color: var(--color-primary);
+  }
+  .tc-badge--brand .tc-badge__dot {
+    background: var(--color-primary);
+  }
+</style>

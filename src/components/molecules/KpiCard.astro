@@ -1,0 +1,231 @@
+---
+/**
+ * The app's `KpiCard` (terracore-front-app `src/components/molecules/kpi-card.tsx`)
+ * rebuilt in Astro: label and icon chip on top, then the figure and its sub line.
+ * The landing never filters by a card, so the clickable, link and tooltip modes
+ * of the app are left out; extra content goes in the default slot.
+ */
+import { Icon } from 'astro-icon/components';
+
+type Tone = 'primary' | 'accent' | 'success' | 'warning' | 'danger' | 'info' | 'neutral';
+
+type Props = {
+  label: string;
+  /** Big figure. Omit it for a card that is only a label and a sub line. */
+  value?: string;
+  sub?: string;
+  icon: string;
+  /** danger, warning and accent also tint the card itself. */
+  tone?: Tone;
+  /** Tints the card with its tone even when that tone is white by default (success, info). */
+  tinted?: boolean;
+  /** `compact`: tighter padding below md and `sub` kept to two lines. */
+  density?: 'default' | 'compact';
+  /** `sub` says there are no records behind the figure: italic and dimmed. */
+  subEmpty?: boolean;
+  /** Colours the figure on a white card: a rise (`positive`) or a fall (`negative`). */
+  valueTone?: 'positive' | 'negative';
+  /** Hides the icon chip below md, for rows of three cards on a phone. */
+  hideIconOnMobile?: boolean;
+  class?: string;
+};
+
+const {
+  label,
+  value,
+  sub,
+  icon,
+  tone = 'primary',
+  tinted: tintedProp,
+  density = 'default',
+  subEmpty,
+  valueTone,
+  hideIconOnMobile,
+  class: className,
+} = Astro.props;
+
+const SHELL_TONES: Tone[] = ['success', 'danger', 'warning', 'accent', 'info'];
+const tinted =
+  SHELL_TONES.includes(tone) && (tintedProp ?? (tone !== 'success' && tone !== 'info'));
+const hasBody = Astro.slots.has('default');
+---
+
+<div
+  data-kpi-card=""
+  class:list={[
+    'tc-kpi-card',
+    tinted && `tc-kpi-card--${tone}`,
+    density === 'compact' && 'tc-kpi-card--compact',
+    className,
+  ]}
+>
+  <span class="tc-kpi-card__head">
+    <span class:list={['tc-kpi-card__label', tone === 'accent' && 'tc-kpi-card__label--accent']}>
+      {label}
+    </span>
+    <span
+      class:list={[
+        'tc-kpi-card__chip',
+        tinted && 'tc-kpi-card__chip--tinted',
+        hideIconOnMobile && 'tc-kpi-card__chip--hide-mobile',
+      ]}
+      aria-hidden="true"
+    >
+      <Icon name={icon} width={20} height={20} />
+    </span>
+  </span>
+  {
+    (value !== undefined || sub) && (
+      <span class="tc-kpi-card__figures">
+        {value !== undefined && (
+          <span
+            class:list={[
+              'tc-kpi-card__value',
+              !tinted && valueTone && `tc-kpi-card__value--${valueTone}`,
+            ]}
+          >
+            {value}
+          </span>
+        )}
+        {sub && (
+          <span class:list={['tc-kpi-card__sub', subEmpty && 'tc-kpi-card__sub--empty']}>
+            {sub}
+          </span>
+        )}
+      </span>
+    )
+  }
+  {hasBody && <slot />}
+</div>
+
+<style>
+  /* As tall as its content, never stretched by a taller neighbour, with a minimum
+     so a card without detail still keeps the size of a card. */
+  .tc-kpi-card {
+    --kpi-fg: var(--color-text);
+    --kpi-sub: var(--color-text-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    height: fit-content;
+    min-height: 144px;
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: #ffffff;
+    text-align: left;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  }
+  .tc-kpi-card--success {
+    --kpi-fg: var(--color-success-fg);
+    --kpi-sub: var(--color-success-fg);
+    background: var(--color-success-bg);
+    border-color: var(--color-success-border);
+  }
+  .tc-kpi-card--danger {
+    --kpi-fg: var(--color-error-fg);
+    --kpi-sub: var(--color-error-fg);
+    background: var(--color-error-bg);
+    border-color: var(--color-error-border);
+  }
+  .tc-kpi-card--warning {
+    --kpi-fg: var(--color-warning-fg);
+    --kpi-sub: var(--color-warning-fg);
+    background: var(--color-warning-bg);
+    border-color: var(--color-warning-border);
+  }
+  .tc-kpi-card--accent {
+    --kpi-fg: var(--tc-amber-800);
+    --kpi-sub: var(--tc-amber-800);
+    background: var(--tc-amber-50);
+    border-color: var(--tc-amber-100);
+  }
+  .tc-kpi-card--info {
+    --kpi-fg: var(--color-info-fg);
+    --kpi-sub: var(--color-info-fg);
+    background: var(--color-info-bg);
+    border-color: var(--color-info-border);
+  }
+
+  .tc-kpi-card__head {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tc-kpi-card__label {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+  }
+  .tc-kpi-card__label--accent {
+    color: var(--tc-amber-800);
+  }
+
+  /* White cards always carry the accent chip; a tinted card turns it white */
+  .tc-kpi-card__chip {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--tc-amber-50);
+    color: var(--tc-amber-700);
+  }
+  .tc-kpi-card__chip--tinted {
+    background: #ffffff;
+    color: var(--kpi-fg);
+  }
+
+  .tc-kpi-card__figures {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .tc-kpi-card__value {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--kpi-fg);
+  }
+  .tc-kpi-card__value--positive {
+    color: var(--color-success-fg);
+  }
+  .tc-kpi-card__value--negative {
+    color: var(--color-error-fg);
+  }
+  .tc-kpi-card__sub {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    color: var(--kpi-sub);
+  }
+  .tc-kpi-card__sub--empty {
+    color: var(--color-text-secondary);
+    font-style: italic;
+    opacity: 0.7;
+  }
+
+  @media (max-width: 767px) {
+    .tc-kpi-card--compact {
+      gap: 14px;
+      padding: 14px;
+    }
+    .tc-kpi-card--compact .tc-kpi-card__sub {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+    }
+    .tc-kpi-card__chip--hide-mobile {
+      display: none;
+    }
+  }
+</style>

@@ -1,5 +1,5 @@
 ---
-import Eyebrow from '@atoms/Eyebrow.astro';
+import SectionHead from '@molecules/SectionHead.astro';
 
 // ── PLACEHOLDER ───────────────────────────────────────────────
 // Sección oculta hasta tener testimonios reales y autorizados.
@@ -11,13 +11,12 @@ const SLOTS = TESTIMONIALS.length || 3;
 
 <section class="section-pad testimonials" id="testimonios" hidden>
   <div class="container">
-    <div class="section-head">
-      <div>
-        <Eyebrow num="·">Testimonios</Eyebrow>
-        <h2 class="display lg" style="margin-top:16px">Lo que dicen los productores.</h2>
-      </div>
-      <p class="lead">Placeholder. Se publica solo con testimonios reales y autorizados.</p>
-    </div>
+    <SectionHead eyebrow="Testimonios">
+      Lo que dicen los productores.
+      <Fragment slot="lead"
+        >Placeholder. Se publica solo con testimonios reales y autorizados.</Fragment
+      >
+    </SectionHead>
 
     <div class="testimonial-grid">
       {

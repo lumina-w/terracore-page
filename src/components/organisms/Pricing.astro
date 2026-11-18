@@ -1,169 +1,282 @@
 ---
-import Eyebrow from '@atoms/Eyebrow.astro';
+import SectionHead from '@molecules/SectionHead.astro';
+import Button from '@atoms/Button.astro';
 import { Icon } from 'astro-icon/components';
 import { PLANS as plans } from '@utils/constants';
 ---
 
 <section class="section-pad pricing reveal" id="precios">
   <div class="container">
-    <div class="section-head">
-      <div>
-        <Eyebrow num="05">Precios</Eyebrow>
-        <h2 class="display lg" style="margin-top:16px">
-          Dos planes. <span class="accent-text">Sin sorpresas.</span>
-        </h2>
-      </div>
-      <p class="lead">
+    <SectionHead eyebrow="Precios" num="05">
+      Tres planes. <span class="accent-text">Sin sorpresas.</span>
+      <Fragment slot="lead">
         Semilla está disponible hoy, con 14 días de prueba sin tarjeta. Profesional está en preventa
-        con lista de espera. Cobro cada 30 días; cancela cuando quieras con 30 días de aviso.
-      </p>
-    </div>
+        con lista de espera y Enterprise se arma a la medida. Cobro cada 30 días; cancela cuando
+        quieras con 30 días de aviso.
+      </Fragment>
+    </SectionHead>
 
     <p class="pricing-anchor">
-      Una compra de urgencia evitada al mes paga el plan.
-      <span class="accent-text">Todo lo demás es ganancia.</span>
+      <Icon name="lucide:piggy-bank" width={22} height={22} aria-hidden="true" />
+      <span>
+        Una compra de urgencia evitada al mes paga el plan.{' '}
+        <strong>Todo lo demás es ganancia.</strong>
+      </span>
     </p>
 
     <div class="plans">
       {
-        plans.map((p) => (
-          <div class:list={['plan', p.featured && 'plan--featured']}>
-            {p.badge && <div class="plan-badge">{p.badge}</div>}
-            <div class="plan-header">
-              <div class="plan-name">{p.name}</div>
-              <h3 class="plan__title">{p.desc}</h3>
-            </div>
-            <div class="plan-offline-badge">
-              <Icon name="lucide:wifi-off" width={13} height={13} aria-hidden="true" />
-              Offline-first incluido
-            </div>
-            <div class="price-row">
-              {p.priceIsLabel ? (
-                <span class="price-label">{p.priceMain}</span>
-              ) : (
-                <>
-                  <span class="price-amount">{p.priceMain}</span>
-                  <span class="price-suffix">{p.priceSub}</span>
-                </>
-              )}
-            </div>
-            {p.priceNote && <p class="price-note">{p.priceNote}</p>}
-            {p.valueNote && <p class="price-value-note">{p.valueNote}</p>}
-            <hr class="plan-divider" />
-            <ul class="plan-features">
-              {p.features.map((f) => (
-                <li>
-                  <Icon name="lucide:check" width={16} height={16} aria-hidden="true" />
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <a
-              href={p.ctaHref}
-              data-plan-size={p.operationSize}
-              data-plan-name={p.name}
-              aria-label={`${p.cta}, plan ${p.name}`}
-              class:list={['btn', p.featured ? 'btn-accent' : 'btn-ghost', 'plan-cta']}
-            >
-              {p.cta}
-              <Icon name="lucide:arrow-right" width={14} height={14} aria-hidden="true" />
-            </a>
-          </div>
-        ))
+        plans.map((p) => {
+          const shown = p.visibleFeatures ?? p.features.length;
+          const rest = p.features.slice(shown);
+          return (
+            <article class:list={['plan', p.featured && 'plan--featured']}>
+              <header class="plan-head">
+                <div class="plan-top">
+                  <span class="plan-name">{p.name}</span>
+                  <span class="plan-badges">
+                    {p.featured && <span class="plan-badge plan-badge--rec">Recomendado</span>}
+                    {p.badge && <span class="plan-badge">{p.badge}</span>}
+                  </span>
+                </div>
+                <h3 class="plan__title">{p.desc}</h3>
+              </header>
+
+              <div class="plan-price">
+                {p.priceIsLabel ? (
+                  <span class="price-label">{p.priceMain}</span>
+                ) : (
+                  <span class="price-row">
+                    <span class="price-amount">{p.priceMain}</span>
+                    <span class="price-suffix">{p.priceSub}</span>
+                  </span>
+                )}
+                {p.priceNote && <p class="price-note">{p.priceNote}</p>}
+              </div>
+
+              <Button
+                href={p.ctaHref}
+                variant={p.featured ? 'secondary' : 'outline'}
+                size="lg"
+                fullWidth
+                iconLeft={p.ctaIcon ?? 'lucide:arrow-right'}
+                class="plan-cta"
+                data-plan-name={p.name}
+                aria-label={`${p.cta}, plan ${p.name}${p.ctaHref.startsWith('http') ? ' (abre en una pestaña nueva)' : ''}`}
+              >
+                {p.cta}
+              </Button>
+
+              <ul class="plan-facts">
+                {p.facts.map((f) => (
+                  <li>
+                    <span class="fact-label">
+                      <Icon name={f.icon} width={14} height={14} aria-hidden="true" />
+                      {f.label}
+                    </span>
+                    <span class="fact-value">{f.value}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div class="plan-body">
+                <ul class="plan-features">
+                  {p.features.slice(0, shown).map((f) => (
+                    <li>
+                      <Icon name="lucide:check" width={16} height={16} aria-hidden="true" />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                {rest.length > 0 && (
+                  <details class="plan-more">
+                    <summary>
+                      <Icon name="lucide:chevron-down" width={16} height={16} aria-hidden="true" />
+                      <span class="plan-more__open">Ver {rest.length} más incluidos</span>
+                      <span class="plan-more__close">Ver menos</span>
+                    </summary>
+                    <ul class="plan-features plan-more__list">
+                      {rest.map((f) => (
+                        <li>
+                          <Icon name="lucide:check" width={16} height={16} aria-hidden="true" />
+                          {f}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </div>
+            </article>
+          );
+        })
       }
     </div>
 
+    <ul class="plans-all" aria-label="Incluido en todos los planes">
+      <li class="plans-all__title">En todos los planes</li>
+      <li>
+        <Icon name="lucide:wifi-off" width={16} height={16} aria-hidden="true" />Funciona sin
+        internet
+      </li>
+      <li>
+        <Icon name="simple-icons:whatsapp" width={16} height={16} aria-hidden="true" />Soporte
+        humano por WhatsApp
+      </li>
+      <li>
+        <Icon name="lucide:shield-check" width={16} height={16} aria-hidden="true" />Datos cifrados
+        y aislados
+      </li>
+      <li>
+        <Icon name="lucide:smartphone" width={16} height={16} aria-hidden="true" />Se instala desde
+        el navegador
+      </li>
+    </ul>
+
     <p class="pricing-foot">
-      Precios en pesos colombianos · Cobro con tarjeta cada 30 días · Para unirte a la lista de
-      espera de Profesional, usa el formulario o escríbenos por WhatsApp
+      Precios en pesos colombianos · Cobro con tarjeta cada 30 días · Profesional, con el formulario
+      de lista de espera · Enterprise, por WhatsApp
     </p>
   </div>
 </section>
 
 <script>
-  // Preselect the matching operation_size radio in the #demo form when
-  // a plan CTA is clicked. Delegated on .plans so one listener covers every card.
-  const plansEl = document.querySelector<HTMLElement>('.plans');
-  plansEl?.addEventListener('click', (e) => {
+  // Animate the "ver más" fold open and closed. <details> toggles instantly,
+  // so the height is tweened on the list while [open] is set or cleared.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLDetailsElement>('.plan-more').forEach((details) => {
+    const summary = details.querySelector('summary');
+    const list = details.querySelector<HTMLElement>('.plan-more__list');
+    if (!summary || !list) return;
+    let anim: Animation | null = null;
+
+    const cards = [...document.querySelectorAll<HTMLElement>('.plan')];
+    // Lock every card's height before [open] lets them shrink to their content,
+    // so only this card grows; released once the list is closed again.
+    details.addEventListener('toggle', () => {
+      if (!details.open) cards.forEach((c) => (c.style.minHeight = ''));
+    });
+
+    summary.addEventListener('click', (e) => {
+      if (!details.open) cards.forEach((c) => (c.style.minHeight = `${c.offsetHeight}px`));
+      if (reduceMotion.matches) return;
+      e.preventDefault();
+      const closing = details.open && !details.classList.contains('is-closing');
+      const from = anim ? list.getBoundingClientRect().height : closing ? list.scrollHeight : 0;
+      anim?.cancel();
+      details.classList.toggle('is-closing', closing);
+      if (!closing) details.open = true;
+      const to = closing ? 0 : list.scrollHeight;
+      list.style.overflow = 'hidden';
+      anim = list.animate(
+        [
+          { height: `${from}px`, opacity: closing ? 1 : 0 },
+          { height: `${to}px`, opacity: closing ? 0 : 1 },
+        ],
+        { duration: 320, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
+      );
+      anim.onfinish = () => {
+        if (closing) details.open = false;
+        details.classList.remove('is-closing');
+        list.style.overflow = '';
+        anim = null;
+      };
+    });
+  });
+
+  // Per-plan conversion event (click_plan_semilla / _profesional / _enterprise).
+  // Delegated on .plans so one listener covers every card.
+  document.querySelector<HTMLElement>('.plans')?.addEventListener('click', (e) => {
     const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('.plan-cta');
-    if (!link) return;
-
-    // Per-plan conversion event (click_plan_semilla / _profesional)
-    const planName = link.dataset.planName;
+    const planName = link?.dataset.planName;
     if (planName) window.trackEvent?.(`click_plan_${planName.toLowerCase()}`);
-
-    const size = link.dataset.planSize;
-    if (!size) return;
-    const radio = document.querySelector<HTMLInputElement>(
-      `input[name="operation_size"][value="${CSS.escape(size)}"]`,
-    );
-    if (!radio) return;
-    radio.checked = true;
-    radio.dispatchEvent(new Event('change', { bubbles: true }));
   });
 </script>
 
 <style>
-  .accent-text {
-    color: var(--color-text-link);
-  }
-
   .pricing {
     background: var(--color-surface-sunken);
   }
 
-  /* Wider container just for pricing */
-  .pricing :global(.container) {
-    max-width: 1440px;
-  }
-
-  /* Single-column intro (override global two-column section-head) */
-  .pricing .section-head {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    align-items: start;
-  }
-
+  /* ── Anchor callout ── */
   .pricing-anchor {
-    max-width: 900px;
-    margin: 40px auto 48px;
-    font-family: var(--font-display);
-    font-size: clamp(24px, 4vw, 36px);
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.015em;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 40px auto 56px;
+    padding: 14px 22px;
+    border-radius: 999px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+    font-size: 16px;
+    line-height: 1.4;
     color: var(--color-text);
-    text-align: center;
   }
-
-  /* ── Plans: stacked on mobile, two columns from 760px ── */
-  .plans {
-    display: grid;
-    grid-template-columns: minmax(0, 500px);
-    justify-content: center;
-    gap: 24px;
+  .pricing-anchor :global(svg) {
+    flex: 0 0 auto;
+    color: var(--color-accent);
   }
-
-  @media (min-width: 760px) {
-    .plans {
-      grid-template-columns: repeat(2, minmax(0, 500px));
-      align-items: stretch;
+  .pricing-anchor strong {
+    color: var(--color-text-link);
+  }
+  @media (max-width: 640px) {
+    .pricing-anchor {
+      border-radius: 14px;
+      align-items: flex-start;
+      font-size: 15px;
     }
   }
 
-  /* ── Plan card ── */
-
-  .plan {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 14px;
-    padding: 32px;
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-    position: relative;
+  /* ── Plans grid: equal-height cards; fixed-height blocks keep prices and CTAs aligned ── */
+  .plans {
+    display: grid;
+    grid-template-columns: minmax(0, 520px);
+    justify-content: center;
+    gap: 24px;
+  }
+  /* While Semilla's list is open only that card grows: the others keep the
+     height they had (locked by the script) instead of stretching with the row. */
+  .plans:has(.plan-more[open]) .plan {
+    align-self: start;
+  }
+  @media (min-width: 760px) {
+    .plans {
+      grid-template-columns: repeat(2, minmax(0, 480px));
+    }
+  }
+  @media (min-width: 1100px) {
+    .plans {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .plan__title {
+      min-height: calc(1.35em * 3);
+    }
   }
 
+  .plan {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 32px;
+    border-radius: 20px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition:
+      transform var(--dur-base) var(--ease-standard),
+      box-shadow var(--dur-base) var(--ease-standard);
+  }
+  @media (hover: hover) {
+    .plan:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+  }
   @media (max-width: 400px) {
     .plan {
       padding: 24px 20px;
@@ -171,190 +284,310 @@ import { PLANS as plans } from '@utils/constants';
   }
 
   .plan--featured {
-    background: var(--color-primary-active);
-    border-color: var(--color-primary-active);
     color: #fff;
+    border-color: transparent;
+    background: linear-gradient(
+      165deg,
+      var(--color-primary-hover) 0%,
+      var(--color-primary) 45%,
+      var(--color-primary-active) 100%
+    );
+    box-shadow:
+      0 24px 48px -16px rgba(13, 42, 31, 0.45),
+      0 0 0 1px rgba(255, 255, 255, 0.06) inset;
   }
-
-  /* Pill (e.g. "Preventa") overlapping the top-right corner of the card */
-  .plan-badge {
+  .plan--featured::before {
+    content: '';
     position: absolute;
-    top: -12px;
-    right: 16px;
-    z-index: 3;
-    background: var(--color-accent);
-    color: #fff;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    padding: 6px 14px;
-    border-radius: 999px;
-    box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.4);
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(520px 260px at 100% 0%, rgba(217, 119, 6, 0.32), transparent 65%),
+      radial-gradient(480px 300px at 0% 100%, rgba(60, 117, 86, 0.5), transparent 60%);
   }
 
-  .plan-header {
+  /* Header */
+  .plan-head {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 12px;
   }
-
+  .plan-top {
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
   .plan-name {
-    font-size: 11px;
-    letter-spacing: 0.12em;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--color-text-link);
-    font-weight: 700;
   }
   .plan--featured .plan-name {
     color: var(--color-accent-on-dark);
   }
-
-  .plan__title {
-    font-family: var(--font-display);
-    font-size: 22px;
-    font-weight: 700;
-    margin: 0;
-    letter-spacing: -0.015em;
-    color: var(--color-text);
-    line-height: 1.25;
-  }
-
-  .plan-offline-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    align-self: flex-start;
-    margin-top: 12px;
-    padding: 4px 10px;
-    border-radius: 999px;
+  .plan-badge {
     font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 999px;
+    color: var(--color-text-link);
+    background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
+  }
+  .plan-badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .plan--featured .plan-badge {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+  .plan--featured .plan-badge--rec {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+  .plan__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 19px;
     font-weight: 600;
-    letter-spacing: 0.01em;
-    color: var(--color-success-fg);
-    background: var(--color-success-bg);
-    border: 1px solid var(--color-success-fg);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--color-text);
   }
-
-  .plan--featured .plan-offline-badge {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.35);
-  }
-
   .plan--featured .plan__title {
-    color: #fff;
+    color: rgba(255, 255, 255, 0.92);
   }
 
+  /* Price */
+  .plan-price {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border);
+  }
+  .plan--featured .plan-price {
+    border-color: rgba(255, 255, 255, 0.14);
+  }
   .price-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 8px;
+    gap: 6px;
   }
-
-  .price-amount {
-    font-family: var(--font-display);
-    font-size: 22px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
-    color: var(--color-text);
-    line-height: 1;
-  }
-
-  .plan--featured .price-amount {
-    color: #fff;
-  }
-
-  .price-suffix {
-    font-size: 14px;
-    color: var(--color-text-muted);
-  }
-
-  .price-note {
-    font-size: 11px;
-    color: var(--color-text-muted);
-    margin: -20px 0 0;
-  }
-
-  .plan--featured .price-note {
-    color: rgba(255, 255, 255, 0.55);
-  }
-
-  .price-value-note {
-    font-size: 12px;
-    line-height: 1.4;
-    color: var(--color-text-link);
-    font-weight: 600;
-    margin: 8px 0 0;
-  }
-
-  .plan--featured .price-value-note {
-    color: var(--color-accent-on-dark);
-  }
-
-  .plan--featured .price-suffix {
-    color: rgba(255, 255, 255, 0.6);
-  }
-
+  .price-amount,
   .price-label {
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: clamp(30px, 3vw, 38px);
     font-weight: 700;
-    color: var(--color-text);
     line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
   }
-
+  .price-suffix {
+    font-size: 15px;
+    color: var(--color-text-muted);
+  }
+  .price-note {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-text-muted);
+  }
+  .plan--featured .price-amount,
   .plan--featured .price-label {
     color: #fff;
   }
+  .plan--featured .price-suffix,
+  .plan--featured .price-note {
+    color: rgba(255, 255, 255, 0.65);
+  }
 
-  .plan-divider {
-    border: 0;
-    border-top: 1px solid var(--color-border);
+  /* Facts: one row of three equal cells */
+  .plan-facts {
+    list-style: none;
     margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    container-type: inline-size;
+  }
+  .plan-facts li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--color-surface-sunken);
+    border: 1px solid var(--color-border);
+  }
+  .fact-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .fact-label :global(svg) {
+    flex: 0 0 auto;
+    color: var(--color-accent);
+  }
+  .fact-value {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-primary);
+    white-space: nowrap;
+  }
+  /* Narrow cards drop the label icons so the three cells stay on one row */
+  @container (max-width: 340px) {
+    .fact-label :global(svg) {
+      display: none;
+    }
+    .fact-label {
+      letter-spacing: 0.04em;
+    }
+  }
+  .plan--featured .plan-facts li {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+  .plan--featured .fact-label {
+    color: rgba(255, 255, 255, 0.65);
+  }
+  .plan--featured .fact-label :global(svg) {
+    color: var(--color-accent-on-dark);
+  }
+  .plan--featured .fact-value {
+    color: #fff;
   }
 
-  .plan--featured .plan-divider {
-    border-color: rgba(255, 255, 255, 0.12);
-  }
-
+  /* Features */
   .plan-features {
     list-style: none;
-    padding: 0;
     margin: 0;
+    padding: 0;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    flex: 1;
   }
-
   .plan-features li {
     display: flex;
     gap: 10px;
+    align-items: flex-start;
     font-size: 14px;
     line-height: 22px;
     color: var(--color-text);
-    align-items: flex-start;
   }
-
-  .plan--featured .plan-features li {
-    color: rgba(255, 255, 255, 0.78);
-  }
-
   .plan-features li :global(svg) {
     flex: 0 0 auto;
-    color: var(--color-success);
     margin-top: 3px;
+    color: var(--color-success-fg);
   }
-
+  .plan--featured .plan-features li {
+    color: rgba(255, 255, 255, 0.82);
+  }
   .plan--featured .plan-features li :global(svg) {
-    color: var(--color-accent);
+    color: var(--color-accent-on-dark);
   }
 
-  .plan-cta {
-    width: 100%;
+  .plan-more {
+    margin-top: 12px;
+  }
+  .plan-more__list {
+    padding-top: 12px;
+  }
+  .plan-more summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    list-style: none;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-link);
+    border-radius: 6px;
+  }
+  .plan-more summary::-webkit-details-marker {
+    display: none;
+  }
+  .plan-more summary:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+  .plan-more summary :global(svg) {
+    transition: transform var(--dur-base) var(--ease-standard);
+  }
+  .plan-more[open]:not(.is-closing) summary :global(svg) {
+    transform: rotate(180deg);
+  }
+  .plan-more__close,
+  .plan-more[open]:not(.is-closing) .plan-more__open {
+    display: none;
+  }
+  .plan-more[open]:not(.is-closing) .plan-more__close {
+    display: inline;
+  }
+  .plan--featured .plan-more summary {
+    color: var(--color-accent-on-dark);
+  }
+
+  /* ── Included in every plan ── */
+  .plans-all {
+    list-style: none;
+    margin: 64px auto 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
     justify-content: center;
+    align-items: center;
+    gap: 10px 28px;
+  }
+  .plans-all li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+  .plans-all li :global(svg) {
+    color: var(--color-success-fg);
+  }
+  .plans-all .plans-all__title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  @media (max-width: 640px) {
+    .plans-all {
+      margin-top: 48px;
+      flex-direction: column;
+      align-items: flex-start;
+      width: fit-content;
+    }
   }
 
   .pricing-foot {
@@ -362,5 +595,15 @@ import { PLANS as plans } from '@utils/constants';
     font-size: 13px;
     color: var(--color-text-muted);
     text-align: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .plan,
+    .plan-more summary :global(svg) {
+      transition: none;
+    }
+    .plan:hover {
+      transform: none;
+    }
   }
 </style>

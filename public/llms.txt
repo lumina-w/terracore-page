@@ -2,7 +2,7 @@
 
 > Plataforma de gestión agroindustrial para el campo colombiano. Ayuda a productores y administradores de finca a reducir pérdidas, controlar costos y tomar decisiones con datos reales. Funciona sin internet y se sincroniza cuando vuelve la señal.
 
-TerraCore es una aplicación web instalable (PWA, en Android e iOS desde el navegador) desarrollada por Lumina W para fincas y operaciones agroindustriales en Colombia. Centraliza animales, cultivos, salud animal, producción, insumos, herramientas, sedes y finanzas en un solo lugar, con alertas de próximas dosis de vacunas, de stock bajo y de animales enfermos. Diseñada para usarse en condiciones de campo (botones grandes, flujo rápido, sin jerga técnica) y para zonas con conectividad intermitente como Urabá.
+TerraCore es una aplicación web instalable (PWA, en Android e iOS desde el navegador) desarrollada por Lumina W para fincas y operaciones agroindustriales en Colombia. Centraliza animales, cultivos, salud animal, producción, insumos, herramientas, sedes y finanzas en un solo lugar, con alertas de próximas dosis de vacunas, de stock bajo y de animales enfermos. Diseñada para usarse en condiciones de campo (botones grandes, flujo rápido, sin jerga técnica) y para zonas rurales con conectividad intermitente.
 
 Bajo la Ley 1581 de 2012: los datos del cliente no se venden, no se comparten con terceros ni se usan para entrenar modelos de inteligencia artificial.
 
@@ -28,7 +28,8 @@ Bajo la Ley 1581 de 2012: los datos del cliente no se venden, no se comparten co
 ## Planes
 
 - Semilla, disponible: fincas pequeñas que inician su digitalización (COP $2.500.000 al mes, 1 sede, 5 usuarios con roles Administrador y Operario, Panel Central, animales, cultivos, salud animal, producción, insumos y finanzas con ventas, gastos, personal, cobros y pagos; prueba de 14 días sin tarjeta)
-- Profesional, en preventa con lista de espera: operaciones mixtas complejas (COP $5.000.000 al mes, hasta 5 sedes, hasta 10 usuarios con rol Colaborador de solo consulta, todo lo de Semilla más herramientas, exportación CSV con aprobación, rentabilidad por lote, proveedores y compras). Sin compra ni prueba gratuita: para entrar a la lista de espera se usa el formulario de https://terracoreapp.co/#demo o WhatsApp al +57 310 828 3088
+- Profesional, en preventa con lista de espera: operaciones mixtas complejas (COP $5.000.000 al mes, hasta 5 sedes, hasta 10 usuarios con rol Colaborador de solo consulta, todo lo de Semilla más herramientas, exportación CSV con aprobación, rentabilidad por lote, proveedores y compras). Sin compra ni prueba gratuita: para entrar a la lista de espera se usa el formulario https://forms.gle/qjXqNmwLxcF669iJ7 o WhatsApp al +57 310 828 3088
+- Enterprise, a la medida: para empresas agropecuarias grandes, con todo lo de Profesional, usuarios y sedes sin tope, registro de pérdidas en Finanzas, exportación CSV sin aprobación para el Administrador, implementación acompañada con migración de históricos desde CSV o Excel, capacitación del equipo en la finca y canal directo por WhatsApp. Acceso a la API (próximamente). Sin precio publicado ni prueba gratuita: se arma por WhatsApp al +57 310 828 3088
 
 Cobro cada 30 días con tarjeta. Cancelas cuando quieras con 30 días de aviso; cancelar no borra los datos y la cuenta queda en solo lectura. Puesta en marcha de Semilla en 24 horas.
 

@@ -1,0 +1,91 @@
+---
+/**
+ * The app's `TextAction` (terracore-front-app `src/components/ui/text-action.tsx`)
+ * rebuilt in Astro: the text link that acts, a button by default or a link with
+ * `href` (one to another origin opens in a new tab). The icon goes before the text.
+ * - `tone="accent"`: on light surfaces (orange, semibold).
+ * - `tone="inverse"`: soft white over dark green surfaces.
+ */
+import { Icon } from 'astro-icon/components';
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  href?: string;
+  /** astro-icon name, e.g. `lucide:log-in`. */
+  icon?: string;
+  iconSize?: number;
+  tone?: 'accent' | 'inverse';
+  size?: 'xs' | 'sm';
+  disabled?: boolean;
+} & Omit<HTMLAttributes<'button'>, 'type' | 'disabled'>;
+
+const {
+  href,
+  icon,
+  iconSize = 14,
+  tone = 'accent',
+  size = 'sm',
+  disabled = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const external = href !== undefined && /^https?:/.test(href);
+const classes = ['tc-text-action', `tc-text-action--${tone}`, `tc-text-action--${size}`, className];
+---
+
+{
+  href !== undefined ? (
+    <a
+      href={href}
+      class:list={classes}
+      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      {...rest}
+    >
+      {icon && <Icon name={icon} width={iconSize} height={iconSize} aria-hidden="true" />}
+      <slot />
+    </a>
+  ) : (
+    <button type="button" class:list={classes} disabled={disabled} {...rest}>
+      {icon && <Icon name={icon} width={iconSize} height={iconSize} aria-hidden="true" />}
+      <slot />
+    </button>
+  )
+}
+
+<style>
+  .tc-text-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    transition-property: color, background-color, border-color, fill, stroke;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .tc-text-action:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
+  .tc-text-action--sm {
+    font-size: 13px;
+  }
+  .tc-text-action--xs {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .tc-text-action--accent {
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+  .tc-text-action--accent:hover {
+    color: var(--color-accent-hover);
+  }
+  .tc-text-action--inverse {
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .tc-text-action--inverse:hover {
+    color: var(--color-text-on-dark);
+  }
+</style>

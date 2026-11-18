@@ -24,14 +24,9 @@ del avance de la corrección.
 Este repositorio es una landing page estática (Astro) que se despliega en
 Vercel. Áreas de interés:
 
-- El formulario de contacto (`ContactForm.astro`), que envía los leads a
-  `/api/lead` (Vercel Function en `api/lead.ts`) mediante `fetch()`. La función
-  los guarda en Supabase (`public.leads`, tabla compartida con las landings de
-  OKroot y Lúmina W, RLS activo, sin políticas públicas) con la llave
-  service_role, que solo existe en el servidor. No se guarda la IP. Después, la
-  misma función avisa de cada lead por correo a través de la API transaccional de
-  Brevo (`BREVO_API_KEY`, solo en el servidor); el aviso es opcional y su fallo
-  no pierde el lead.
+- Los enlaces que salen de la landing (registro en la app, formulario de Google
+  de la lista de espera de Profesional y WhatsApp): la landing no tiene
+  formulario propio, funciones de servidor ni base de datos.
 - Cualquier fuga de secretos reales (claves de servidor, tokens) en el bundle o
   el historial de git.
 

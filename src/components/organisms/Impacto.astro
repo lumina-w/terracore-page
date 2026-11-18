@@ -1,168 +1,77 @@
 ---
-import Eyebrow from '@atoms/Eyebrow.astro';
-import { Icon } from 'astro-icon/components';
+import SectionHead from '@molecules/SectionHead.astro';
+import ListRow from '@molecules/ListRow.astro';
+import Notice from '@molecules/Notice.astro';
+import SectionCard from '@molecules/SectionCard.astro';
 import { IMPACT_ROWS as rows } from '@utils/constants';
 ---
 
 <section class="section-pad impacto reveal" id="impacto">
   <div class="container">
-    <div class="section-head">
-      <div>
-        <Eyebrow num="·">Impacto</Eyebrow>
-        <h2 class="display lg" style="margin-top:16px">
-          Lo que cambia cuando operas con <span class="accent-text">información real</span>.
-        </h2>
-      </div>
-      <p class="lead">
-        La mayoría de las fincas medianas todavía opera con Excel, cuadernos y WhatsApp: ganadería
-        en Urabá, operaciones mixtas, agricultura como café, plátano y hortalizas. El problema no es
-        falta de trabajo, es falta de visibilidad.
-      </p>
-    </div>
+    <SectionHead eyebrow="Impacto">
+      Lo que cambia cuando operas con <span class="accent-text">información real</span>.
+      <Fragment slot="lead">
+        La mayoría de las fincas medianas todavía opera con Excel, cuadernos y WhatsApp, sea
+        ganadería, agricultura como café, plátano y hortalizas, o una operación mixta. El problema
+        no es falta de trabajo, es falta de visibilidad.
+      </Fragment>
+    </SectionHead>
 
     <div class="ba">
-      <div class="ba-head ba-head--before">Antes</div>
-      <div class="ba-head ba-head--after">Después</div>
-      {
-        rows.map((r) => (
-          <Fragment>
-            <div class="ba-cell ba-cell--before">
-              <Icon name="lucide:x" width={18} height={18} class="ba-ico ba-ico--before" />
-              <span>{r.before}</span>
-            </div>
-            <div class="ba-cell ba-cell--after">
-              <Icon name="lucide:check" width={18} height={18} class="ba-ico ba-ico--after" />
-              <span>{r.after}</span>
-            </div>
-          </Fragment>
-        ))
-      }
+      <SectionCard title="Hoy" subtitle="Sin TerraCore">
+        <ul class="ba-list">
+          {rows.map((r) => <ListRow as="li" title={r.before} icon="lucide:x" iconTone="danger" />)}
+        </ul>
+      </SectionCard>
+      <SectionCard title="Con TerraCore" subtitle="Lo que ves desde el primer día">
+        <ul class="ba-list">
+          {
+            rows.map((r) => (
+              <ListRow as="li" title={r.after} icon="lucide:check" iconTone="success" />
+            ))
+          }
+        </ul>
+      </SectionCard>
     </div>
 
-    <div class="impacto-stat">
-      <div class="impacto-stat__body">
-        <div class="impacto-stat__label">Menos pérdidas donde hoy se te escapan sin verlas</div>
-        <p class="impacto-stat__context">
-          Compras de emergencia, desperdicio de insumos y brotes sanitarios sin detectar a tiempo
-          son las fugas más comunes de una finca. TerraCore las vuelve visibles para que dejes de
-          pagarlas.
-        </p>
-      </div>
-    </div>
+    <Notice
+      tone="brand"
+      icon="lucide:trending-down"
+      title="Menos pérdidas donde hoy se te escapan sin verlas"
+      class="impacto-notice"
+    >
+      Compras de urgencia, insumos desperdiciados y brotes sanitarios detectados tarde son las fugas
+      más comunes de una finca. TerraCore las vuelve visibles para que dejes de pagarlas.
+    </Notice>
   </div>
 </section>
 
 <style>
-  #impacto .section-head {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    align-items: start;
+  /* Above the hero's faded tail, which runs under this section's top padding */
+  .impacto {
+    position: relative;
   }
   .ba {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    gap: 16px;
     margin-top: 40px;
   }
-  .ba-head {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 15px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    padding: 12px 18px;
-    border-radius: 10px;
+  .ba-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  .ba-head--before {
-    color: var(--color-text-secondary);
-    background: var(--color-surface-sunken);
+  .ba-list :global(.tc-list-row:last-child) {
+    border-bottom: 0;
   }
-  .ba-head--after {
-    color: var(--color-accent-fg);
-    background: var(--color-accent);
-  }
-  .ba-cell {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 16px 18px;
-    border-radius: 10px;
-    font-size: 15px;
-    line-height: 1.35;
-    border: 1px solid var(--color-border);
-  }
-  .ba-cell--before {
-    background: var(--color-surface);
-    color: var(--color-text-secondary);
-  }
-  .ba-cell--after {
-    background: var(--color-surface);
-    color: var(--color-text);
-    font-weight: 600;
-    border-color: var(--color-border-strong);
-  }
-  .ba-ico {
-    flex: 0 0 auto;
-  }
-  .ba-ico--before {
-    color: var(--color-text-muted);
-  }
-  .ba-ico--after {
-    color: var(--color-accent);
-  }
-
-  .impacto-stat {
-    display: flex;
-    align-items: center;
-    gap: 28px;
-    margin-top: 40px;
-    padding: 32px;
-    border-radius: 16px;
-    background: var(--color-text);
-    color: var(--color-text-on-dark);
-  }
-  .impacto-stat__val {
-    font-family: var(--font-display);
-    font-size: clamp(48px, 8vw, 76px);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
-    line-height: 1;
-    color: var(--color-accent);
-    flex: 0 0 auto;
-  }
-  .impacto-stat__label {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 17px;
-    line-height: 1.3;
-  }
-  .impacto-stat__context {
-    margin: 10px 0 0;
-    font-size: 15px;
-    line-height: 1.5;
-    color: rgba(255, 255, 255, 0.78);
-  }
-  .impacto-stat__footnote {
-    margin: 14px 0 0;
-    font-size: 12.5px;
-    line-height: 1.5;
-    color: var(--color-text-muted);
+  .impacto :global(.impacto-notice) {
+    margin-top: 16px;
   }
 
   @media (max-width: 640px) {
     .ba {
       grid-template-columns: 1fr;
-      gap: 8px;
-    }
-    .ba-head {
-      display: none;
-    }
-    .impacto-stat {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 16px;
-      padding: 24px;
     }
   }
 </style>
