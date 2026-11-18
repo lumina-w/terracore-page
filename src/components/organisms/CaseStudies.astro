@@ -1,5 +1,5 @@
 ---
-import Eyebrow from '@atoms/Eyebrow.astro';
+import SectionHead from '@molecules/SectionHead.astro';
 
 // ── PLACEHOLDER ───────────────────────────────────────────────
 // Sección oculta hasta documentar el primer piloto real.
@@ -16,15 +16,10 @@ const STAGES = [
 
 <section class="section-pad case-studies" id="casos" hidden>
   <div class="container">
-    <div class="section-head">
-      <div>
-        <Eyebrow num="·">Casos de estudio</Eyebrow>
-        <h2 class="display lg" style="margin-top:16px">
-          Cómo se ve TerraCore en una operación real.
-        </h2>
-      </div>
-      <p class="lead">Placeholder. Se publica cuando exista un piloto documentado.</p>
-    </div>
+    <SectionHead eyebrow="Casos de estudio">
+      Cómo se ve TerraCore en una operación real.
+      <Fragment slot="lead">Placeholder. Se publica cuando exista un piloto documentado.</Fragment>
+    </SectionHead>
 
     <article class="case">
       <header class="case__head">

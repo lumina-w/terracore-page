@@ -1,5 +1,5 @@
 ---
-import Eyebrow from '@atoms/Eyebrow.astro';
+import SectionHead from '@molecules/SectionHead.astro';
 import { getImage } from 'astro:assets';
 
 const screenshots = import.meta.glob<{ default: ImageMetadata }>('../../assets/screens/*.webp', {
@@ -10,31 +10,18 @@ function screenshot(name: string): ImageMetadata {
   return screenshots[`../../assets/screens/${name}.webp`]!.default;
 }
 
+// Same order and labels as the app's sidebar, two captures per module.
 const RAW_TABS = [
-  { id: 'dashboard', label: 'Panel Central', images: ['dashboard-1', 'dashboard-2'] },
-  { id: 'animales', label: 'Animales', images: ['animales-1', 'animales-2', 'animales-3'] },
-  {
-    id: 'insumos',
-    label: 'Insumos',
-    images: ['insumos-1', 'insumos-2', 'insumos-3', 'insumos-4', 'insumos-5'],
-  },
-  {
-    id: 'produccion',
-    label: 'Producción',
-    images: ['produccion-1', 'produccion-2', 'produccion-3', 'produccion-4'],
-  },
-  {
-    id: 'salud',
-    label: 'Salud Animal',
-    images: [
-      'salud-animal-1',
-      'salud-animal-2',
-      'salud-animal-3',
-      'salud-animal-4',
-      'salud-animal-5',
-      'salud-animal-6',
-    ],
-  },
+  { id: 'panel', label: 'Panel Central', images: ['panel-1', 'panel-2'] },
+  { id: 'animales', label: 'Animales', images: ['animales-1', 'animales-2'] },
+  { id: 'cultivos', label: 'Cultivos', images: ['cultivos-1', 'cultivos-2'] },
+  { id: 'produccion', label: 'Producción', images: ['produccion-1', 'produccion-2'] },
+  { id: 'salud-animal', label: 'Salud Animal', images: ['salud-animal-1', 'salud-animal-2'] },
+  { id: 'insumos', label: 'Insumos', images: ['insumos-1', 'insumos-2'] },
+  { id: 'herramientas', label: 'Herramientas', images: ['herramientas-1', 'herramientas-2'] },
+  { id: 'finanzas', label: 'Finanzas', images: ['finanzas-1', 'finanzas-2'] },
+  { id: 'sedes', label: 'Sedes', images: ['sedes-1', 'sedes-2'] },
+  { id: 'usuarios', label: 'Usuarios', images: ['usuarios-1', 'usuarios-2'] },
 ];
 
 // Pre-optimize every screenshot at build time (responsive widths, re-encoded
@@ -59,18 +46,13 @@ const tabData = await Promise.all(
 <section class="showcase reveal" id="producto">
   <div class="showcase__bg" aria-hidden="true"></div>
   <div class="container" style="position:relative">
-    <div class="section-head" style="margin-bottom:24px">
-      <div>
-        <Eyebrow num="02" onDark>El producto</Eyebrow>
-        <h2 class="display lg showcase__heading">
-          Tan fácil de usar como un cuaderno.<br /><span class="accent">Mucho más poderoso.</span>
-        </h2>
-      </div>
-      <p class="lead showcase__lead">
+    <SectionHead eyebrow="El producto" num="02" onDark class="showcase__head">
+      Tan fácil de usar como un cuaderno. <span class="accent-text">Mucho más poderoso.</span>
+      <Fragment slot="lead">
         Pensado para usarse con guantes, con mala luz y con afán. Desde el celular en el corral
         hasta el computador del administrador: la misma información, siempre disponible.
-      </p>
-    </div>
+      </Fragment>
+    </SectionHead>
 
     <!-- Tabs -->
     <div class="showcase-tabs" role="tablist" aria-label="Capturas del producto">
@@ -97,7 +79,7 @@ const tabData = await Promise.all(
       id="showcase-panel"
       role="tabpanel"
       tabindex="0"
-      aria-labelledby="tab-dashboard"
+      aria-labelledby="tab-panel"
     >
       <img
         id="showcase-img"
@@ -191,7 +173,7 @@ const tabData = await Promise.all(
   const pauseBtn = document.getElementById('showcase-pause') as HTMLButtonElement | null;
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let activeTab = 'dashboard';
+  let activeTab = 'panel';
   let slideIdx = 0;
   let timerId: ReturnType<typeof setInterval> | null = null;
   let paused = prefersReduced;
@@ -342,7 +324,7 @@ const tabData = await Promise.all(
 
   // Init
   if (prefersReduced) setPaused(true);
-  renderDots('dashboard');
+  renderDots('panel');
 
   // Only autoplay (and lazy-fetch slide images) while the showcase is in view.
   // Saves bandwidth on a long page where this section sits well below the fold.
@@ -363,11 +345,7 @@ const tabData = await Promise.all(
     padding: 120px 0;
     position: relative;
     overflow: hidden;
-  }
-  .showcase .section-head {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    align-items: start;
+    border-radius: 48px;
   }
   .showcase__bg {
     position: absolute;
@@ -376,16 +354,6 @@ const tabData = await Promise.all(
       radial-gradient(800px 600px at 90% 20%, rgba(217, 119, 6, 0.18), transparent 60%),
       radial-gradient(600px 400px at 0% 100%, rgba(60, 117, 86, 0.4), transparent 70%);
     pointer-events: none;
-  }
-  .showcase__heading {
-    color: #fff;
-    margin-top: 16px;
-  }
-  .showcase__heading .accent {
-    color: var(--color-accent);
-  }
-  .showcase__lead {
-    color: rgba(255, 255, 255, 0.72);
   }
 
   /* Tabs */
@@ -557,10 +525,14 @@ const tabData = await Promise.all(
     }
     .showcase {
       padding: 72px 0;
+      border-radius: 28px;
     }
     .showcase-tabs {
       width: 100%;
       justify-content: center;
     }
+  }
+  .showcase :global(.showcase__head) {
+    margin-bottom: 24px;
   }
 </style>

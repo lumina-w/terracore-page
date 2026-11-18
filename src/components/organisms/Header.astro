@@ -3,8 +3,6 @@ import Button from '@atoms/Button.astro';
 import Brand from '@molecules/Brand.astro';
 import { Icon } from 'astro-icon/components';
 
-const ctaUrl = import.meta.env.MAIN_CTA_URL ?? '/#demo';
-
 const NAV_LINKS = [
   { href: '/#modulos', label: 'Cómo funciona', icon: 'lucide:workflow' },
   { href: '/#producto', label: 'Producto', icon: 'lucide:layout-dashboard' },
@@ -32,23 +30,23 @@ const NAV_LINKS = [
       }
     </nav>
 
-    <!-- Desktop CTA + mobile hamburger -->
+    <!-- Docs + login, mobile hamburger -->
     <div class="nav-cta">
       <Button
-        href="https://app.terracoreapp.co/ingresar"
+        href="https://docs.terracoreapp.co/"
         variant="secondary"
+        iconLeft="lucide:book-open"
+        class="nav-docs"
+        onclick="window.trackEvent?.('click_docs')"
+      >
+        Documentación
+      </Button>
+      <Button
+        href="https://app.terracoreapp.co/ingresar"
         iconLeft="lucide:log-in"
-        class="nav-login"
         onclick="window.trackEvent?.('click_login')"
       >
         Iniciar sesión
-      </Button>
-      <Button
-        href={ctaUrl}
-        iconLeft="lucide:arrow-right"
-        onclick="window.trackEvent?.('click_cta_header')"
-      >
-        Diagnóstico gratis
       </Button>
       <button
         class="nav-toggle"
@@ -84,13 +82,13 @@ const NAV_LINKS = [
   </ul>
   <div class="mobile-divider" aria-hidden="true"></div>
   <Button
-    href="https://app.terracoreapp.co/ingresar"
+    href="https://docs.terracoreapp.co/"
     variant="secondary"
     fullWidth
-    iconLeft="lucide:log-in"
-    onclick="window.trackEvent?.('click_login')"
+    iconLeft="lucide:book-open"
+    onclick="window.trackEvent?.('click_docs')"
   >
-    Iniciar sesión
+    Documentación
     <span class="sr-only">(abre en una pestaña nueva)</span>
   </Button>
 </div>
@@ -182,9 +180,9 @@ const NAV_LINKS = [
     height: 68px;
   }
 
-  /* From lg the bar is a rounded panel on a strip of page background, so the
+  /* From xl the bar is a rounded panel on a strip of page background, so the
      content scrolling under it never shows around the panel */
-  @media (min-width: 1024px) {
+  @media (min-width: 1280px) {
     .nav {
       padding: 8px;
       background: var(--color-bg);
@@ -225,12 +223,12 @@ const NAV_LINKS = [
     background: var(--color-surface-sunken);
   }
 
-  /* ── Tablet: collapse links to drawer, keep brand + demo ───── */
-  @media (max-width: 1000px) {
+  /* ── Tablet and mobile: the mobile nav, links in the drawer ── */
+  @media (max-width: 1279px) {
     .nav-links {
       display: none;
     }
-    .nav-cta .nav-login {
+    .nav-cta .nav-docs {
       display: none;
     } /* hidden in bar; appears in drawer */
     .nav-toggle {
@@ -241,8 +239,8 @@ const NAV_LINKS = [
     }
   }
 
-  /* ── Mobile: tighten bar, logo-only, smaller demo ──────────── */
-  @media (max-width: 640px) {
+  /* ── Tablet and mobile: tighter bar, logo only ──────────────── */
+  @media (max-width: 1279px) {
     .nav-inner {
       padding: 0 16px 0 12px;
       height: 60px;
@@ -276,14 +274,14 @@ const NAV_LINKS = [
     opacity: 1;
     pointer-events: auto;
   }
-  @media (max-width: 640px) {
+  @media (max-width: 1279px) {
     .mobile-drawer {
       top: 60px; /* matches reduced nav height */
     }
   }
 
   /* Hide on desktop */
-  @media (min-width: 1001px) {
+  @media (min-width: 1280px) {
     .mobile-drawer {
       display: none !important;
     }

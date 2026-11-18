@@ -1,6 +1,6 @@
 ---
+import SectionHead from '@molecules/SectionHead.astro';
 import { Image } from 'astro:assets';
-import Eyebrow from '@atoms/Eyebrow.astro';
 import { Icon } from 'astro-icon/components';
 import { BENEFITS as items } from '@utils/constants';
 import terracorePhoto from '../../assets/images/terracore.webp';
@@ -8,20 +8,13 @@ import terracorePhoto from '../../assets/images/terracore.webp';
 
 <section class="section-pad benefits reveal" id="beneficios">
   <div class="container">
-    <div class="section-head">
-      <div>
-        <Eyebrow num="03">Por qué TerraCore</Eyebrow>
-        <h2 class="display lg" style="margin-top:16px">
-          Construido desde el campo.<br />Para que pierdas <span
-            style="color:var(--color-text-link)">menos</span
-          > y controles más.
-        </h2>
-      </div>
-      <p class="lead">
+    <SectionHead eyebrow="Por qué TerraCore" num="03">
+      Construido desde el campo. Para que pierdas <span class="accent-text">menos</span> y controles más.
+      <Fragment slot="lead">
         La realidad de la mayoría de fincas medianas sigue siendo Excel, cuadernos y WhatsApp.
-        TerraCore se construyó desde el campo, con productores de Urabá, no desde una oficina.
-      </p>
-    </div>
+        TerraCore se pensó desde el campo, no desde una oficina.
+      </Fragment>
+    </SectionHead>
 
     <div class="benefits-grid">
       {
@@ -48,7 +41,7 @@ import terracorePhoto from '../../assets/images/terracore.webp';
             alt="TerraCore en la finca"
             class="photo-img"
             widths={[400, 600, 821]}
-            sizes="(min-width: 880px) 500px, 100vw"
+            sizes="(min-width: 880px) 540px, 100vw"
             loading="lazy"
             decoding="async"
           />
@@ -56,15 +49,14 @@ import terracorePhoto from '../../assets/images/terracore.webp';
       </div>
 
       <div>
-        <Eyebrow num="·">Resultado</Eyebrow>
-        <h3 class="display md" style="margin:16px 0">
-          Menos planilla. <span style="color:var(--color-text-link)">Más finca.</span>
-        </h3>
-        <p class="lead" style="margin-bottom:24px">
-          El tiempo que se va en cuadernos, recibos y llamadas puede volver al campo. TerraCore
-          centraliza todo en un solo lugar para que tú y tu equipo operen con información real, no
-          con memoria.
-        </p>
+        <SectionHead eyebrow="Resultado" level={3} size="md">
+          Menos planilla. <span class="accent-text">Más finca.</span>
+          <Fragment slot="lead">
+            El tiempo que se va en cuadernos, recibos y llamadas puede volver al campo. TerraCore
+            centraliza todo en un solo lugar para que tú y tu equipo operen con información real, no
+            con memoria.
+          </Fragment>
+        </SectionHead>
         <ul class="check-list">
           <li>
             <Icon name="lucide:check" width={18} height={18} class="check-list__icon" />
@@ -77,7 +69,7 @@ import terracorePhoto from '../../assets/images/terracore.webp';
           </li>
           <li>
             <Icon name="lucide:check" width={18} height={18} class="check-list__icon" />
-            Soporte humano en español, por WhatsApp en horario hábil.
+            Soporte humano en español por WhatsApp, con un botón dentro de la misma app.
           </li>
         </ul>
       </div>
@@ -90,30 +82,18 @@ import terracorePhoto from '../../assets/images/terracore.webp';
     background: var(--color-bg);
   }
 
-  .benefits .section-head {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    align-items: start;
-  }
-
   .benefits-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 40px 48px;
-  }
-  /* 7th benefit spans the full row, centered */
-  .benefit:nth-child(7) {
-    grid-column: 1 / -1;
-    justify-content: center;
-    max-width: 760px;
-    margin: 0 auto;
   }
   @media (max-width: 1024px) {
     .benefits-grid {
       grid-template-columns: repeat(2, 1fr);
       gap: 32px 48px;
     }
-    .benefit:nth-child(7) {
+    /* Two columns leave the ninth benefit alone on its row */
+    .benefit:last-child:nth-child(odd) {
       grid-column: 1 / -1;
     }
   }
@@ -122,11 +102,8 @@ import terracorePhoto from '../../assets/images/terracore.webp';
       grid-template-columns: 1fr;
       gap: 32px;
     }
-    .benefit:nth-child(7) {
+    .benefit:last-child:nth-child(odd) {
       grid-column: auto;
-      max-width: none;
-      margin: 0;
-      justify-content: flex-start;
     }
   }
 
@@ -165,8 +142,8 @@ import terracorePhoto from '../../assets/images/terracore.webp';
   /* Split */
   .split {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 48px;
+    grid-template-columns: 5fr 7fr;
+    gap: 56px;
     align-items: center;
     margin-top: 96px;
   }
@@ -183,7 +160,7 @@ import terracorePhoto from '../../assets/images/terracore.webp';
     overflow: hidden;
     background: var(--color-primary);
     position: relative;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 4 / 3;
     border: 1px solid var(--color-border);
   }
   .photo-img {

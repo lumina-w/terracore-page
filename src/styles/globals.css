@@ -178,6 +178,7 @@
   --color-warning-bg: #fff8e1;
   --color-warning-border: #ffe082;
   --color-warning-fg: #7a4f01;
+  --color-warning-dot: #e0a800;
 
   --color-error: #f44336;
   --color-error-bg: #ffebee;
@@ -297,8 +298,8 @@
   /* Card/section titles (h3s like .benefit__title, .plan__title, etc.) don't
      set their own line-height, so without this they'd inherit body's tight
      22px, which reads as cramped once a title wraps to 2+ lines. .display
-     and .hero__heading set their own (bigger, display-scale type still wants
-     tighter tracking) and override this. */
+     sets its own (bigger, display-scale type still wants tighter tracking)
+     and overrides this. */
   h1,
   h2,
   h3 {
@@ -395,7 +396,7 @@
     font-size: 18px;
     line-height: 28px;
     color: var(--color-text-secondary);
-    max-width: 56ch;
+    max-width: 80ch;
     text-wrap: pretty;
     margin: 0;
   }
@@ -407,22 +408,6 @@
   @media (max-width: 720px) {
     .section-pad {
       padding: 64px 0;
-    }
-  }
-
-  /* Section head (two-column intro) */
-  .section-head {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 48px;
-    align-items: end;
-    margin-bottom: 56px;
-  }
-  @media (max-width: 880px) {
-    .section-head {
-      grid-template-columns: 1fr;
-      gap: 16px;
-      align-items: start;
     }
   }
 
@@ -513,11 +498,11 @@
   }
 }
 
-/* App shell frame: like the app's sidebar and main panel, from the lg
-   breakpoint the nav, the page content and the footer float as rounded
+/* App shell frame: like the app's sidebar and main panel, from the xl
+   breakpoint (1280px) the nav, the page content and the footer float as rounded
    panels with an 8px gap around them. */
 @layer components {
-  @media (min-width: 1024px) {
+  @media (min-width: 1280px) {
     .page-frame {
       margin: 8px;
       margin-top: 0;
