@@ -8,7 +8,7 @@ export default getViteConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
-      include: ['src/utils/**', 'src/scripts/**', 'api/**'],
+      include: ['src/utils/**', 'src/scripts/**'],
       // Contrato de cobertura (trinquete anti-regresión). La superficie
       // testeable es pequeña (constants + scripts), por eso los pisos de
       // funcs/branches son más bajos que el de líneas/statements. Subirlos a

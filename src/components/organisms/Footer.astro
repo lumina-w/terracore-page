@@ -2,111 +2,78 @@
 import Button from '@atoms/Button.astro';
 import Brand from '@molecules/Brand.astro';
 import { Icon } from 'astro-icon/components';
+import { waLink } from '@utils/constants';
 
-const NAV_LINKS = [
-  { href: '/', label: 'Inicio', icon: 'lucide:house' },
-  { href: '/#beneficios', label: 'Beneficios', icon: 'lucide:circle-check' },
+type FooterLink = { href: string; label: string; icon: string };
+
+// Same order and labels as the home page sections and the header nav
+const PRODUCT_LINKS: FooterLink[] = [
+  { href: '/#modulos', label: 'Cómo funciona', icon: 'lucide:workflow' },
+  { href: '/#producto', label: 'Producto', icon: 'lucide:layout-dashboard' },
+  { href: '/#beneficios', label: 'Por qué TerraCore', icon: 'lucide:circle-check' },
   { href: '/#precios', label: 'Precios', icon: 'lucide:credit-card' },
   { href: '/#preguntas', label: 'Preguntas', icon: 'lucide:circle-help' },
-  { href: '/#demo', label: 'Contacto', icon: 'lucide:send' },
 ];
-const COMPANY_LINKS = [
-  { href: '/privacidad/', label: 'Privacidad', icon: 'lucide:shield-check' },
-  { href: '/terminos/', label: 'Términos', icon: 'lucide:scale' },
+const RESOURCE_LINKS: FooterLink[] = [
+  { href: 'https://docs.terracoreapp.co/', label: 'Documentación', icon: 'lucide:book-open' },
+  { href: 'https://app.terracoreapp.co/ingresar', label: 'Iniciar sesión', icon: 'lucide:log-in' },
   { href: '/soporte/', label: 'Soporte', icon: 'lucide:life-buoy' },
 ];
-const LEGAL_LINKS = [
+const COMPANY_LINKS: FooterLink[] = [
+  { href: 'https://luminaw.co', label: 'Sobre Lúmina W', icon: 'lucide:building-2' },
+  { href: 'mailto:contact@luminaw.co', label: 'contact@luminaw.co', icon: 'lucide:mail' },
+  { href: waLink(), label: 'WhatsApp', icon: 'simple-icons:whatsapp' },
+];
+const LEGAL_LINKS: FooterLink[] = [
   { href: '/terminos/', label: 'Términos', icon: 'lucide:scale' },
   { href: '/privacidad/', label: 'Privacidad', icon: 'lucide:shield-check' },
   { href: '/habeas-data/', label: 'Habeas Data', icon: 'lucide:file-lock' },
+];
+const COLUMNS = [
+  { title: 'Producto', links: PRODUCT_LINKS },
+  { title: 'Recursos', links: RESOURCE_LINKS },
+  { title: 'Compañía', links: COMPANY_LINKS, location: true },
+  { title: 'Legal', links: LEGAL_LINKS },
 ];
 ---
 
 <footer class="site-footer">
   <div class="foot-inner">
     <div class="foot-grid">
-      <!-- Brand col -->
-      <div>
+      <div class="foot-brand">
         <Brand size={44} />
         <p class="foot-tagline">Menos pérdidas. Más control. Más finca.</p>
       </div>
 
-      <!-- Navegación -->
-      <div>
-        <p class="foot-col-title">Navegación</p>
-        <ul class="foot-links">
-          {
-            NAV_LINKS.map((link) => (
-              <li>
-                <Button href={link.href} variant="tertiary" size="sm" iconLeft={link.icon}>
-                  {link.label}
-                </Button>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-
-      <!-- Compañía -->
-      <div>
-        <p class="foot-col-title">Compañía</p>
-        <ul class="foot-links">
-          <li>
-            <Button
-              href="https://luminaw.co"
-              variant="tertiary"
-              size="sm"
-              iconLeft="lucide:building-2"
-            >
-              Sobre Lúmina W<span class="sr-only"> (abre en una pestaña nueva)</span>
-            </Button>
-          </li>
-          {
-            COMPANY_LINKS.map((link) => (
-              <li>
-                <Button href={link.href} variant="tertiary" size="sm" iconLeft={link.icon}>
-                  {link.label}
-                </Button>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-
-      <!-- Contacto -->
-      <div>
-        <p class="foot-col-title">Contacto</p>
-        <ul class="foot-links foot-links--contact">
-          <li>
-            <Button
-              href="mailto:contact@luminaw.co"
-              variant="tertiary"
-              size="sm"
-              iconLeft="lucide:mail"
-              onclick="window.trackEvent?.('click_email_footer')"
-            >
-              <span class="sr-only">Correo: </span>contact@luminaw.co
-            </Button>
-          </li>
-          <li class="foot-location">
-            <Icon name="lucide:map-pin" width={14} height={14} aria-hidden="true" />
-            <span class="sr-only">Ubicación: </span>
-            Antioquia, Colombia
-          </li>
-        </ul>
-      </div>
+      {
+        COLUMNS.map((col) => (
+          <nav aria-label={col.title}>
+            <p class="foot-col-title">{col.title}</p>
+            <ul class="foot-links">
+              {col.links.map((link) => (
+                <li>
+                  <Button href={link.href} variant="tertiary" size="sm" iconLeft={link.icon}>
+                    {link.label}
+                    {/^https?:/.test(link.href) && (
+                      <span class="sr-only"> (abre en una pestaña nueva)</span>
+                    )}
+                  </Button>
+                </li>
+              ))}
+              {col.location && (
+                <li class="foot-location">
+                  <Icon name="lucide:map-pin" width={14} height={14} aria-hidden="true" />
+                  <span class="sr-only">Ubicación: </span>
+                  Antioquia, Colombia
+                </li>
+              )}
+            </ul>
+          </nav>
+        ))
+      }
     </div>
 
     <div class="foot-bottom">
-      <span class="foot-legal">
-        {
-          LEGAL_LINKS.map((link) => (
-            <Button href={link.href} variant="tertiary" size="sm" iconLeft={link.icon}>
-              {link.label}
-            </Button>
-          ))
-        }
-      </span>
       <span>© 2026 TerraCore. Todos los derechos reservados.</span>
     </div>
   </div>
@@ -119,7 +86,7 @@ const LEGAL_LINKS = [
     border-top: 1px solid var(--color-border);
     padding: 64px 0 32px;
   }
-  @media (min-width: 1024px) {
+  @media (min-width: 1280px) {
     .site-footer {
       margin: 0 8px 8px;
       border: 1px solid var(--color-border);
@@ -138,14 +105,22 @@ const LEGAL_LINKS = [
 
   .foot-grid {
     display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr 1fr;
-    gap: 48px;
+    grid-template-columns: 1.4fr repeat(4, 1fr);
+    gap: 40px;
     margin-bottom: 40px;
+  }
+  @media (max-width: 1100px) {
+    .foot-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 32px;
+    }
+    .foot-brand {
+      grid-column: 1 / -1;
+    }
   }
   @media (max-width: 880px) {
     .foot-grid {
       grid-template-columns: 1fr 1fr;
-      gap: 32px;
     }
   }
   @media (max-width: 540px) {
@@ -202,10 +177,5 @@ const LEGAL_LINKS = [
     text-align: center;
     font-size: 12px;
     gap: 12px;
-  }
-  .foot-legal {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
   }
 </style>
