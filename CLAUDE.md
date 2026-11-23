@@ -83,7 +83,7 @@ Vercel Web Analytics and Speed Insights render as the `<Analytics />` and `<Spee
 - `/logo.ico` — brand logo
 - `/terracore.jpg` — default OG image (1200×630)
 - `/apple-touch-icon.png`, `/favicon-16x16.png`, `/favicon-32x32.png`, `/icon-192.png`, `/icon-512.png`, `/site.webmanifest`: icons and web manifest
-- `/videos/demo.mp4` — product demo video, H.264/AAC, faststart (referenced in Hero lightbox)
+- `/videos/recorrido-app.mp4` — product demo video, H.264/AAC, faststart (referenced in Hero lightbox)
 - `/robots.txt` — points crawlers at `sitemap-index.xml`
 - `/llms.txt` — plain-text product/site summary for LLM crawlers
 - `/fonts/` — self-hosted Inter, JetBrains Mono, and Poppins woff2 files (latin + latin-ext subsets only). Declared via `@font-face` at the top of `globals.css`; replaced the previous Google Fonts CDN links in `BaseLayout.astro` to cut two extra origins off the critical rendering path. Re-fetch from `fonts.googleapis.com/css2` with a modern browser UA and re-download the referenced `.woff2` files if a font weight/style is ever added or changed.

@@ -129,12 +129,11 @@ import dashboardScreenshot from '../../assets/screens/dashboard-2.webp';
   <div class="video-overlay__wrap">
     <video
       id="demo-video"
-      src="/videos/demo.mp4"
+      src="/videos/recorrido-app.mp4"
       controls
       preload="none"
       playsinline
       class="video-overlay__player"></video>
-    <p class="video-overlay__caption">Recorrido por TerraCore en una finca ganadera.</p>
   </div>
 </div>
 
@@ -164,13 +163,15 @@ import dashboardScreenshot from '../../assets/screens/dashboard-2.webp';
     document.body.style.overflow = '';
     video?.pause();
     if (video) video.currentTime = 0;
-    overlay.addEventListener(
-      'transitionend',
-      () => {
-        if (!overlay.classList.contains('is-open')) overlay.hidden = true;
-      },
-      { once: true },
-    );
+    const hideOverlay = () => {
+      if (!overlay.classList.contains('is-open')) overlay.hidden = true;
+    };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      hideOverlay();
+    } else {
+      overlay.addEventListener('transitionend', hideOverlay, { once: true });
+      setTimeout(hideOverlay, 350);
+    }
     lastFocused?.focus?.();
   }
 
@@ -406,22 +407,26 @@ import dashboardScreenshot from '../../assets/screens/dashboard-2.webp';
   .video-overlay__backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.88);
+    background: rgba(5, 12, 8, 0.96);
     cursor: pointer;
   }
 
   .video-overlay :global(.video-overlay__close) {
-    position: absolute;
+    position: fixed;
     top: 20px;
     right: 20px;
-    z-index: 1;
+    z-index: 2;
   }
 
   .video-overlay__wrap {
     position: relative;
     z-index: 1;
-    width: min(90vw, 960px);
-    transform: scale(0.94) translateY(12px);
+    width: 100vw;
+    height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: scale(0.98);
     transition: transform 320ms var(--ease-standard);
   }
   .video-overlay.is-open .video-overlay__wrap {
@@ -431,19 +436,11 @@ import dashboardScreenshot from '../../assets/screens/dashboard-2.webp';
   .video-overlay__player {
     display: block;
     width: 100%;
-    height: auto;
-    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
-    aspect-ratio: 16 / 9;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6);
-  }
-
-  .video-overlay__caption {
-    margin: 14px 0 0;
-    text-align: center;
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.7);
+    height: 100%;
+    max-width: 100vw;
+    max-height: 100dvh;
+    object-fit: contain;
+    background: #000;
   }
   .hero :global(.hero__head) {
     margin-bottom: 20px;

@@ -5,15 +5,16 @@ import LandingTemplate from '@templates/LandingTemplate.astro';
 import { FAQ } from '@utils/constants';
 import dashboardScreenshot from '../assets/screens/dashboard-2.webp';
 
-const dashboardImage = await getImage({ src: dashboardScreenshot, width: 900 });
+const siteBase = (Astro.site?.toString() ?? 'https://terracoreapp.co').replace(/\/$/, '');
+const dashboardImage = await getImage({ src: dashboardScreenshot, width: 900, height: 600 });
 
 const jsonLd = JSON.stringify([
   {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'TerraCore',
-    url: 'https://terracoreapp.co',
-    logo: 'https://terracoreapp.co/logo.ico',
+    url: siteBase,
+    logo: `${siteBase}/icon-512.png`,
     description:
       'TerraCore ayuda a productores y administradores de finca a reducir pérdidas, controlar costos y tomar decisiones con datos reales. Funciona sin internet. Diseñada para el campo colombiano.',
     address: {
@@ -34,7 +35,7 @@ const jsonLd = JSON.stringify([
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'TerraCore',
-    url: 'https://terracoreapp.co',
+    url: siteBase,
     description:
       'TerraCore ayuda a productores y administradores de finca a reducir pérdidas, controlar costos y tomar decisiones con datos reales. Funciona sin internet. Diseñada para el campo colombiano.',
     inLanguage: 'es-CO',
@@ -45,17 +46,16 @@ const jsonLd = JSON.stringify([
     name: 'TerraCore',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web, Android, iOS',
-    url: 'https://terracoreapp.co',
+    url: siteBase,
     description:
       'Plataforma de gestión agroindustrial para reducir pérdidas, controlar costos y decidir con datos reales. Centraliza animales, salud, producción, insumos y finanzas de la finca en un solo lugar. Funciona sin internet y está diseñada para el campo colombiano.',
     inLanguage: 'es-CO',
-    image: 'https://terracoreapp.co/terracore.jpg',
-    screenshot: `https://terracoreapp.co${dashboardImage.src}`,
-    cancellationNoticeRequired: 'P30D',
+    image: `${siteBase}/terracore.jpg`,
+    screenshot: `${siteBase}${dashboardImage.src}`,
     provider: {
       '@type': 'Organization',
       name: 'TerraCore',
-      url: 'https://terracoreapp.co',
+      url: siteBase,
     },
     offers: [
       {
@@ -66,7 +66,7 @@ const jsonLd = JSON.stringify([
         offerCount: 2,
         description:
           'Semilla a COP $2.500.000/mes, disponible con 14 días de prueba sin tarjeta. Profesional a COP $5.000.000/mes, en preventa con lista de espera.',
-        url: 'https://terracoreapp.co/#precios',
+        url: `${siteBase}/#precios`,
       },
       {
         '@type': 'Offer',
@@ -75,8 +75,7 @@ const jsonLd = JSON.stringify([
         price: '2500000',
         category: 'subscription',
         availability: 'https://schema.org/InStock',
-        implementationTime: 'PT24H',
-        url: 'https://terracoreapp.co/#precios',
+        url: `${siteBase}/#precios`,
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
           priceCurrency: 'COP',
@@ -91,8 +90,7 @@ const jsonLd = JSON.stringify([
         price: '5000000',
         category: 'subscription',
         availability: 'https://schema.org/PreOrder',
-        implementationTime: 'P5D',
-        url: 'https://terracoreapp.co/#precios',
+        url: `${siteBase}/#precios`,
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
           priceCurrency: 'COP',

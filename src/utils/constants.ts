@@ -80,6 +80,7 @@ export const PLANS: Plan[] = [
       'Implementación en 24 horas',
     ],
     cta: 'Quiero el plan Semilla',
+    ctaIcon: 'lucide:sprout',
     ctaHref: 'https://app.terracoreapp.co/ingresar?registro',
     featured: false,
     badge: 'Disponible hoy',

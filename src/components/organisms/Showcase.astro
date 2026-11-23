@@ -1,27 +1,99 @@
 ---
 import SectionHead from '@molecules/SectionHead.astro';
-import { getImage } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import { getImage, Image } from 'astro:assets';
+import avatarPhoto from '../../assets/images/avatar.webp';
 
-const screenshots = import.meta.glob<{ default: ImageMetadata }>('../../assets/screens/*.webp', {
-  eager: true,
-});
+const screenshots = import.meta.glob<{ default: ImageMetadata }>(
+  '../../assets/screens/app/*.webp',
+  {
+    eager: true,
+  },
+);
 
 function screenshot(name: string): ImageMetadata {
-  return screenshots[`../../assets/screens/${name}.webp`]!.default;
+  return screenshots[`../../assets/screens/app/${name}.webp`]!.default;
 }
 
-// Same order and labels as the app's sidebar, two captures per module.
+// Same order, grouping, icons and labels as the app's sidebar, two captures per module.
 const RAW_TABS = [
-  { id: 'panel', label: 'Panel Central', images: ['panel-1', 'panel-2'] },
-  { id: 'animales', label: 'Animales', images: ['animales-1', 'animales-2'] },
-  { id: 'cultivos', label: 'Cultivos', images: ['cultivos-1', 'cultivos-2'] },
-  { id: 'produccion', label: 'Producción', images: ['produccion-1', 'produccion-2'] },
-  { id: 'salud-animal', label: 'Salud Animal', images: ['salud-animal-1', 'salud-animal-2'] },
-  { id: 'insumos', label: 'Insumos', images: ['insumos-1', 'insumos-2'] },
-  { id: 'herramientas', label: 'Herramientas', images: ['herramientas-1', 'herramientas-2'] },
-  { id: 'finanzas', label: 'Finanzas', images: ['finanzas-1', 'finanzas-2'] },
-  { id: 'sedes', label: 'Sedes', images: ['sedes-1', 'sedes-2'] },
-  { id: 'usuarios', label: 'Usuarios', images: ['usuarios-1', 'usuarios-2'] },
+  {
+    id: 'panel',
+    label: 'Panel Central',
+    group: 'General',
+    icon: 'lucide:layout-dashboard',
+    images: ['panel-1', 'panel-2', 'panel-3', 'panel-4', 'panel-5'],
+  },
+  {
+    id: 'animales',
+    label: 'Animales',
+    group: 'Operación',
+    icon: 'lucide:beef',
+    images: ['animales-1', 'animales-2', 'animales-3', 'animales-4'],
+  },
+  {
+    id: 'cultivos',
+    label: 'Cultivos',
+    group: 'Operación',
+    icon: 'lucide:sprout',
+    images: ['cultivos-1', 'cultivos-2', 'cultivos-3', 'cultivos-4'],
+  },
+  {
+    id: 'produccion',
+    label: 'Producción',
+    group: 'Operación',
+    icon: 'lucide:trending-up',
+    images: ['produccion-1', 'produccion-2', 'produccion-3', 'produccion-4'],
+  },
+  {
+    id: 'salud-animal',
+    label: 'Salud Animal',
+    group: 'Operación',
+    icon: 'lucide:stethoscope',
+    images: ['salud-animal-1', 'salud-animal-2', 'salud-animal-3', 'salud-animal-4'],
+  },
+  {
+    id: 'insumos',
+    label: 'Insumos',
+    group: 'Recursos',
+    icon: 'lucide:package',
+    images: ['insumos-1', 'insumos-2', 'insumos-3', 'insumos-4'],
+  },
+  {
+    id: 'herramientas',
+    label: 'Herramientas',
+    group: 'Recursos',
+    icon: 'lucide:wrench',
+    images: ['herramientas-1', 'herramientas-2', 'herramientas-3', 'herramientas-4'],
+  },
+  {
+    id: 'finanzas',
+    label: 'Finanzas',
+    group: 'Gestión',
+    icon: 'lucide:dollar-sign',
+    images: ['finanzas-1', 'finanzas-2', 'finanzas-3', 'finanzas-4'],
+  },
+  {
+    id: 'sedes',
+    label: 'Sedes',
+    group: 'Gestión',
+    icon: 'lucide:map-pin',
+    images: ['sedes-1', 'sedes-2', 'sedes-3', 'sedes-4'],
+  },
+  {
+    id: 'usuarios',
+    label: 'Usuarios',
+    group: 'Gestión',
+    icon: 'lucide:users',
+    images: ['usuarios-1', 'usuarios-2', 'usuarios-3', 'usuarios-4'],
+  },
+  {
+    id: 'suscripcion',
+    label: 'Suscripción',
+    group: null,
+    icon: 'lucide:credit-card',
+    images: ['suscripcion-1'],
+  },
 ];
 
 // Pre-optimize every screenshot at build time (responsive widths, re-encoded
@@ -33,7 +105,8 @@ const tabData = await Promise.all(
       t.images.map(async (name) => {
         const img = await getImage({
           src: screenshot(name),
-          widths: [640, 900, 1200],
+          widths: [960, 1440, 2410],
+          quality: 95,
           format: 'webp',
         });
         return { src: img.src, srcset: img.srcSet.attribute };
@@ -41,6 +114,12 @@ const tabData = await Promise.all(
     ),
   })),
 );
+
+const GROUPS = ['General', 'Operación', 'Recursos', 'Gestión'] as const;
+const groupedTabs = GROUPS.map((group) => ({
+  group,
+  items: tabData.filter((t) => t.group === group),
+}));
 ---
 
 <section class="showcase reveal" id="producto">
@@ -54,67 +133,129 @@ const tabData = await Promise.all(
       </Fragment>
     </SectionHead>
 
-    <!-- Tabs -->
-    <div class="showcase-tabs" role="tablist" aria-label="Capturas del producto">
-      {
-        tabData.map((t, i) => (
-          <button
-            class:list={['showcase-tab', i === 0 && 'active']}
-            role="tab"
-            id={`tab-${t.id}`}
-            aria-selected={i === 0 ? 'true' : 'false'}
-            aria-controls="showcase-panel"
-            tabindex={i === 0 ? '0' : '-1'}
-            data-tab={t.id}
-          >
-            {t.label}
-          </button>
-        ))
-      }
-    </div>
+    <div class="showcase-shell">
+      <div class="showcase-window">
+        <!-- Exact replica of the real app's dark-green sidebar -->
+        <aside class="showcase-sidebar" aria-label="Módulos del producto">
+          <div class="showcase-sidebar__brand" aria-hidden="true">
+            <div class="showcase-sidebar__logo-box">
+              <img
+                src="/logo.ico"
+                alt="TerraCore"
+                width="30"
+                height="30"
+                class="showcase-sidebar__logo-img"
+                loading="eager"
+                decoding="sync"
+              />
+            </div>
+            <div class="showcase-sidebar__brand-text">
+              <p class="showcase-sidebar__brand-name">TerraCore</p>
+              <p class="showcase-sidebar__brand-caption">Campo Inteligente</p>
+            </div>
+          </div>
 
-    <!-- Image frame -->
-    <div
-      class="showcase-frame"
-      id="showcase-panel"
-      role="tabpanel"
-      tabindex="0"
-      aria-labelledby="tab-panel"
-    >
-      <img
-        id="showcase-img"
-        class="showcase-img is-active"
-        src={tabData[0]!.images[0]!.src}
-        srcset={tabData[0]!.images[0]!.srcset}
-        sizes="(min-width: 1024px) 900px, 100vw"
-        alt={`TerraCore | ${tabData[0]!.label}`}
-        width="1200"
-        height="750"
-        loading="lazy"
-        decoding="async"
-      />
-      <img
-        class="showcase-img"
-        src={tabData[0]!.images[0]!.src}
-        srcset={tabData[0]!.images[0]!.srcset}
-        width="1200"
-        height="750"
-        sizes="(min-width: 1024px) 900px, 100vw"
-        alt=""
-        aria-hidden="true"
-        decoding="async"
-      />
-    </div>
+          <nav class="showcase-nav" aria-label="Capturas del producto">
+            <div role="tablist" aria-label="Módulos del producto" class="showcase-nav__tablist">
+              {
+                groupedTabs.map((section) => (
+                  <div class="showcase-nav__group">
+                    <p class="showcase-nav__heading">{section.group}</p>
+                    <div class="showcase-nav__items">
+                      {section.items.map((t) => {
+                        const isFirst = t.id === 'panel';
+                        return (
+                          <button
+                            class:list={['showcase-tab', isFirst && 'active']}
+                            role="tab"
+                            id={`tab-${t.id}`}
+                            aria-selected={isFirst ? 'true' : 'false'}
+                            aria-controls="showcase-panel"
+                            tabindex={isFirst ? '0' : '-1'}
+                            data-tab={t.id}
+                          >
+                            <Icon name={t.icon} size={18} class="showcase-tab__icon" />
+                            <span>{t.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))
+              }
+            </div>
+            <a
+              id="tab-suscripcion"
+              href="#precios"
+              class="showcase-tab showcase-tab--link"
+              data-tab="suscripcion"
+            >
+              <Icon name="lucide:credit-card" size={18} class="showcase-tab__icon" />
+              <span>Suscripción</span>
+            </a>
+          </nav>
 
-    <!-- Dots + autoplay control -->
-    <div class="showcase-controls">
-      <button
-        class="showcase-pause"
-        id="showcase-pause"
-        type="button"
-        aria-pressed="false"
-        aria-label="Pausar rotación automática de capturas"></button>
-      <div class="showcase-dots" id="showcase-dots"></div>
+          <div class="showcase-sidebar__user" aria-hidden="true">
+            <div class="showcase-sidebar__user-row">
+              <div class="showcase-sidebar__user-profile">
+                <div class="showcase-sidebar__avatar">
+                  <Image
+                    src={avatarPhoto}
+                    alt="Valentina Ramírez"
+                    width={72}
+                    height={72}
+                    class="showcase-sidebar__avatar-img"
+                  />
+                </div>
+                <div class="showcase-sidebar__user-meta">
+                  <span class="showcase-sidebar__user-name">Valentina Ramírez</span>
+                  <span class="showcase-sidebar__user-role">Administrador</span>
+                </div>
+              </div>
+              <span class="showcase-sidebar__logout">
+                <Icon name="lucide:log-out" size={18} />
+              </span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Stage: screenshot frame (vertical scroll slider) -->
+        <div
+          class="showcase-frame"
+          id="showcase-panel"
+          role="tabpanel"
+          tabindex="0"
+          aria-labelledby="tab-panel"
+        >
+          <div class="showcase-track" id="showcase-track">
+            {
+              tabData[0]!.images.map((img, idx) => (
+                <div class="showcase-slide">
+                  <img
+                    src={img.src}
+                    srcset={img.srcset}
+                    sizes="(min-width: 1024px) 1200px, 100vw"
+                    alt={
+                      idx === 0
+                        ? `TerraCore | ${tabData[0]!.label}`
+                        : `TerraCore | ${tabData[0]!.label} (${idx + 1})`
+                    }
+                    width="2410"
+                    height="1504"
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                  />
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Vertical scroll dots outside the app window -->
+      <div class="showcase-controls" aria-label="Indicador de desplazamiento">
+        <div class="showcase-dots" id="showcase-dots"></div>
+      </div>
     </div>
 
     <!-- Callouts -->
@@ -164,50 +305,64 @@ const tabData = await Promise.all(
     data.map((t) => [t.id, t.images]),
   );
 
-  const INTERVAL = 3000;
+  const INTERVAL = 2000;
 
-  const tabBtns = [...document.querySelectorAll<HTMLButtonElement>('.showcase-tab')];
+  const tabBtns = [
+    ...document.querySelectorAll<HTMLButtonElement>('button.showcase-tab[data-tab]'),
+  ];
+  const subLink = document.querySelector<HTMLAnchorElement>(
+    'a.showcase-tab--link[data-tab="suscripcion"]',
+  );
   const frame = document.getElementById('showcase-panel')!;
-  const layers = [...frame.querySelectorAll<HTMLImageElement>('.showcase-img')];
+  const track = document.getElementById('showcase-track')!;
   const dotsEl = document.getElementById('showcase-dots')!;
-  const pauseBtn = document.getElementById('showcase-pause') as HTMLButtonElement | null;
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let activeTab = 'panel';
   let slideIdx = 0;
   let timerId: ReturnType<typeof setInterval> | null = null;
-  let paused = prefersReduced;
+  const paused = prefersReduced;
 
   function getLabel(tabId: string): string {
-    return [...tabBtns].find((b) => b.dataset.tab === tabId)?.textContent?.trim() ?? '';
+    return (
+      [...tabBtns, ...(subLink ? [subLink] : [])]
+        .find((b) => b.dataset.tab === tabId)
+        ?.textContent?.trim() ?? ''
+    );
   }
 
   function isSlider(tabId: string): boolean {
     return (TABS[tabId]?.length ?? 0) > 1;
   }
 
-  let swapToken = 0;
-
-  async function fadeSwap(image: ShowcaseImage, label: string) {
-    const cur = layers.find((l) => l.classList.contains('is-active')) ?? layers[0]!;
-    const next = layers.find((l) => l !== cur)!;
-    if (cur.currentSrc.endsWith(image.src) || cur.src.endsWith(image.src)) return;
-
-    const token = ++swapToken;
-    next.srcset = image.srcset;
-    next.src = image.src;
-    next.alt = `TerraCore | ${label}`;
-    try {
-      await next.decode();
-    } catch {
-      /* decode can reject if src changes mid-flight; crossfade anyway */
+  function applyTrackOffset(instant = false) {
+    if (instant) track.classList.add('is-instant');
+    track.style.transform = `translateY(-${slideIdx * 100}%)`;
+    if (instant) {
+      void track.offsetHeight;
+      track.classList.remove('is-instant');
     }
-    if (token !== swapToken) return; // a newer swap superseded this one
+  }
 
-    next.classList.add('is-active');
-    cur.classList.remove('is-active');
-    cur.setAttribute('aria-hidden', 'true');
-    next.removeAttribute('aria-hidden');
+  function renderSlides(tabId: string) {
+    const images = TABS[tabId] ?? [];
+    const label = getLabel(tabId);
+    track.innerHTML = '';
+    images.forEach((image, idx) => {
+      const slide = document.createElement('div');
+      slide.className = 'showcase-slide';
+      const img = document.createElement('img');
+      img.src = image.src;
+      img.srcset = image.srcset;
+      img.sizes = '(min-width: 1024px) 1200px, 100vw';
+      img.alt = idx === 0 ? `TerraCore | ${label}` : `TerraCore | ${label} (${idx + 1})`;
+      img.width = 2410;
+      img.height = 1504;
+      img.decoding = 'async';
+      slide.appendChild(img);
+      track.appendChild(slide);
+    });
+    applyTrackOffset(true);
   }
 
   function renderDots(tabId: string) {
@@ -243,24 +398,11 @@ const tabData = await Promise.all(
     timerId = setInterval(() => goToSlide(slideIdx + 1), INTERVAL);
   }
 
-  function setPaused(p: boolean) {
-    paused = p;
-    if (pauseBtn) {
-      pauseBtn.setAttribute('aria-pressed', String(p));
-      pauseBtn.setAttribute(
-        'aria-label',
-        p ? 'Reanudar rotación automática de capturas' : 'Pausar rotación automática de capturas',
-      );
-      pauseBtn.classList.toggle('is-paused', p);
-    }
-    if (p) stopAutoplay();
-    else startAutoplay();
-  }
-
   function goToSlide(index: number, resetTimer = false) {
     const images = TABS[activeTab] ?? [];
+    if (!images.length) return;
     slideIdx = ((index % images.length) + images.length) % images.length;
-    fadeSwap(images[slideIdx]!, getLabel(activeTab));
+    applyTrackOffset(false);
     updateDots();
     if (resetTimer) {
       stopAutoplay();
@@ -272,8 +414,7 @@ const tabData = await Promise.all(
     stopAutoplay();
     activeTab = tabId;
     slideIdx = 0;
-    const images = TABS[tabId] ?? [];
-    fadeSwap(images[0]!, getLabel(tabId));
+    renderSlides(tabId);
     frame.setAttribute('aria-labelledby', `tab-${tabId}`);
     renderDots(tabId);
     startAutoplay();
@@ -285,10 +426,28 @@ const tabData = await Promise.all(
       b.setAttribute('aria-selected', 'false');
       b.tabIndex = -1;
     });
+    subLink?.classList.remove('active');
     btn.classList.add('active');
     btn.setAttribute('aria-selected', 'true');
     btn.tabIndex = 0;
     activateTab(btn.dataset.tab!);
+  }
+
+  function showSuscripcion() {
+    if (!subLink) return;
+    tabBtns.forEach((b) => {
+      b.classList.remove('active');
+      b.setAttribute('aria-selected', 'false');
+      b.tabIndex = -1;
+    });
+    subLink.classList.add('active');
+    if (activeTab !== 'suscripcion') activateTab('suscripcion');
+  }
+
+  if (subLink) {
+    subLink.addEventListener('mouseenter', showSuscripcion);
+    subLink.addEventListener('focus', showSuscripcion);
+    subLink.addEventListener('click', showSuscripcion);
   }
 
   tabBtns.forEach((btn, i) => {
@@ -310,8 +469,6 @@ const tabData = await Promise.all(
     });
   });
 
-  pauseBtn?.addEventListener('click', () => setPaused(!paused));
-
   // Pause on hover/focus, resume when leaving (unless user explicitly paused)
   frame.addEventListener('mouseenter', stopAutoplay);
   frame.addEventListener('mouseleave', () => {
@@ -323,7 +480,6 @@ const tabData = await Promise.all(
   });
 
   // Init
-  if (prefersReduced) setPaused(true);
   renderDots('panel');
 
   // Only autoplay (and lazy-fetch slide images) while the showcase is in view.
@@ -356,132 +512,312 @@ const tabData = await Promise.all(
     pointer-events: none;
   }
 
-  /* Tabs */
-  .showcase-tabs {
+  /* Shell: unified app window + external vertical scroll control rail */
+  .showcase-shell {
+    margin-top: 36px;
     display: flex;
-    gap: 6px;
-    margin: 36px 0 28px;
-    padding: 6px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
-    width: fit-content;
-    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
   }
-  .showcase-tab {
-    padding: 10px 16px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.7);
-    transition: all var(--dur-base) var(--ease-standard);
-    cursor: pointer;
+
+  .showcase-window {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    align-items: stretch;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 22px;
+    overflow: hidden;
+    background: #f5f3ee;
+    border: 2px solid rgba(237, 139, 31, 0.65);
+    box-shadow:
+      var(--shadow-xl),
+      0 0 0 4px rgba(237, 139, 31, 0.14);
   }
-  .showcase-tab:hover {
+
+  .showcase-sidebar {
+    background: var(--color-sidebar);
     color: #fff;
-    background: rgba(255, 255, 255, 0.04);
+    border-radius: 14px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .showcase-sidebar__brand {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 18px;
+    flex-shrink: 0;
+  }
+  .showcase-sidebar__logo-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .showcase-sidebar__logo-img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    display: block;
+  }
+  .showcase-sidebar__brand-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .showcase-sidebar__brand-name {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #fff;
+    line-height: 1;
+  }
+  .showcase-sidebar__brand-caption {
+    margin: 0;
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--tc-amber-500);
+    line-height: 1;
+  }
+
+  /* Nav groups & tabs */
+  .showcase-nav {
+    flex: 1;
+    padding: 4px 12px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .showcase-nav__tablist {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .showcase-nav__group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .showcase-nav__heading {
+    margin: 0;
+    padding: 0 12px 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.42);
+  }
+  .showcase-nav__items {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .showcase-tab {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 35px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    color: rgba(255, 255, 255, 0.68);
+    background: transparent;
+    border: none;
+    transition:
+      background-color 120ms var(--ease-standard),
+      color 120ms var(--ease-standard);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .showcase-tab--static {
+    cursor: default;
+  }
+  .showcase-tab__icon {
+    color: currentColor;
+    flex-shrink: 0;
+  }
+  .showcase-tab:hover:not(.showcase-tab--static) {
+    color: #fff;
   }
   .showcase-tab.active {
-    background: var(--color-accent);
+    background: rgba(217, 119, 6, 0.16);
+    color: var(--tc-amber-500);
+    font-weight: 600;
+  }
+
+  .showcase-sidebar__user {
+    flex-shrink: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 12px;
+  }
+  .showcase-sidebar__user-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+  .showcase-sidebar__user-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+    padding-left: 8px;
+  }
+  .showcase-sidebar__avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: var(--tc-green-600);
+  }
+  .showcase-sidebar__avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+  .showcase-sidebar__user-meta {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .showcase-sidebar__user-name {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
     color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .showcase-sidebar__user-role {
+    font-size: 12px;
+    line-height: 1.25;
+    color: rgba(255, 255, 255, 0.78);
+    font-weight: 400;
+    display: block;
+  }
+  .showcase-sidebar__logout {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.68);
+    flex-shrink: 0;
   }
 
   /* Frame */
   .showcase-frame {
     position: relative;
-    background: transparent;
-    aspect-ratio: 1200 / 750;
+    background: #f5f3ee;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 2426 / 1536;
+    min-height: 100%;
+    border-radius: 14px;
+    clip-path: inset(0 round 14px);
+    isolation: isolate;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(13, 46, 30, 0.06);
   }
-  .showcase-frame img {
+  .showcase-track {
     position: absolute;
     inset: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    transform: translateY(0%);
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+  .showcase-track.is-instant {
+    transition: none;
+  }
+  :global(.showcase-slide) {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+  :global(.showcase-slide img) {
     width: 100%;
     height: 100%;
     display: block;
-    object-fit: contain;
-    object-position: center;
-    opacity: 0;
-    transition: opacity 0.45s ease;
-  }
-  .showcase-frame img.is-active {
-    opacity: 1;
+    object-fit: cover;
+    object-position: top center;
   }
   @media (prefers-reduced-motion: reduce) {
-    .showcase-frame img {
+    .showcase-track {
       transition: none;
     }
   }
 
-  /* Controls (pause + dots) */
+  /* External vertical scroll dots (no container, no pause button) */
   .showcase-controls {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    margin-top: 14px;
-    min-height: 24px;
-  }
-  .showcase-pause {
-    width: 24px;
-    height: 24px;
     flex: 0 0 auto;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: #fff;
-    display: inline-flex;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
-    transition: background var(--dur-base) var(--ease-standard);
-  }
-  .showcase-pause:hover {
-    background: rgba(255, 255, 255, 0.2);
-  }
-  /* Pause glyph (two bars) */
-  .showcase-pause::before {
-    content: '';
-    width: 8px;
-    height: 9px;
-    border-left: 2px solid currentColor;
-    border-right: 2px solid currentColor;
-  }
-  /* Play glyph (triangle) when paused */
-  .showcase-pause.is-paused::before {
-    width: 0;
-    height: 0;
-    border: 0;
-    border-left: 8px solid currentColor;
-    border-top: 5px solid transparent;
-    border-bottom: 5px solid transparent;
-    margin-left: 2px;
   }
 
-  /* Dots */
+  /* Vertical scroll dots */
   .showcase-dots {
     display: flex;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 12px;
   }
   :global(.showcase-dot) {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.3);
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.28);
     border: none;
     cursor: pointer;
     transition:
       background var(--dur-base) var(--ease-standard),
-      transform var(--dur-base) var(--ease-standard);
+      height var(--dur-base) var(--ease-standard),
+      width var(--dur-base) var(--ease-standard),
+      box-shadow var(--dur-base) var(--ease-standard);
     padding: 0;
   }
   :global(.showcase-dot.active) {
-    background: var(--color-accent);
-    transform: scale(1.25);
+    background: var(--tc-amber-500, #ed8b1f);
+    height: 22px;
+    box-shadow: 0 0 10px rgba(237, 139, 31, 0.45);
   }
   :global(.showcase-dot:hover) {
-    background: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.72);
   }
 
   /* Callouts */
@@ -519,6 +855,62 @@ const tabData = await Promise.all(
     margin: 0;
   }
 
+  @media (max-width: 960px) {
+    .showcase-shell {
+      flex-direction: column;
+      gap: 14px;
+    }
+    .showcase-window {
+      width: 100%;
+      grid-template-columns: 1fr;
+      gap: 0;
+      padding: 0;
+      border-radius: 16px;
+    }
+    .showcase-frame {
+      border-radius: 0 0 14px 14px;
+    }
+    .showcase-controls {
+      flex-direction: row;
+    }
+    .showcase-dots {
+      flex-direction: row;
+    }
+    :global(.showcase-dot.active) {
+      width: 20px;
+      height: 7px;
+    }
+    .showcase-sidebar {
+      border-radius: 0;
+      margin: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px;
+      gap: 0;
+    }
+    .showcase-sidebar__brand,
+    .showcase-sidebar__user,
+    .showcase-nav__heading {
+      display: none;
+    }
+    .showcase-nav {
+      flex-direction: row;
+      flex-wrap: wrap;
+      padding: 0;
+      gap: 4px;
+    }
+    .showcase-nav__group {
+      display: contents;
+    }
+    .showcase-nav__items {
+      display: contents;
+    }
+    .showcase-tab {
+      width: auto;
+      height: auto;
+      padding: 7px 11px;
+    }
+  }
+
   @media (max-width: 720px) {
     .showcase-callouts {
       grid-template-columns: 1fr;
@@ -526,10 +918,6 @@ const tabData = await Promise.all(
     .showcase {
       padding: 72px 0;
       border-radius: 28px;
-    }
-    .showcase-tabs {
-      width: 100%;
-      justify-content: center;
     }
   }
   .showcase :global(.showcase__head) {

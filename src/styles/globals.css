@@ -499,16 +499,31 @@
 }
 
 /* App shell frame: like the app's sidebar and main panel, from the xl
-   breakpoint (1280px) the nav, the page content and the footer float as rounded
-   panels with an 8px gap around them. */
+   breakpoint (1280px) the nav and the scrollable page container float as
+   rounded panels with an 8px gap around them, keeping all 4 corners rounded
+   even while scrolling. */
 @layer components {
   @media (min-width: 1280px) {
+    html,
+    body {
+      height: 100dvh;
+      overflow: hidden;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+    }
     .page-frame {
-      margin: 8px;
-      margin-top: 0;
+      flex: 1;
+      min-height: 0;
+      margin: 0 8px 8px;
       border: 1px solid var(--color-border);
       border-radius: var(--radius-panel);
-      overflow: clip;
+      background: var(--color-bg);
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
     }
   }
 }
