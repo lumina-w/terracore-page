@@ -3,7 +3,9 @@ import { expect, test } from '@playwright/test';
 test.describe('Showcase on phones', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-  test('the modules are one row of chips and the capture opens enlarged', async ({ page }) => {
+  test('the modules are one row of chips and show mobile captures without zoom', async ({
+    page,
+  }) => {
     await page.goto('/');
     const nav = page.locator('.showcase-nav');
     // One row: every chip shares the first one's top
@@ -13,6 +15,8 @@ test.describe('Showcase on phones', () => {
     expect(new Set(tops).size).toBe(1);
     expect(await nav.evaluate((n) => n.scrollWidth > n.clientWidth)).toBe(true);
 
+    await expect(page.locator('#showcase-zoom-open')).toBeHidden();
+
     await page.locator('.showcase-tab[data-tab="finanzas"]').click();
     await expect(page.locator('.showcase-tab[data-tab="finanzas"]')).toHaveAttribute(
       'aria-selected',
@@ -20,16 +24,9 @@ test.describe('Showcase on phones', () => {
     );
     await expect.poll(() => nav.evaluate((n) => n.scrollLeft)).toBeGreaterThan(0);
 
-    await page.locator('#showcase-zoom-open').click();
-    const viewer = page.locator('#showcase-viewer');
-    await expect(viewer).toBeVisible();
-    await expect(page.locator('#showcase-viewer-title')).toHaveText('Finanzas');
-    await expect(page.locator('#showcase-viewer-img')).toHaveAttribute('alt', /Finanzas/);
-    // Wider than the phone, so it can be read and panned
-    expect((await page.locator('#showcase-viewer-img').boundingBox())!.width).toBeGreaterThan(390);
-
-    await page.getByRole('button', { name: 'Cerrar captura ampliada' }).click();
-    await expect(viewer).toBeHidden();
+    const frameBox = await page.locator('#showcase-panel').boundingBox();
+    expect(frameBox).not.toBeNull();
+    expect(frameBox!.height).toBeGreaterThan(frameBox!.width);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   });
 });

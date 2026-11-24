@@ -11,8 +11,21 @@ const screenshots = import.meta.glob<{ default: ImageMetadata }>(
   },
 );
 
+const mobileScreenshots = import.meta.glob<{ default: ImageMetadata }>(
+  '../../assets/screens/app-mobile/*.webp',
+  {
+    eager: true,
+  },
+);
+
 function screenshot(name: string): ImageMetadata {
   return screenshots[`../../assets/screens/app/${name}.webp`]!.default;
+}
+
+function mobileScreenshot(name: string): ImageMetadata {
+  return (
+    mobileScreenshots[`../../assets/screens/app-mobile/${name}.webp`]?.default ?? screenshot(name)
+  );
 }
 
 // Same order, grouping, icons and labels as the app's sidebar, two captures per module.
@@ -103,13 +116,26 @@ const tabData = await Promise.all(
     ...t,
     images: await Promise.all(
       t.images.map(async (name) => {
-        const img = await getImage({
-          src: screenshot(name),
-          widths: [960, 1440, 2410],
-          quality: 95,
-          format: 'webp',
-        });
-        return { src: img.src, srcset: img.srcSet.attribute };
+        const [img, mobileImg] = await Promise.all([
+          getImage({
+            src: screenshot(name),
+            widths: [960, 1440, 2410],
+            quality: 95,
+            format: 'webp',
+          }),
+          getImage({
+            src: mobileScreenshot(name),
+            widths: [390, 780],
+            quality: 95,
+            format: 'webp',
+          }),
+        ]);
+        return {
+          src: img.src,
+          srcset: img.srcSet.attribute,
+          mobileSrc: mobileImg.src,
+          mobileSrcset: mobileImg.srcSet.attribute,
+        };
       }),
     ),
   })),
@@ -231,20 +257,23 @@ const groupedTabs = GROUPS.map((group) => ({
             {
               tabData[0]!.images.map((img, idx) => (
                 <div class="showcase-slide">
-                  <img
-                    src={img.src}
-                    srcset={img.srcset}
-                    sizes="(min-width: 1024px) 1200px, 100vw"
-                    alt={
-                      idx === 0
-                        ? `TerraCore | ${tabData[0]!.label}`
-                        : `TerraCore | ${tabData[0]!.label} (${idx + 1})`
-                    }
-                    width="2410"
-                    height="1504"
-                    loading={idx === 0 ? 'eager' : 'lazy'}
-                    decoding="async"
-                  />
+                  <picture>
+                    <source media="(max-width: 720px)" srcset={img.mobileSrcset} sizes="100vw" />
+                    <img
+                      src={img.src}
+                      srcset={img.srcset}
+                      sizes="(min-width: 1024px) 1200px, 100vw"
+                      alt={
+                        idx === 0
+                          ? `TerraCore | ${tabData[0]!.label}`
+                          : `TerraCore | ${tabData[0]!.label} (${idx + 1})`
+                      }
+                      width="2410"
+                      height="1504"
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      decoding="async"
+                    />
+                  </picture>
                 </div>
               ))
             }
@@ -315,6 +344,8 @@ const groupedTabs = GROUPS.map((group) => ({
   interface ShowcaseImage {
     src: string;
     srcset: string;
+    mobileSrc: string;
+    mobileSrcset: string;
   }
   interface ShowcaseTab {
     id: string;
@@ -373,6 +404,11 @@ const groupedTabs = GROUPS.map((group) => ({
     images.forEach((image, idx) => {
       const slide = document.createElement('div');
       slide.className = 'showcase-slide';
+      const picture = document.createElement('picture');
+      const source = document.createElement('source');
+      source.media = '(max-width: 720px)';
+      source.srcset = image.mobileSrcset;
+      source.sizes = '100vw';
       const img = document.createElement('img');
       img.src = image.src;
       img.srcset = image.srcset;
@@ -381,7 +417,9 @@ const groupedTabs = GROUPS.map((group) => ({
       img.width = 2410;
       img.height = 1504;
       img.decoding = 'async';
-      slide.appendChild(img);
+      picture.appendChild(source);
+      picture.appendChild(img);
+      slide.appendChild(picture);
       track.appendChild(slide);
     });
     applyTrackOffset(true);
@@ -826,6 +864,11 @@ const groupedTabs = GROUPS.map((group) => ({
     height: 100%;
     position: relative;
   }
+  :global(.showcase-slide picture) {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
   :global(.showcase-slide img) {
     width: 100%;
     height: 100%;
@@ -996,6 +1039,16 @@ const groupedTabs = GROUPS.map((group) => ({
   }
 
   @media (max-width: 720px) {
+    .showcase-window {
+      background: var(--color-sidebar);
+    }
+    .showcase-frame {
+      aspect-ratio: 390 / 844;
+      max-width: 390px;
+      margin: 8px auto;
+      border-radius: 16px;
+      clip-path: inset(0 round 16px);
+    }
     .showcase-callouts {
       grid-template-columns: 1fr;
     }
@@ -1007,7 +1060,7 @@ const groupedTabs = GROUPS.map((group) => ({
   .showcase :global(.showcase__head) {
     margin-bottom: 24px;
   }
-  /* Tap-to-zoom chip over the capture (shown up to 960px) */
+  /* Tap-to-zoom chip over the capture (tablets only: 721px–960px) */
   .showcase-zoom {
     display: none;
     position: absolute;
@@ -1029,7 +1082,7 @@ const groupedTabs = GROUPS.map((group) => ({
     cursor: pointer;
   }
 
-  @media (max-width: 960px) {
+  @media (min-width: 721px) and (max-width: 960px) {
     .showcase-zoom {
       display: inline-flex;
     }

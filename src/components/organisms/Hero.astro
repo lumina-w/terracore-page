@@ -8,6 +8,13 @@ import IconButton from '@atoms/IconButton.astro';
 import FloatChip from '@molecules/FloatChip.astro';
 import dashboardScreenshot from '../../assets/screens/dashboard-2.webp';
 
+const mobileHeroGlob = import.meta.glob<{ default: ImageMetadata }>(
+  '../../assets/screens/dashboard-mobile.webp',
+  { eager: true },
+);
+const dashboardMobileScreenshot =
+  mobileHeroGlob['../../assets/screens/dashboard-mobile.webp']?.default ?? dashboardScreenshot;
+
 /* The title types itself once on load. Each character is its own span with the
    moment it appears; a slight irregular rhythm and a pause after each space make
    it read as typed, not as a fade. The text is complete in the HTML. */
@@ -115,6 +122,19 @@ const lastChar = lastPart.chars[lastPart.chars.length - 1];
                 fetchpriority="high"
                 decoding="async"
               />
+            </div>
+            <div class="hero__mobile-frame">
+              <div class="hero__mobile-notch" aria-hidden="true"></div>
+              <div class="hero__mobile-screen">
+                <Image
+                  src={dashboardMobileScreenshot}
+                  alt="Vista móvil del Panel Central de TerraCore"
+                  width={390}
+                  height={844}
+                  loading="eager"
+                  decoding="async"
+                />
+              </div>
             </div>
           </div>
 
@@ -393,13 +413,51 @@ const lastChar = lastPart.chars[lastPart.chars.length - 1];
     height: auto;
   }
 
+  .hero__mobile-frame {
+    position: absolute;
+    right: -12px;
+    bottom: -20px;
+    z-index: 2;
+    width: 25%;
+    min-width: 118px;
+    max-width: 172px;
+    padding: 8px 6px 10px;
+    border-radius: 22px;
+    background: #141715;
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+      0 22px 44px rgba(5, 20, 13, 0.55),
+      0 0 0 1px rgba(0, 0, 0, 0.4);
+    transform: rotateY(-4deg) rotateX(2deg);
+  }
+  .hero__mobile-notch {
+    width: 34%;
+    height: 5px;
+    margin: 0 auto 6px;
+    border-radius: 999px;
+    background: #2b302d;
+  }
+  .hero__mobile-screen {
+    border-radius: 15px;
+    overflow: hidden;
+    aspect-ratio: 390 / 844;
+    background: #f5f3ee;
+  }
+  .hero__mobile-screen img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+
   /* ── Float chip positions ──────────────────────────────────── */
   :global(.float-chip--pos-a) {
     top: -5%;
     left: 90px;
   }
   :global(.float-chip--pos-b) {
-    bottom: 8%;
+    top: 26%;
     right: -28px;
   }
   :global(.float-chip--pos-c) {
@@ -425,6 +483,21 @@ const lastChar = lastPart.chars[lastPart.chars.length - 1];
 
   /* Mobile (<640px): hide */
   @media (max-width: 639px) {
+    .hero__mobile-frame {
+      right: -2px;
+      bottom: -10px;
+      width: 27%;
+      min-width: 88px;
+      padding: 5px 4px 6px;
+      border-radius: 15px;
+    }
+    .hero__mobile-notch {
+      height: 4px;
+      margin-bottom: 4px;
+    }
+    .hero__mobile-screen {
+      border-radius: 10px;
+    }
     :global(.float-chip--pos-a),
     :global(.float-chip--pos-b),
     :global(.float-chip--pos-c) {
@@ -500,6 +573,7 @@ const lastChar = lastPart.chars[lastPart.chars.length - 1];
   .hero__chips {
     position: absolute;
     inset: 0;
+    z-index: 3;
     pointer-events: none;
   }
   .hero__tilt {
