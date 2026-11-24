@@ -102,7 +102,10 @@ describe('modules by plan', () => {
     expect(featureText('Semilla')).not.toContain('Herramientas');
     expect(featureText('Semilla')).not.toMatch(/Exportación CSV/);
     expect(featureText('Profesional')).toContain('Herramientas');
-    expect(featureText('Profesional')).toContain('Exportación CSV por módulo, con aprobación');
+    expect(featureText('Profesional')).toContain(
+      'Exportación CSV por módulo (directa para el Administrador; con aprobación para otros roles)',
+    );
+    expect(featureText('Profesional')).toContain('Finanzas: registro de pérdidas');
     expect(featureText('Profesional')).toContain('Proveedores y compras');
   });
 
@@ -156,11 +159,14 @@ describe('what is sold exists in the product', () => {
     expect(featureText('Enterprise')).toMatch(upcomingApi);
   });
 
-  it('Enterprise administrators export without approval; every other plan asks for it', () => {
-    expect(featureText('Enterprise')).toContain(
+  it('Profesional+ administrators export without approval; other roles ask for it', () => {
+    expect(featureText('Profesional')).toContain(
+      'Exportación CSV por módulo (directa para el Administrador; con aprobación para otros roles)',
+    );
+    expect(featureText('Enterprise')).not.toContain(
       'Exportación CSV sin aprobación para el Administrador',
     );
-    expect(featureText('Profesional')).toContain('con aprobación');
+    expect(featureText('Enterprise')).not.toContain('Finanzas: registro de pérdidas');
   });
 
   it('says every module works offline and names what needs a connection', () => {

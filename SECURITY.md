@@ -36,8 +36,5 @@ Vercel. Áreas de interés:
   (`pnpm audit --audit-level=high`).
 - Dependabot para actualizaciones de dependencias y GitHub Actions.
 - Solo variables con prefijo `PUBLIC_*` llegan al cliente; `.env` está ignorado.
-- El formulario de contacto valida un honeypot y un tiempo mínimo de llenado en
-  el cliente antes de enviar la petición, y la función vuelve a validar el
-  honeypot, los campos obligatorios y el email en el servidor.
 
 Ver `docs/GOVERNANCE.md` para el estándar de seguridad de la organización.
