@@ -527,3 +527,57 @@
     }
   }
 }
+
+/* Typewriter of the section titles and the footer tagline (`data-type-title`,
+     src/scripts/type-titles.ts): the script splits the title into per-letter
+     spans (hidden until `data-typed="run"`), each shown at its --type-at with a caret
+     that sits on it for --type-hold, until the next one appears. The last caret
+     blinks twice and goes. Reduced motion never splits the title. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-type-title][data-typed] .type-char {
+    position: relative;
+    opacity: 0;
+  }
+  [data-type-title][data-typed='run'] .type-char {
+    animation: title-type 1ms linear both;
+    animation-delay: var(--type-at);
+  }
+  [data-type-title][data-typed='run'] .type-char:not(.type-char--bare)::after {
+    content: '';
+    position: absolute;
+    top: 0.14em;
+    bottom: 0.1em;
+    right: -0.05em;
+    width: max(0.06em, 1.5px);
+    background: var(--color-accent);
+    opacity: 0;
+    animation: title-caret var(--type-hold) steps(1) none;
+    animation-delay: var(--type-at);
+  }
+  [data-type-title][data-typed='run'] .type-char--last::after {
+    animation: title-caret-blink 1.6s steps(1) none;
+    animation-delay: var(--type-at);
+  }
+}
+@keyframes title-type {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes title-caret {
+  0%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes title-caret-blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  25%,
+  75%,
+  100% {
+    opacity: 0;
+  }
+}

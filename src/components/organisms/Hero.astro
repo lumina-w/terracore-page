@@ -7,9 +7,34 @@ import Chip from '@atoms/Chip.astro';
 import IconButton from '@atoms/IconButton.astro';
 import FloatChip from '@molecules/FloatChip.astro';
 import dashboardScreenshot from '../../assets/screens/dashboard-2.webp';
+
+/* The title types itself once on load. Each character is its own span with the
+   moment it appears; a slight irregular rhythm and a pause after each space make
+   it read as typed, not as a fade. The text is complete in the HTML. */
+const titleParts = [
+  { text: 'Reemplaza Excel y WhatsApp en tu ', accent: false },
+  { text: 'operación agropecuaria', accent: true },
+  { text: '.', accent: false },
+];
+const TYPE_START_MS = 200;
+let typeAt = TYPE_START_MS;
+let charIndex = 0;
+const typedTitle = titleParts.map(({ text, accent }) => ({
+  accent,
+  chars: [...text].map((char) => {
+    const at = typeAt;
+    // The caret sits on this character until the next one appears
+    const holdFor = 22 + ((charIndex * 37) % 11) + (char === ' ' ? 30 : 0);
+    typeAt += holdFor;
+    charIndex += 1;
+    return { char, at, holdFor };
+  }),
+}));
+const lastPart = typedTitle[typedTitle.length - 1];
+const lastChar = lastPart.chars[lastPart.chars.length - 1];
 ---
 
-<section class="hero" id="top">
+<section class="hero" id="top" data-hero-motion>
   <div class="hero__grid" aria-hidden="true"></div>
   <div class="hero__bg" aria-hidden="true"></div>
   <div class="hero__fade" aria-hidden="true"></div>
@@ -26,7 +51,23 @@ import dashboardScreenshot from '../../assets/screens/dashboard-2.webp';
         </div>
 
         <SectionHead eyebrow="Gestión agropecuaria" level={1} onDark class="hero__head">
-          Reemplaza Excel y WhatsApp en tu <span class="accent-text">operación agropecuaria</span>.
+          <span class="sr-only">{titleParts.map((p) => p.text).join('')}</span>
+          {/* One span per letter would make some screen readers spell the title out */}
+          <span aria-hidden="true">
+            {
+              typedTitle.map(({ accent, chars }) => {
+                const typed = chars.map((c) => (
+                  <span
+                    class:list={['hero__type', c === lastChar && 'hero__type--last']}
+                    style={`--type-at: ${c.at}ms; --type-hold: ${c.holdFor}ms`}
+                  >
+                    {c.char}
+                  </span>
+                ));
+                return accent ? <span class="accent-text">{typed}</span> : typed;
+              })
+            }
+          </span>
           <Fragment slot="lead">
             No se trata de ganar más, sino de dejar de perder. Compras de emergencia, desperdicio y
             brotes sanitarios sin detectar a tiempo dejan de costarte, incluso sin internet.
@@ -50,6 +91,7 @@ import dashboardScreenshot from '../../assets/screens/dashboard-2.webp';
             variant="secondary"
             size="lg"
             iconLeft="lucide:sprout"
+            class="hero__cta-trial"
             onclick="window.trackEvent?.('click_trial_hero')"
           >
             Prueba gratis 14 días<span class="sr-only"> (abre en una pestaña nueva)</span>
@@ -62,39 +104,43 @@ import dashboardScreenshot from '../../assets/screens/dashboard-2.webp';
       <!-- Right: visual, with the stats under it -->
       <div class="hero__aside">
         <div class="hero__visual" aria-hidden="true">
-          <div class="hero__frame">
-            <Image
-              src={dashboardScreenshot}
-              alt="Panel Central de TerraCore con animales, producción, insumos y finanzas de la finca"
-              width={900}
-              height={600}
-              loading="eager"
-              fetchpriority="high"
-              decoding="async"
-            />
+          <div class="hero__tilt">
+            <div class="hero__frame">
+              <Image
+                src={dashboardScreenshot}
+                alt="Panel Central de TerraCore con animales, producción, insumos y finanzas de la finca"
+                width={900}
+                height={600}
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </div>
           </div>
 
-          <FloatChip
-            icon="lucide:check"
-            title="41 saludables"
-            sub="La Canela, Luna, Paloma…"
-            variant="success"
-            class="float-chip--pos-a"
-          />
-          <FloatChip
-            icon="lucide:alert-circle"
-            title="3 refuerzos vencidos"
-            sub="Revisa la próxima dosis"
-            variant="warning"
-            class="float-chip--pos-b"
-          />
-          <FloatChip
-            icon="lucide:trending-up"
-            title="+3% producción"
-            sub="vs. mes anterior"
-            variant="info"
-            class="float-chip--pos-c"
-          />
+          <div class="hero__chips">
+            <FloatChip
+              icon="lucide:check"
+              title="41 saludables"
+              sub="La Canela, Luna, Paloma…"
+              variant="success"
+              class="float-chip--pos-a"
+            />
+            <FloatChip
+              icon="lucide:alert-circle"
+              title="3 refuerzos vencidos"
+              sub="Revisa la próxima dosis"
+              variant="warning"
+              class="float-chip--pos-b"
+            />
+            <FloatChip
+              icon="lucide:trending-up"
+              title="+3% producción"
+              sub="vs. mes anterior"
+              variant="info"
+              class="float-chip--pos-c"
+            />
+          </div>
         </div>
 
         <div class="hero__meta">
@@ -211,8 +257,15 @@ import dashboardScreenshot from '../../assets/screens/dashboard-2.webp';
     position: relative;
     background: var(--color-primary-active);
     color: #fff;
-    overflow: hidden;
+    /* clip, not hidden: a hidden box is a scroll container, and the scroll
+       exit's scroll(nearest) timeline would bind to the hero */
+    overflow: clip;
     isolation: isolate;
+  }
+  @supports not (overflow: clip) {
+    .hero {
+      overflow: hidden;
+    }
   }
 
   .hero__bg {
@@ -344,17 +397,14 @@ import dashboardScreenshot from '../../assets/screens/dashboard-2.webp';
   :global(.float-chip--pos-a) {
     top: -5%;
     left: 90px;
-    animation: floatA 5s var(--ease-standard) infinite;
   }
   :global(.float-chip--pos-b) {
     bottom: 8%;
     right: -28px;
-    animation: floatB 6s var(--ease-standard) infinite;
   }
   :global(.float-chip--pos-c) {
     top: 62%;
     left: -26px;
-    animation: floatA 7s var(--ease-standard) infinite;
   }
 
   /* Tablet (640–1024px): reposition inside frame, no overflow */
@@ -445,4 +495,350 @@ import dashboardScreenshot from '../../assets/screens/dashboard-2.webp';
   .hero :global(.hero__head) {
     margin-bottom: 20px;
   }
+
+  /* The chips keep their positions relative to the visual through this layer */
+  .hero__chips {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .hero__tilt {
+    transform-style: preserve-3d;
+  }
+
+  /* ── Motion ────────────────────────────────────────────────── */
+  /* Three layers, each on its own property so they compose instead of
+     overriding each other:
+     1. Entrance, once, pure CSS (`transform`, `opacity`, `clip-path`, `mask`):
+        copy first, then the product, then the live data.
+     2. Pointer depth, `translate` / the .hero__tilt transform, from --px/--py
+        that hero-motion.ts eases toward the cursor (fine pointers only).
+     3. Scroll exit, `translate` / `rotate` / the .hero__chips transform, tied to
+        the first 70vh of scroll of the real scroller (scroll-driven animations,
+        or --hero-exit from hero-motion.ts without them).
+     The screenshot (the LCP image) is never hidden: it only turns. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero {
+      --hero-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* 1. Entrance */
+    .hero__grid {
+      animation: hero-grid-in 600ms var(--hero-ease) both;
+    }
+    .hero__bg {
+      animation: hero-fade-in 900ms var(--hero-ease) both;
+    }
+    .hero__badges :global(.tc-badge) {
+      animation: hero-rise 600ms var(--hero-ease) both;
+      animation-delay: 80ms;
+    }
+    .hero__badges :global(.tc-badge:nth-child(2)) {
+      animation-delay: 140ms;
+    }
+    .hero :global(.hero__head > :first-child) {
+      animation: hero-rise 600ms var(--hero-ease) both;
+      animation-delay: 120ms;
+    }
+    /* Typewriter: each character shows at its own moment, with the caret on the
+       one just typed; after the last one the caret blinks twice and goes */
+    .hero :global(.hero__type) {
+      position: relative;
+      opacity: 0;
+      animation: hero-type 1ms linear both;
+      animation-delay: var(--type-at);
+    }
+    .hero :global(.hero__type)::after {
+      content: '';
+      position: absolute;
+      top: 0.14em;
+      bottom: 0.1em;
+      right: -0.05em;
+      width: 0.06em;
+      background: var(--color-accent);
+      opacity: 0;
+      animation: hero-caret var(--type-hold) steps(1) none;
+      animation-delay: var(--type-at);
+    }
+    .hero :global(.hero__type--last)::after {
+      animation: hero-caret-blink 1.6s steps(1) none;
+      animation-delay: var(--type-at);
+    }
+    .hero :global(.hero__head .tc-section-head__lead) {
+      animation: hero-rise-sm 600ms var(--hero-ease) both;
+      animation-delay: 420ms;
+    }
+    .hero__tagline {
+      animation: hero-rise-sm 600ms var(--hero-ease) both;
+      animation-delay: 480ms;
+    }
+    .hero__ctas :global(.tc-btn) {
+      animation: hero-pop 600ms var(--hero-ease) both;
+      animation-delay: 560ms;
+    }
+    .hero__ctas :global(.tc-btn:nth-child(2)) {
+      animation-delay: 620ms;
+    }
+    .hero__trial-note {
+      animation: hero-rise-sm 600ms var(--hero-ease) both;
+      animation-delay: 700ms;
+    }
+    /* One light sweep across the trial CTA once it has landed */
+    .hero :global(.hero__cta-trial) {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero :global(.hero__cta-trial)::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        105deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.45) 50%,
+        transparent 70%
+      );
+      transform: translateX(-120%);
+      pointer-events: none;
+      animation: hero-shine 900ms ease-in-out 1300ms both;
+    }
+    /* The screenshot starts almost flat and settles into its angle */
+    .hero__frame {
+      animation: hero-frame-in 900ms var(--hero-ease) 200ms both;
+    }
+    /* The chips leave the screenshot from the point they talk about */
+    .hero :global(.float-chip) {
+      animation: hero-chip-in 700ms var(--hero-ease) both;
+    }
+    .hero :global(.float-chip--pos-a) {
+      --chip-from: 40px, 70px;
+      animation-delay: 750ms;
+    }
+    .hero :global(.float-chip--pos-b) {
+      --chip-from: -70px, -50px;
+      animation-delay: 900ms;
+    }
+    .hero :global(.float-chip--pos-c) {
+      --chip-from: 70px, -30px;
+      animation-delay: 1050ms;
+    }
+    .hero__meta :global(.tc-chip) {
+      animation: hero-rise-sm 500ms var(--hero-ease) both;
+      animation-delay: 1200ms;
+    }
+    .hero__meta :global(.tc-chip:nth-child(2)) {
+      animation-delay: 1250ms;
+    }
+    .hero__meta :global(.tc-chip:nth-child(3)) {
+      animation-delay: 1300ms;
+    }
+
+    /* 2. Pointer depth */
+    .hero[data-hero-motion='css'],
+    .hero[data-hero-motion='js'] {
+      --px: 0;
+      --py: 0;
+    }
+    .hero:not([data-hero-motion='']) .hero__grid {
+      translate: calc(var(--px) * 4px) calc(var(--py) * 4px);
+    }
+    .hero:not([data-hero-motion='']) .hero__tilt {
+      transform: rotateY(calc(var(--px) * 2deg)) rotateX(calc(var(--py) * -2deg));
+    }
+    .hero:not([data-hero-motion='']) .hero__chips {
+      translate: calc(var(--px) * 10px) calc(var(--py) * 10px);
+    }
+  }
+
+  /* 3. Scroll exit, desktop only (on phones the hero just scrolls away) */
+  @media (min-width: 1025px) and (prefers-reduced-motion: no-preference) {
+    .hero[data-hero-motion='js'] .hero__content {
+      translate: 0 calc(var(--hero-exit, 0) * -60px);
+    }
+    .hero[data-hero-motion='js'] .hero__visual {
+      translate: 0 calc(var(--hero-exit, 0) * 40px);
+    }
+    .hero[data-hero-motion='js'] .hero__frame {
+      rotate: y calc(var(--hero-exit, 0) * 6deg);
+    }
+    .hero[data-hero-motion='js'] .hero__chips {
+      transform: scale(calc(1 + var(--hero-exit, 0) * 0.12));
+      opacity: calc(1 - var(--hero-exit, 0));
+    }
+    .hero[data-hero-motion='js'] .hero__bg {
+      translate: 0 calc(var(--hero-exit, 0) * 80px);
+    }
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (min-width: 1025px) and (prefers-reduced-motion: no-preference) {
+      /* Longhands only: the minifier folds a timeline into the `animation`
+         shorthand, which browsers reject. The frame and the background keep
+         their entrance animation in the first slot. */
+      .hero[data-hero-motion='css'] .hero__content,
+      .hero[data-hero-motion='css'] .hero__visual,
+      .hero[data-hero-motion='css'] .hero__chips {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(nearest block);
+        animation-range: 0 70vh;
+      }
+      .hero[data-hero-motion='css'] .hero__content {
+        animation-name: hero-exit-content;
+      }
+      .hero[data-hero-motion='css'] .hero__visual {
+        animation-name: hero-exit-visual;
+      }
+      .hero[data-hero-motion='css'] .hero__chips {
+        animation-name: hero-exit-chips;
+      }
+      .hero[data-hero-motion='css'] .hero__frame {
+        animation-name: hero-frame-in, hero-exit-frame;
+        animation-duration: 900ms, auto;
+        animation-delay: 200ms, 0s;
+        animation-timing-function: var(--hero-ease), linear;
+        animation-fill-mode: both, both;
+        animation-timeline: auto, scroll(nearest block);
+        animation-range:
+          normal,
+          0 70vh;
+      }
+      .hero[data-hero-motion='css'] .hero__bg {
+        animation-name: hero-fade-in, hero-exit-bg;
+        animation-duration: 900ms, auto;
+        animation-delay: 0s, 0s;
+        animation-timing-function: var(--hero-ease), linear;
+        animation-fill-mode: both, both;
+        animation-timeline: auto, scroll(nearest block);
+        animation-range:
+          normal,
+          0 70vh;
+      }
+    }
+  }
+
+  @keyframes hero-grid-in {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes hero-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes hero-rise-sm {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes hero-type {
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes hero-caret {
+    0%,
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes hero-caret-blink {
+    0%,
+    50% {
+      opacity: 1;
+    }
+    25%,
+    75%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes hero-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes hero-shine {
+    from {
+      transform: translateX(-120%);
+    }
+    to {
+      transform: translateX(120%);
+    }
+  }
+  @keyframes hero-frame-in {
+    from {
+      transform: rotateY(-2deg) rotateX(0deg) scale(0.97);
+    }
+    to {
+      transform: rotateY(-6deg) rotateX(2deg);
+    }
+  }
+  @keyframes hero-chip-in {
+    from {
+      opacity: 0;
+      transform: translate(var(--chip-from, 0, 0)) scale(0.85);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes hero-exit-content {
+    to {
+      translate: 0 -60px;
+    }
+  }
+  @keyframes hero-exit-visual {
+    to {
+      translate: 0 40px;
+    }
+  }
+  @keyframes hero-exit-frame {
+    to {
+      rotate: y 6deg;
+    }
+  }
+  @keyframes hero-exit-chips {
+    to {
+      transform: scale(1.12);
+      opacity: 0;
+    }
+  }
+  @keyframes hero-exit-bg {
+    to {
+      translate: 0 80px;
+    }
+  }
 </style>
+
+<script>
+  import { initHeroMotion } from '../../scripts/hero-motion';
+  initHeroMotion();
+</script>

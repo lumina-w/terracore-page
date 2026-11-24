@@ -311,6 +311,37 @@ const offlineSteps = [
   { icon: 'lucide:refresh-cw', label: 'Vuelve la señal', value: 'Sincroniza solo' },
 ];
 const byKey = new Map(modules.map((m) => [m.key, m]));
+/* Position of each card in the desktop scroll track and in the single column
+   below 1025px (visual only, set with CSS `order`): the DOM order, except that the
+   offline card closes the section after the integration card. */
+const scrollOrder = [
+  ...stacks.flatMap((s) => s.keys).filter((key) => key !== 'offline'),
+  'integration',
+  'offline',
+];
+/* Irregular rise per card, in drift units: where it rests above (-) or below (+)
+   the track's center line, how far below that it starts and its starting tilt. The
+   tall cards (Panel, integration) rest near the center so they never clip. */
+const drift = [
+  { rest: 0, rise: 3.5, tilt: -2 },
+  { rest: 1.2, rise: 5, tilt: 2.5 },
+  { rest: -0.8, rise: 4, tilt: -1.5 },
+  { rest: 0.6, rise: 6, tilt: 3 },
+  { rest: -1.2, rise: 4.5, tilt: -2.5 },
+  { rest: 1, rise: 5.5, tilt: 1.5 },
+  { rest: -0.4, rise: 3.5, tilt: -3 },
+  { rest: 1.4, rise: 6, tilt: 2 },
+  { rest: -1, rise: 4, tilt: -1.5 },
+  { rest: 0.2, rise: 5, tilt: 2.5 },
+  { rest: -0.6, rise: 4.5, tilt: -2 },
+];
+const cardStyle = (key: string) => {
+  const i = scrollOrder.indexOf(key);
+  const d = drift[i % drift.length];
+  // --side: the side a card slides in from on phones, alternating
+  return `--i: ${i}; --side: ${i % 2 ? 1 : -1}; --rest: ${d.rest}; --rise: ${d.rise}; --tilt: ${d.tilt}deg`;
+};
+const cardCount = scrollOrder.length;
 ---
 
 <section class="section-pad reveal" id="modulos">
@@ -324,157 +355,185 @@ const byKey = new Map(modules.map((m) => [m.key, m]));
         ganadera, agrícola o mixta.
       </Fragment>
     </SectionHead>
+  </div>
 
-    <div class="bento">
-      {
-        stacks.map(({ width, keys }) => (
-          <div class={`bento-stack bento-stack--${width}`}>
-            {keys.map((key) => {
-              if (key === 'panel')
-                return (
-                  <div class="bento-tile bento-tile--featured">
-                    <div>
-                      <div class="bento-tile__header">
-                        <div class="bento-tile__icon-sq">
-                          <Icon name="lucide:layout-dashboard" width={22} height={22} />
+  <div class="modules-stage" data-modules-scrolly style={`--card-count: ${cardCount}`}>
+    <div class="modules-runway">
+      <div class="modules-sticky">
+        <div class="modules-frame container">
+          <div class="modules-track">
+            <div class="bento">
+              {
+                stacks.map(({ width, keys }) => (
+                  <div class={`bento-stack bento-stack--${width}`}>
+                    {keys.map((key) => {
+                      if (key === 'panel')
+                        return (
+                          <div
+                            class="bento-tile bento-tile--featured"
+                            data-module-card
+                            style={cardStyle(key)}
+                          >
+                            <div>
+                              <div class="bento-tile__header">
+                                <div class="bento-tile__icon-sq">
+                                  <Icon name="lucide:layout-dashboard" width={22} height={22} />
+                                </div>
+                                <h3 class="bento-tile__name">
+                                  Opera con información real, no con suposiciones
+                                </h3>
+                              </div>
+                              <p class="bento-tile__desc">
+                                Sabe qué está pasando en tu finca antes de salir de la casa. El
+                                Panel Central reúne los animales activos, los cultivos en curso, la
+                                producción y el resultado del mes, el stock crítico y los refuerzos
+                                vencidos en una sola pantalla, también sin señal.
+                              </p>
+                            </div>
+                            <div class="panel-kpis">
+                              {kpis.map((k) => (
+                                <KpiCard
+                                  label={k.label}
+                                  value={k.value}
+                                  sub={k.sub}
+                                  icon={k.icon}
+                                  tone={k.tone}
+                                  valueTone={k.valueTone}
+                                  density="compact"
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      if (key === 'offline')
+                        return (
+                          <div
+                            class="bento-tile bento-tile--offline"
+                            data-module-card
+                            style={cardStyle(key)}
+                          >
+                            <div>
+                              <div class="bento-tile__header">
+                                <div class="bento-tile__icon-sq">
+                                  <Icon name="lucide:wifi-off" width={22} height={22} />
+                                </div>
+                                <h3 class="bento-tile__name">Todo funciona sin conexión</h3>
+                              </div>
+                              <p class="bento-tile__desc">
+                                Registra en el campo aunque no haya señal. Cuando vuelve la
+                                conexión, TerraCore sincroniza solo y el Panel Central queda al día.
+                              </p>
+                            </div>
+                            <ul class="offline-steps">
+                              {offlineSteps.map((step) => (
+                                <li class="offline-step">
+                                  <Icon
+                                    name={step.icon}
+                                    width={14}
+                                    height={14}
+                                    aria-hidden="true"
+                                  />
+                                  <span>{step.label}</span>
+                                  <span class="offline-step__val">{step.value}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        );
+                      const m = byKey.get(key)!;
+                      return (
+                        <div class="bento-tile" data-module-card style={cardStyle(key)}>
+                          <div>
+                            <div class="bento-tile__header">
+                              <div class="bento-tile__icon-sq">
+                                <Icon name={m.icon} width={22} height={22} />
+                              </div>
+                              <h3 class="bento-tile__name">{m.name}</h3>
+                            </div>
+                            <p class="bento-tile__desc">{m.desc}</p>
+                          </div>
+                          <DataTable
+                            label={`Ejemplo de ${m.key}`}
+                            columns={m.table.columns}
+                            rows={m.table.rows}
+                          />
                         </div>
-                        <h3 class="bento-tile__name">
-                          Opera con información real, no con suposiciones
-                        </h3>
-                      </div>
-                      <p class="bento-tile__desc">
-                        Sabe qué está pasando en tu finca antes de salir de la casa. El Panel
-                        Central reúne los animales activos, los cultivos en curso, la producción y
-                        el resultado del mes, el stock crítico y los refuerzos vencidos en una sola
-                        pantalla, también sin señal.
-                      </p>
-                    </div>
-                    <div class="panel-kpis">
-                      {kpis.map((k) => (
-                        <KpiCard
-                          label={k.label}
-                          value={k.value}
-                          sub={k.sub}
-                          icon={k.icon}
-                          tone={k.tone}
-                          valueTone={k.valueTone}
-                          density="compact"
-                        />
-                      ))}
-                    </div>
+                      );
+                    })}
                   </div>
-                );
-              if (key === 'offline')
-                return (
-                  <div class="bento-tile bento-tile--offline">
-                    <div>
-                      <div class="bento-tile__header">
-                        <div class="bento-tile__icon-sq">
-                          <Icon name="lucide:wifi-off" width={22} height={22} />
-                        </div>
-                        <h3 class="bento-tile__name">Todo funciona sin conexión</h3>
-                      </div>
-                      <p class="bento-tile__desc">
-                        Registra en el campo aunque no haya señal. Cuando vuelve la conexión,
-                        TerraCore sincroniza solo y el Panel Central queda al día.
-                      </p>
-                    </div>
-                    <ul class="offline-steps">
-                      {offlineSteps.map((step) => (
-                        <li class="offline-step">
-                          <Icon name={step.icon} width={14} height={14} aria-hidden="true" />
-                          <span>{step.label}</span>
-                          <span class="offline-step__val">{step.value}</span>
-                        </li>
-                      ))}
-                    </ul>
+                ))
+              }
+            </div>
+
+            <div
+              class="bento-tile bento-integration"
+              data-module-card
+              style={cardStyle('integration')}
+            >
+              <div class="bento-integration__copy">
+                <SectionHead
+                  eyebrow="Integrado"
+                  num="02"
+                  level={3}
+                  size="md"
+                  class="bento-integration__head"
+                >
+                  Una acción. Todo el sistema al día.
+                  <Fragment slot="lead">
+                    Los módulos no están aislados: cuando registras una vacunación, TerraCore
+                    descuenta la dosis del insumo, guarda la fecha de la próxima dosis y te avisa la
+                    víspera. Cuando registras un lote, descuenta los insumos que usó. Así eliminas
+                    el doble trabajo, los errores de transcripción y la información que vive en la
+                    cabeza de una sola persona.
+                  </Fragment>
+                </SectionHead>
+              </div>
+              <div class="bento-integration__flow">
+                <div class="flow-card">
+                  <div class="flow-row flow-row--success">
+                    <Icon name="lucide:syringe" width={14} height={14} />
+                    Vacunación registrada · Triple bovina
                   </div>
-                );
-              const m = byKey.get(key)!;
-              return (
-                <div class="bento-tile">
-                  <div>
-                    <div class="bento-tile__header">
-                      <div class="bento-tile__icon-sq">
-                        <Icon name={m.icon} width={22} height={22} />
-                      </div>
-                      <h3 class="bento-tile__name">{m.name}</h3>
-                    </div>
-                    <p class="bento-tile__desc">{m.desc}</p>
+                  <div class="flow-arrow" aria-hidden="true">↓</div>
+                  <div class="flow-row flow-row--dashed">
+                    <span>Dosis descontada del insumo</span>
+                    <span class="flow-row__val">−1 dosis</span>
                   </div>
-                  <DataTable
-                    label={`Ejemplo de ${m.key}`}
-                    columns={m.table.columns}
-                    rows={m.table.rows}
-                  />
+                  <div class="flow-row flow-row--dashed">
+                    <span>Aviso la víspera de la próxima dosis</span>
+                    <span class="flow-row__val">14 may</span>
+                  </div>
                 </div>
-              );
-            })}
-          </div>
-        ))
-      }
-    </div>
 
-    <div class="bento-tile bento-integration">
-      <div class="bento-integration__copy">
-        <SectionHead
-          eyebrow="Integrado"
-          num="02"
-          level={3}
-          size="md"
-          class="bento-integration__head"
-        >
-          Una acción. Todo el sistema al día.
-          <Fragment slot="lead">
-            Los módulos no están aislados: cuando registras una vacunación, TerraCore descuenta la
-            dosis del insumo, guarda la fecha de la próxima dosis y te avisa la víspera. Cuando
-            registras un lote, descuenta los insumos que usó. Así eliminas el doble trabajo, los
-            errores de transcripción y la información que vive en la cabeza de una sola persona.
-          </Fragment>
-        </SectionHead>
-      </div>
-      <div class="bento-integration__flow">
-        <div class="flow-card">
-          <div class="flow-row flow-row--success">
-            <Icon name="lucide:syringe" width={14} height={14} />
-            Vacunación registrada · Triple bovina
-          </div>
-          <div class="flow-arrow" aria-hidden="true">↓</div>
-          <div class="flow-row flow-row--dashed">
-            <span>Dosis descontada del insumo</span>
-            <span class="flow-row__val">−1 dosis</span>
-          </div>
-          <div class="flow-row flow-row--dashed">
-            <span>Aviso la víspera de la próxima dosis</span>
-            <span class="flow-row__val">14 may</span>
-          </div>
-        </div>
+                <div class="flow-card">
+                  <div class="flow-row flow-row--success">
+                    <Icon name="lucide:package" width={14} height={14} />
+                    Insumo en stock mínimo
+                  </div>
+                  <div class="flow-arrow" aria-hidden="true">↓</div>
+                  <div class="flow-row flow-row--dashed">
+                    <span>Alerta a administradores y operarios</span>
+                  </div>
+                  <div class="flow-row flow-row--dashed">
+                    <span>Stock crítico en el Panel Central</span>
+                  </div>
+                </div>
 
-        <div class="flow-card">
-          <div class="flow-row flow-row--success">
-            <Icon name="lucide:package" width={14} height={14} />
-            Insumo en stock mínimo
-          </div>
-          <div class="flow-arrow" aria-hidden="true">↓</div>
-          <div class="flow-row flow-row--dashed">
-            <span>Alerta a administradores y operarios</span>
-          </div>
-          <div class="flow-row flow-row--dashed">
-            <span>Stock crítico en el Panel Central</span>
-          </div>
-        </div>
-
-        <div class="flow-card">
-          <div class="flow-row flow-row--success">
-            <Icon name="lucide:trending-up" width={14} height={14} />
-            Lote de producción registrado
-          </div>
-          <div class="flow-arrow" aria-hidden="true">↓</div>
-          <div class="flow-row flow-row--dashed">
-            <span>Insumos usados descontados</span>
-          </div>
-          <div class="flow-row flow-row--dashed">
-            <span>Disponible para vender en Finanzas</span>
+                <div class="flow-card">
+                  <div class="flow-row flow-row--success">
+                    <Icon name="lucide:trending-up" width={14} height={14} />
+                    Lote de producción registrado
+                  </div>
+                  <div class="flow-arrow" aria-hidden="true">↓</div>
+                  <div class="flow-row flow-row--dashed">
+                    <span>Insumos usados descontados</span>
+                  </div>
+                  <div class="flow-row flow-row--dashed">
+                    <span>Disponible para vender en Finanzas</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -717,4 +776,208 @@ const byKey = new Map(modules.map((m) => [m.key, m]));
   .bento-integration :global(.bento-integration__head) {
     margin-bottom: 0;
   }
+
+  /* ── Desktop scrollytelling ────────────────────────────────── */
+  /* The runway is the pinned viewport plus the horizontal travel tall, so the
+     sticky viewport stays pinned for exactly as many pixels as the track has to
+     move, 1:1. The layout only switches once modules-scrolly.ts flagged the stage
+     ('css' with scroll-driven animations, 'js' otherwise); without the script the
+     bento keeps its vertical layout. */
+  @media (min-width: 1025px) and (prefers-reduced-motion: no-preference) {
+    .modules-stage[data-modules-scrolly='css'],
+    .modules-stage[data-modules-scrolly='js'] {
+      container-type: inline-size;
+      /* Below 1280px the root scrolls under the 60px sticky nav; from 1280px
+         .page-frame scrolls and the nav sits outside it. */
+      --sticky-top: 60px;
+      /* Fallback until the script measures the real scroll viewport */
+      --modules-viewport-h: calc(100vh - var(--sticky-top));
+      --card-w: min(64cqw, 860px);
+      --track-gap: 24px;
+      --visible-w: calc(min(100cqw, var(--shell-max-width)) - 64px);
+      --enter-edge: calc((100cqw + var(--visible-w)) / 2);
+      --track-w: calc(
+        var(--card-count) * var(--card-w) + (var(--card-count) - 1) * var(--track-gap)
+      );
+      --travel: calc(var(--track-w) - var(--visible-w));
+      --drift-unit: min(48px, 5vh);
+    }
+    /* Opacity-only reveal: the shared slide-up transform would move the sticky
+       viewport and its timeline while it runs. */
+    #modulos.reveal:has(.modules-stage:not([data-modules-scrolly=''])) {
+      transform: none;
+    }
+    .modules-stage:not([data-modules-scrolly='']) .modules-runway {
+      height: calc(var(--modules-viewport-h) + var(--travel));
+      view-timeline: --modules-runway block;
+    }
+    .modules-stage:not([data-modules-scrolly='']) .modules-sticky {
+      position: sticky;
+      top: var(--sticky-top);
+      height: var(--modules-viewport-h);
+      display: flex;
+      align-items: center;
+      /* clip, not hidden: it hides the off-screen cards without becoming a
+         scroll container */
+      overflow: clip;
+    }
+    .modules-stage:not([data-modules-scrolly='']) .modules-frame {
+      width: 100%;
+    }
+    .modules-stage:not([data-modules-scrolly='']) .modules-track {
+      display: flex;
+      align-items: center;
+      gap: var(--track-gap);
+      width: var(--track-w);
+      transform: translate3d(var(--track-shift, 0px), 0, 0);
+      will-change: transform;
+    }
+    .modules-stage:not([data-modules-scrolly='']) .bento,
+    .modules-stage:not([data-modules-scrolly='']) .bento-stack {
+      display: contents;
+    }
+    .modules-stage:not([data-modules-scrolly='']) [data-module-card] {
+      --rest-y: calc(var(--rest) * var(--drift-unit));
+      --rise-y: calc(var(--rise) * var(--drift-unit));
+      flex: 0 0 var(--card-w);
+      order: var(--i);
+      margin: 0;
+      transform-origin: left center;
+      /* Settled at its irregular height; on the way in it comes from lower right,
+         tilted, so with the track moving left the path is diagonal. */
+      transform: translate(
+          calc((1 - var(--card-progress, 1)) * 24%),
+          calc(var(--rest-y) + (1 - var(--card-progress, 1)) * var(--rise-y))
+        )
+        rotate(calc((1 - var(--card-progress, 1)) * var(--tilt)))
+        scale(calc(0.94 + 0.06 * var(--card-progress, 1)));
+      opacity: calc(0.4 + 0.6 * var(--card-progress, 1));
+      transition:
+        border-color 220ms var(--ease-standard),
+        box-shadow 220ms var(--ease-standard);
+    }
+    .modules-stage:not([data-modules-scrolly='']) [data-module-card]:hover {
+      box-shadow: var(--shadow-md);
+    }
+    .modules-stage:not([data-modules-scrolly='']) .panel-kpis {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1280px) and (prefers-reduced-motion: no-preference) {
+    .modules-stage[data-modules-scrolly='css'],
+    .modules-stage[data-modules-scrolly='js'] {
+      --sticky-top: 0px;
+      /* .page-frame: viewport minus the 84px nav, its 8px bottom gap and border */
+      --modules-viewport-h: calc(100dvh - 94px);
+    }
+  }
+
+  /* Each card starts settling when it crosses the right edge of the sticky
+     viewport: card i is i * (width + gap) into the track, and the track moves 1px
+     per pixel scrolled, so that is also its scroll offset into the pinned phase. */
+  @supports (animation-timeline: view()) {
+    @media (min-width: 1025px) and (prefers-reduced-motion: no-preference) {
+      .modules-stage[data-modules-scrolly='css'] .modules-track {
+        /* Longhands only: the minifier folds a timeline into the `animation`
+           shorthand, which browsers reject. */
+        animation-name: modules-track-shift;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --modules-runway;
+        animation-range: contain calc(0px - var(--sticky-top)) contain 100%;
+      }
+      .modules-stage[data-modules-scrolly='css'] [data-module-card] {
+        --card-enter: calc(
+          var(--i) * (var(--card-w) + var(--track-gap)) - var(--enter-edge) - var(--sticky-top)
+        );
+        animation-name: modules-card-settle;
+        /* easeOutCubic, the same curve the JS fallback applies */
+        animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+        animation-fill-mode: both;
+        animation-timeline: --modules-runway;
+        animation-range: contain var(--card-enter) contain
+          calc(var(--card-enter) + 0.75 * var(--card-w));
+      }
+    }
+  }
+  @keyframes modules-track-shift {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(calc(-1 * var(--travel)), 0, 0);
+    }
+  }
+  @keyframes modules-card-settle {
+    from {
+      transform: translate(24%, calc(var(--rest-y) + var(--rise-y))) rotate(var(--tilt)) scale(0.94);
+      opacity: 0.4;
+    }
+    to {
+      transform: translate(0, var(--rest-y));
+      opacity: 1;
+    }
+  }
+  /* ── Single column (up to 1024px) ──────────────────────────── */
+  /* One list in scroll order, so the offline card closes it as on desktop */
+  @media (max-width: 1024px) {
+    .modules-track {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .modules-track .bento,
+    .modules-track .bento-stack {
+      display: contents;
+    }
+    .modules-track [data-module-card] {
+      order: var(--i);
+    }
+    .modules-track .bento-integration {
+      margin-top: 0;
+    }
+  }
+  /* Each card slides in from its side (alternating) as it scrolls up into view
+     and slides back out on the way down: a view timeline per card with
+     scroll-driven animations ('css'), or the same keyframes paused at the
+     script's --card-in ('js'). Reduced motion or no script: static. */
+  @media (max-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .modules-stage:is([data-modules-scrolly='css'], [data-modules-scrolly='js']) {
+      overflow-x: clip;
+    }
+    .modules-stage:is([data-modules-scrolly='css'], [data-modules-scrolly='js'])
+      [data-module-card] {
+      animation-name: modules-card-side;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+    }
+    /* Longhands only: the minifier folds a timeline into the `animation`
+       shorthand, which browsers reject */
+    .modules-stage[data-modules-scrolly='css'] [data-module-card] {
+      view-timeline: --module-card block;
+      animation-timeline: --module-card;
+      animation-range: cover 0% cover 35%;
+    }
+    .modules-stage[data-modules-scrolly='js'] [data-module-card] {
+      animation-duration: 1s;
+      animation-play-state: paused;
+      animation-delay: calc(var(--card-in, 1) * -1s);
+    }
+  }
+  @keyframes modules-card-side {
+    from {
+      opacity: 0;
+      translate: calc(var(--side, 1) * 45%) 0;
+      animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
 </style>
+
+<script>
+  import { initModulesScrolly } from '../../scripts/modules-scrolly';
+  initModulesScrolly();
+</script>

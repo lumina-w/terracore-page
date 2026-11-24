@@ -28,6 +28,7 @@ const NAV_LINKS = [
           </Button>
         ))
       }
+      <span class="nav-indicator" aria-hidden="true"></span>
     </nav>
 
     <!-- Docs + login, mobile hamburger -->
@@ -67,8 +68,8 @@ const NAV_LINKS = [
 <div class="mobile-drawer" id="mobile-drawer" data-open="false" aria-hidden="true" inert>
   <ul class="mobile-links">
     {
-      NAV_LINKS.map((link) => (
-        <li>
+      NAV_LINKS.map((link, i) => (
+        <li style={`--i: ${i}`}>
           <Button
             href={link.href}
             variant="tertiary"
@@ -96,10 +97,13 @@ const NAV_LINKS = [
 </div>
 
 <script>
+  import { initNavMotion } from '../../scripts/nav-motion';
+  initNavMotion();
+</script>
+
+<script>
   const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle')!;
   const drawer = document.querySelector<HTMLElement>('.mobile-drawer')!;
-  const iconMenu = toggle.querySelector<SVGElement>('.icon-menu')!;
-  const iconClose = toggle.querySelector<SVGElement>('.icon-close')!;
 
   function setOpen(open: boolean) {
     drawer.dataset.open = String(open);
@@ -108,15 +112,10 @@ const NAV_LINKS = [
     else drawer.setAttribute('inert', '');
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
-    iconMenu.style.display = open ? 'none' : '';
-    iconClose.style.display = open ? '' : 'none';
     if (open) {
       drawer.querySelector<HTMLElement>('a, button')?.focus();
     }
   }
-
-  // init: hide close icon
-  iconClose.style.display = 'none';
 
   toggle.addEventListener('click', () => {
     setOpen(drawer.dataset.open !== 'true');
@@ -198,8 +197,95 @@ const NAV_LINKS = [
   }
 
   .nav-links {
+    position: relative;
     display: flex;
     gap: 4px;
+  }
+
+  /* Underline of the section in view (src/scripts/nav-motion.ts), slides from
+     link to link */
+  .nav-indicator {
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    width: var(--ind-w, 0);
+    height: 2px;
+    border-radius: 1px;
+    background: var(--color-accent);
+    translate: var(--ind-x, 0) 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .nav-indicator[data-active] {
+    opacity: 1;
+  }
+
+  /* Once the hero has gone under the bar it lifts off the page */
+  .nav[data-scrolled='true'] {
+    box-shadow: 0 6px 20px -12px rgba(13, 42, 31, 0.28);
+  }
+  @media (min-width: 1280px) {
+    .nav[data-scrolled='true'] {
+      box-shadow: none;
+    }
+    .nav[data-scrolled='true'] .nav-inner {
+      box-shadow: 0 10px 24px -16px rgba(13, 42, 31, 0.35);
+    }
+  }
+
+  /* Menu and close icons share the button and turn into each other */
+  .nav-toggle :global(.icon-menu),
+  .nav-toggle :global(.icon-close) {
+    grid-area: 1 / 1;
+  }
+  .nav-toggle :global(.icon-close),
+  .nav-toggle[aria-expanded='true'] :global(.icon-menu) {
+    opacity: 0;
+    rotate: 90deg;
+  }
+  .nav-toggle :global(.icon-close) {
+    rotate: -90deg;
+  }
+  .nav-toggle[aria-expanded='true'] :global(.icon-close) {
+    opacity: 1;
+    rotate: 0deg;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nav-indicator {
+      transition:
+        translate 300ms var(--ease-standard),
+        width 300ms var(--ease-standard),
+        opacity 200ms ease;
+    }
+    .nav-indicator[data-jump] {
+      transition: opacity 200ms ease;
+    }
+    .nav,
+    .nav-inner {
+      transition: box-shadow 200ms ease;
+    }
+    .nav-toggle :global(.icon-menu),
+    .nav-toggle :global(.icon-close) {
+      transition:
+        rotate 240ms var(--ease-standard),
+        opacity 180ms ease;
+    }
+    /* The drawer's links cascade in as it opens */
+    .mobile-links li {
+      opacity: 0;
+      translate: 0 8px;
+      transition:
+        opacity 160ms ease,
+        translate 160ms ease;
+    }
+    .mobile-drawer[data-open='true'] .mobile-links li {
+      opacity: 1;
+      translate: 0 0;
+      transition:
+        opacity 240ms ease calc(60ms + var(--i, 0) * 40ms),
+        translate 280ms var(--ease-standard) calc(60ms + var(--i, 0) * 40ms);
+    }
   }
 
   .nav-cta {
@@ -211,6 +297,7 @@ const NAV_LINKS = [
   /* Hamburger — desktop hidden */
   .nav-toggle {
     display: none;
+    place-items: center;
     padding: 8px;
     border-radius: 8px;
     color: var(--color-text);
@@ -234,7 +321,7 @@ const NAV_LINKS = [
       display: none;
     } /* hidden in bar; appears in drawer */
     .nav-toggle {
-      display: flex;
+      display: grid;
     }
     .nav-cta {
       gap: 10px;
@@ -256,11 +343,13 @@ const NAV_LINKS = [
   /* ── Mobile drawer ─────────────────────────────────────────── */
   .mobile-drawer {
     position: fixed;
-    top: 68px; /* matches nav height */
-    left: 0;
-    right: 0;
+    /* A rounded panel floating just under the bar, like the desktop nav */
+    top: 76px; /* nav height + 8px gap */
+    left: 8px;
+    right: 8px;
     background: #ffffff;
-    border-bottom: 1px solid var(--color-border);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
     padding: 20px 20px 28px;
     transform: translateY(-8px);
     opacity: 0;
@@ -278,7 +367,7 @@ const NAV_LINKS = [
   }
   @media (max-width: 1279px) {
     .mobile-drawer {
-      top: 60px; /* matches reduced nav height */
+      top: 68px; /* reduced nav height + 8px gap */
     }
   }
 

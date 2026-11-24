@@ -1,4 +1,10 @@
 export function initReveal(): void {
+  const elements = document.querySelectorAll<HTMLElement>('.reveal');
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    elements.forEach((el) => el.classList.add('in'));
+    return;
+  }
+
   const io = new IntersectionObserver(
     (entries) => {
       entries.forEach((e) => {
@@ -11,7 +17,7 @@ export function initReveal(): void {
     { threshold: 0 },
   );
 
-  document.querySelectorAll<HTMLElement>('.reveal').forEach((el) => {
+  elements.forEach((el) => {
     if (el.getBoundingClientRect().top < window.innerHeight) {
       el.classList.add('in');
     } else {

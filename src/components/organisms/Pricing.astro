@@ -5,7 +5,7 @@ import { Icon } from 'astro-icon/components';
 import { PLANS as plans } from '@utils/constants';
 ---
 
-<section class="section-pad pricing reveal" id="precios">
+<section class="section-pad pricing reveal" id="precios" data-enter>
   <div class="container">
     <SectionHead eyebrow="Precios" num="05">
       Tres planes. <span class="accent-text">Sin sorpresas.</span>
@@ -30,7 +30,11 @@ import { PLANS as plans } from '@utils/constants';
           const shown = p.visibleFeatures ?? p.features.length;
           const rest = p.features.slice(shown);
           return (
-            <article class:list={['plan', p.featured && 'plan--featured']}>
+            <article
+              class:list={['plan', p.featured && 'plan--featured']}
+              data-enter-item
+              data-enter-last={p.featured ? '' : undefined}
+            >
               <header class="plan-head">
                 <div class="plan-top">
                   <span class="plan-name">{p.name}</span>
@@ -68,8 +72,8 @@ import { PLANS as plans } from '@utils/constants';
               </Button>
 
               <ul class="plan-facts">
-                {p.facts.map((f) => (
-                  <li>
+                {p.facts.map((f, i) => (
+                  <li style={`--i: ${i}`}>
                     <span class="fact-label">
                       <Icon name={f.icon} width={14} height={14} aria-hidden="true" />
                       {f.label}
@@ -113,20 +117,20 @@ import { PLANS as plans } from '@utils/constants';
     </div>
 
     <ul class="plans-all" aria-label="Incluido en todos los planes">
-      <li class="plans-all__title">En todos los planes</li>
-      <li>
+      <li class="plans-all__title" data-enter-item>En todos los planes</li>
+      <li data-enter-item>
         <Icon name="lucide:wifi-off" width={16} height={16} aria-hidden="true" />Funciona sin
         internet
       </li>
-      <li>
+      <li data-enter-item>
         <Icon name="simple-icons:whatsapp" width={16} height={16} aria-hidden="true" />Soporte
         humano por WhatsApp
       </li>
-      <li>
+      <li data-enter-item>
         <Icon name="lucide:shield-check" width={16} height={16} aria-hidden="true" />Datos cifrados
         y aislados
       </li>
-      <li>
+      <li data-enter-item>
         <Icon name="lucide:smartphone" width={16} height={16} aria-hidden="true" />Se instala desde
         el navegador
       </li>
@@ -138,6 +142,11 @@ import { PLANS as plans } from '@utils/constants';
     </p>
   </div>
 </section>
+
+<script>
+  import { initEnterOnce } from '../../scripts/enter-once';
+  initEnterOnce(document.querySelector('#precios'), 90);
+</script>
 
 <script>
   // Animate the "ver más" fold open and closed. <details> toggles instantly,
@@ -604,6 +613,83 @@ import { PLANS as plans } from '@utils/constants';
     }
     .plan:hover {
       transform: none;
+    }
+  }
+  /* Entrance, once (src/scripts/enter-once.ts): the cards rise left to right with
+     the recommended one last, which then lights its frame once and pops its
+     badge; each card's facts follow it in. Reduced motion or no script: static. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-enter='on'] .plan,
+    [data-enter='on'] .plans-all li,
+    [data-enter='on'] .plan-facts li {
+      opacity: 0;
+    }
+    [data-enter='on'] .plan[data-entered] {
+      animation: plan-in 600ms cubic-bezier(0.33, 1, 0.68, 1) var(--enter-delay, 0ms) both;
+    }
+    [data-enter='on'] .plan--featured[data-entered] {
+      animation:
+        plan-in 600ms cubic-bezier(0.33, 1, 0.68, 1) var(--enter-delay, 0ms) both,
+        plan-glow 1400ms ease-out calc(var(--enter-delay, 0ms) + 450ms) none;
+    }
+    [data-enter='on'] [data-entered] .plan-badge--rec {
+      animation: badge-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1)
+        calc(var(--enter-delay, 0ms) + 420ms) both;
+    }
+    [data-enter='on'] [data-entered] .plan-facts li {
+      animation: plan-fact-in 360ms ease-out
+        calc(var(--enter-delay, 0ms) + 280ms + var(--i, 0) * 50ms) both;
+    }
+    [data-enter='on'] .plans-all li[data-entered] {
+      animation: plan-fact-in 360ms ease-out var(--enter-delay, 0ms) both;
+    }
+  }
+  @keyframes plan-in {
+    from {
+      opacity: 0;
+      translate: 0 24px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes plan-glow {
+    0% {
+      outline: 2px solid rgba(217, 119, 6, 0);
+      outline-offset: 0;
+    }
+    30% {
+      outline: 2px solid rgba(217, 119, 6, 0.7);
+      outline-offset: 3px;
+    }
+    100% {
+      outline: 2px solid rgba(217, 119, 6, 0);
+      outline-offset: 8px;
+    }
+  }
+  @keyframes badge-pop {
+    0% {
+      scale: 0.6;
+      opacity: 0;
+    }
+    60% {
+      scale: 1.12;
+      opacity: 1;
+    }
+    100% {
+      scale: 1;
+      opacity: 1;
+    }
+  }
+  @keyframes plan-fact-in {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
     }
   }
 </style>

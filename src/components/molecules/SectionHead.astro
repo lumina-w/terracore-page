@@ -34,6 +34,8 @@ const {
   class: className,
 } = Astro.props;
 const Heading = `h${level}` as const;
+// Section titles type themselves in once they scroll into view (scripts/type-titles.ts)
+const typed = level === 2 && size === 'lg';
 const hasLead = Astro.slots.has('lead');
 ---
 
@@ -47,7 +49,10 @@ const hasLead = Astro.slots.has('lead');
   ]}
 >
   <Eyebrow num={num} onDark={onDark}>{eyebrow}</Eyebrow>
-  <Heading class:list={['display', size, 'tc-section-head__title']} id={headingId}><slot /></Heading
+  <Heading
+    class:list={['display', size, 'tc-section-head__title']}
+    id={headingId}
+    data-type-title={typed ? '' : undefined}><slot /></Heading
   >
   {
     hasLead && (

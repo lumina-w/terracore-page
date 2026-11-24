@@ -249,6 +249,12 @@ const groupedTabs = GROUPS.map((group) => ({
               ))
             }
           </div>
+          <!-- Phones and tablets: the capture is a desktop screen, too small to
+               read at this width, so a tap opens it at a readable size -->
+          <button type="button" class="showcase-zoom" id="showcase-zoom-open">
+            <Icon name="lucide:maximize-2" size={14} aria-hidden="true" />
+            Toca para ampliar
+          </button>
         </div>
       </div>
 
@@ -257,6 +263,22 @@ const groupedTabs = GROUPS.map((group) => ({
         <div class="showcase-dots" id="showcase-dots"></div>
       </div>
     </div>
+
+    <dialog class="showcase-viewer" id="showcase-viewer" aria-labelledby="showcase-viewer-title">
+      <div class="showcase-viewer__bar">
+        <p class="showcase-viewer__title" id="showcase-viewer-title"></p>
+        <button type="button" class="showcase-viewer__close" aria-label="Cerrar captura ampliada">
+          <Icon name="lucide:x" size={22} aria-hidden="true" />
+        </button>
+      </div>
+      <div class="showcase-viewer__scroll">
+        <img class="showcase-viewer__img" id="showcase-viewer-img" alt="" sizes="1280px" />
+      </div>
+      <p class="showcase-viewer__hint">
+        <Icon name="lucide:move-horizontal" size={16} aria-hidden="true" />
+        Desliza para recorrer la pantalla
+      </p>
+    </dialog>
 
     <!-- Callouts -->
     <div class="showcase-callouts">
@@ -476,6 +498,43 @@ const groupedTabs = GROUPS.map((group) => ({
   });
   frame.addEventListener('focusin', stopAutoplay);
   frame.addEventListener('focusout', () => {
+    if (!paused) startAutoplay();
+  });
+
+  // Phones and tablets: the tabs are one row of chips that scrolls sideways;
+  // keep the selected one in view without moving the page.
+  const nav = document.querySelector<HTMLElement>('.showcase-nav')!;
+  function revealChip(chip: HTMLElement) {
+    if (nav.scrollWidth <= nav.clientWidth) return;
+    const left = chip.offsetLeft - (nav.clientWidth - chip.offsetWidth) / 2;
+    nav.scrollTo({ left, behavior: prefersReduced ? 'auto' : 'smooth' });
+  }
+  [...tabBtns, ...(subLink ? [subLink] : [])].forEach((chip) =>
+    chip.addEventListener('click', () => revealChip(chip)),
+  );
+
+  // Tap to zoom: the current capture opens full screen at a readable width
+  const viewer = document.getElementById('showcase-viewer') as HTMLDialogElement;
+  const viewerImg = document.getElementById('showcase-viewer-img') as HTMLImageElement;
+  const viewerTitle = document.getElementById('showcase-viewer-title')!;
+  function openViewer() {
+    const image = (TABS[activeTab] ?? [])[slideIdx];
+    if (!image || typeof viewer.showModal !== 'function') return;
+    stopAutoplay();
+    viewerImg.srcset = image.srcset;
+    viewerImg.src = image.src;
+    viewerImg.alt = track.querySelectorAll('img')[slideIdx]?.alt ?? '';
+    viewerTitle.textContent = getLabel(activeTab);
+    viewer.showModal();
+    viewer.querySelector<HTMLElement>('.showcase-viewer__scroll')!.scrollLeft = 0;
+  }
+  document.getElementById('showcase-zoom-open')!.addEventListener('click', openViewer);
+  viewer.querySelector('.showcase-viewer__close')!.addEventListener('click', () => viewer.close());
+  // A tap on the dark backdrop around the capture closes it too
+  viewer.addEventListener('click', (e) => {
+    if (e.target === viewer) viewer.close();
+  });
+  viewer.addEventListener('close', () => {
     if (!paused) startAutoplay();
   });
 
@@ -892,22 +951,47 @@ const groupedTabs = GROUPS.map((group) => ({
     .showcase-nav__heading {
       display: none;
     }
+    /* One row of chips that scrolls sideways, faded at the edges */
     .showcase-nav {
       flex-direction: row;
-      flex-wrap: wrap;
-      padding: 0;
-      gap: 4px;
+      flex-wrap: nowrap;
+      padding: 2px 4px;
+      gap: 6px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 12px,
+        #000 calc(100% - 24px),
+        transparent
+      );
     }
-    .showcase-nav__group {
-      display: contents;
+    .showcase-nav::-webkit-scrollbar {
+      display: none;
     }
+    .showcase-nav__tablist,
+    .showcase-nav__group,
     .showcase-nav__items {
       display: contents;
     }
     .showcase-tab {
+      flex: 0 0 auto;
       width: auto;
-      height: auto;
-      padding: 7px 11px;
+      height: 36px;
+      padding: 0 14px;
+      gap: 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      scroll-snap-align: center;
+    }
+    .showcase-tab.active {
+      border-color: rgba(217, 119, 6, 0.5);
+    }
+    .showcase-tab--link {
+      margin: 0;
     }
   }
 
@@ -922,5 +1006,104 @@ const groupedTabs = GROUPS.map((group) => ({
   }
   .showcase :global(.showcase__head) {
     margin-bottom: 24px;
+  }
+  /* Tap-to-zoom chip over the capture (shown up to 960px) */
+  .showcase-zoom {
+    display: none;
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 1;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    background: rgba(13, 42, 31, 0.82);
+    box-shadow: 0 4px 12px rgba(13, 42, 31, 0.25);
+    cursor: pointer;
+  }
+
+  @media (max-width: 960px) {
+    .showcase-zoom {
+      display: inline-flex;
+    }
+  }
+
+  /* Full-screen viewer: the capture at a readable width, panned sideways */
+  .showcase-viewer {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #0d2a1f;
+    color: #fff;
+  }
+  .showcase-viewer[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .showcase-viewer::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+  }
+  :global(html:has(.showcase-viewer[open])) {
+    overflow: hidden;
+  }
+  .showcase-viewer__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 12px 12px 20px;
+  }
+  .showcase-viewer__title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .showcase-viewer__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 999px;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+    cursor: pointer;
+  }
+  .showcase-viewer__scroll {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .showcase-viewer__img {
+    display: block;
+    width: 1280px;
+    max-width: none;
+    height: auto;
+    flex: 0 0 auto;
+  }
+  .showcase-viewer__hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 12px 20px 20px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.72);
   }
 </style>

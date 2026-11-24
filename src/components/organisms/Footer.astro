@@ -37,23 +37,23 @@ const COLUMNS = [
 ];
 ---
 
-<footer class="site-footer">
+<footer class="site-footer" data-enter>
   <div class="foot-inner">
     <div class="foot-grid">
-      <div class="foot-brand">
+      <div class="foot-brand" data-enter-item>
         <Brand size={44} />
-        <p class="foot-tagline">Menos pérdidas. Más control. Más finca.</p>
+        <p class="foot-tagline" data-type-title>Menos pérdidas. Más control. Más finca.</p>
       </div>
 
       {
         COLUMNS.map((col) => (
-          <nav aria-label={col.title}>
+          <nav aria-label={col.title} data-enter-item>
             <p class="foot-col-title">{col.title}</p>
             <ul class="foot-links">
               {col.links.map((link) => (
                 <li>
                   <Button href={link.href} variant="tertiary" size="sm" iconLeft={link.icon}>
-                    {link.label}
+                    <span class="foot-link__text">{link.label}</span>
                     {/^https?:/.test(link.href) && (
                       <span class="sr-only"> (abre en una pestaña nueva)</span>
                     )}
@@ -78,6 +78,11 @@ const COLUMNS = [
     </div>
   </div>
 </footer>
+
+<script>
+  import { initEnterOnce } from '../../scripts/enter-once';
+  initEnterOnce(document.querySelector('.site-footer'), 80);
+</script>
 
 <style>
   .site-footer {
@@ -170,5 +175,40 @@ const COLUMNS = [
     text-align: center;
     font-size: 12px;
     gap: 12px;
+  }
+  /* Desktop hover: a thin line grows under the link text from the left */
+  .foot-link__text {
+    background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .foot-link__text {
+      transition: background-size 240ms var(--ease-standard);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .foot-links a:hover .foot-link__text {
+      background-size: 100% 1px;
+    }
+  }
+
+  /* Entrance, once (src/scripts/enter-once.ts): the brand and the columns rise
+     in turn as the footer comes into view. Reduced motion or no script: static. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-enter='on'] [data-enter-item] {
+      opacity: 0;
+    }
+    [data-enter='on'] [data-entered] {
+      animation: foot-in 520ms cubic-bezier(0.33, 1, 0.68, 1) var(--enter-delay, 0ms) both;
+    }
+  }
+  @keyframes foot-in {
+    from {
+      opacity: 0;
+      translate: 0 16px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
   }
 </style>
