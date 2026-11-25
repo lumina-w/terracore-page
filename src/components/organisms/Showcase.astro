@@ -1,4 +1,5 @@
 ---
+import CustomSelect from '@molecules/CustomSelect.astro';
 import SectionHead from '@molecules/SectionHead.astro';
 import { Icon } from 'astro-icon/components';
 import { getImage, Image } from 'astro:assets';
@@ -119,7 +120,7 @@ const tabData = await Promise.all(
         const [img, mobileImg] = await Promise.all([
           getImage({
             src: screenshot(name),
-            widths: [960, 1440, 2410],
+            widths: [960, 1440, 2426],
             quality: 95,
             format: 'webp',
           }),
@@ -145,6 +146,12 @@ const GROUPS = ['General', 'Operación', 'Recursos', 'Gestión'] as const;
 const groupedTabs = GROUPS.map((group) => ({
   group,
   items: tabData.filter((t) => t.group === group),
+}));
+const mobileSelectOptions = tabData.map((t) => ({
+  value: t.id,
+  label: t.label,
+  icon: t.icon,
+  sub: t.group ?? undefined,
 }));
 ---
 
@@ -221,6 +228,16 @@ const groupedTabs = GROUPS.map((group) => ({
             </a>
           </nav>
 
+          <div class="showcase-mobile-picker">
+            <CustomSelect
+              id="showcase-mobile-select"
+              ariaLabel="Módulos del producto"
+              value="panel"
+              size="sm"
+              options={mobileSelectOptions}
+            />
+          </div>
+
           <div class="showcase-sidebar__user" aria-hidden="true">
             <div class="showcase-sidebar__user-row">
               <div class="showcase-sidebar__user-profile">
@@ -268,8 +285,8 @@ const groupedTabs = GROUPS.map((group) => ({
                           ? `TerraCore | ${tabData[0]!.label}`
                           : `TerraCore | ${tabData[0]!.label} (${idx + 1})`
                       }
-                      width="2410"
-                      height="1504"
+                      width="2426"
+                      height="1536"
                       loading={idx === 0 ? 'eager' : 'lazy'}
                       decoding="async"
                     />
@@ -366,6 +383,9 @@ const groupedTabs = GROUPS.map((group) => ({
   const subLink = document.querySelector<HTMLAnchorElement>(
     'a.showcase-tab--link[data-tab="suscripcion"]',
   );
+  const mobileSelect = document.querySelector<HTMLElement>(
+    '.showcase-mobile-picker [data-tc-select]',
+  );
   const frame = document.getElementById('showcase-panel')!;
   const track = document.getElementById('showcase-track')!;
   const dotsEl = document.getElementById('showcase-dots')!;
@@ -414,8 +434,8 @@ const groupedTabs = GROUPS.map((group) => ({
       img.srcset = image.srcset;
       img.sizes = '(min-width: 1024px) 1200px, 100vw';
       img.alt = idx === 0 ? `TerraCore | ${label}` : `TerraCore | ${label} (${idx + 1})`;
-      img.width = 2410;
-      img.height = 1504;
+      img.width = 2426;
+      img.height = 1536;
       img.decoding = 'async';
       picture.appendChild(source);
       picture.appendChild(img);
@@ -480,6 +500,10 @@ const groupedTabs = GROUPS.map((group) => ({
     startAutoplay();
   }
 
+  function syncMobileSelect(tabId: string) {
+    mobileSelect?.dispatchEvent(new CustomEvent('tc:set-value', { detail: { value: tabId } }));
+  }
+
   function selectTab(btn: HTMLButtonElement) {
     tabBtns.forEach((b) => {
       b.classList.remove('active');
@@ -490,7 +514,9 @@ const groupedTabs = GROUPS.map((group) => ({
     btn.classList.add('active');
     btn.setAttribute('aria-selected', 'true');
     btn.tabIndex = 0;
-    activateTab(btn.dataset.tab!);
+    const tabId = btn.dataset.tab!;
+    syncMobileSelect(tabId);
+    activateTab(tabId);
   }
 
   function showSuscripcion() {
@@ -501,8 +527,20 @@ const groupedTabs = GROUPS.map((group) => ({
       b.tabIndex = -1;
     });
     subLink.classList.add('active');
+    syncMobileSelect('suscripcion');
     if (activeTab !== 'suscripcion') activateTab('suscripcion');
   }
+
+  mobileSelect?.addEventListener('tc:change', (e: Event) => {
+    const nextTab = (e as CustomEvent<{ value: string }>).detail?.value;
+    if (!nextTab) return;
+    if (nextTab === 'suscripcion') {
+      showSuscripcion();
+      return;
+    }
+    const btn = tabBtns.find((b) => b.dataset.tab === nextTab);
+    if (btn) selectTab(btn);
+  });
 
   if (subLink) {
     subLink.addEventListener('mouseenter', showSuscripcion);
@@ -538,18 +576,6 @@ const groupedTabs = GROUPS.map((group) => ({
   frame.addEventListener('focusout', () => {
     if (!paused) startAutoplay();
   });
-
-  // Phones and tablets: the tabs are one row of chips that scrolls sideways;
-  // keep the selected one in view without moving the page.
-  const nav = document.querySelector<HTMLElement>('.showcase-nav')!;
-  function revealChip(chip: HTMLElement) {
-    if (nav.scrollWidth <= nav.clientWidth) return;
-    const left = chip.offsetLeft - (nav.clientWidth - chip.offsetWidth) / 2;
-    nav.scrollTo({ left, behavior: prefersReduced ? 'auto' : 'smooth' });
-  }
-  [...tabBtns, ...(subLink ? [subLink] : [])].forEach((chip) =>
-    chip.addEventListener('click', () => revealChip(chip)),
-  );
 
   // Tap to zoom: the current capture opens full screen at a readable width
   const viewer = document.getElementById('showcase-viewer') as HTMLDialogElement;
@@ -639,6 +665,8 @@ const groupedTabs = GROUPS.map((group) => ({
     color: #fff;
     border-radius: 14px;
     margin: 0;
+    height: 0;
+    min-height: 100%;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -695,6 +723,9 @@ const groupedTabs = GROUPS.map((group) => ({
   /* Nav groups & tabs */
   .showcase-nav {
     flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
     padding: 4px 12px 8px;
     display: flex;
     flex-direction: column;
@@ -837,7 +868,6 @@ const groupedTabs = GROUPS.map((group) => ({
     width: 100%;
     min-width: 0;
     aspect-ratio: 2426 / 1536;
-    min-height: 100%;
     border-radius: 14px;
     clip-path: inset(0 round 14px);
     isolation: isolate;
@@ -873,8 +903,9 @@ const groupedTabs = GROUPS.map((group) => ({
     width: 100%;
     height: 100%;
     display: block;
-    object-fit: cover;
+    object-fit: contain;
     object-position: top center;
+    background: #f5f3ee;
   }
   @media (prefers-reduced-motion: reduce) {
     .showcase-track {
@@ -957,97 +988,42 @@ const groupedTabs = GROUPS.map((group) => ({
     margin: 0;
   }
 
+  .showcase-mobile-picker {
+    display: none;
+  }
+
   @media (max-width: 960px) {
-    .showcase-shell {
-      flex-direction: column;
-      gap: 14px;
-    }
     .showcase-window {
       width: 100%;
       grid-template-columns: 1fr;
-      gap: 0;
-      padding: 0;
-      border-radius: 16px;
-    }
-    .showcase-frame {
-      border-radius: 0 0 14px 14px;
-    }
-    .showcase-controls {
-      flex-direction: row;
-    }
-    .showcase-dots {
-      flex-direction: row;
-    }
-    :global(.showcase-dot.active) {
-      width: 20px;
-      height: 7px;
+      background: var(--color-sidebar);
+      overflow: visible;
     }
     .showcase-sidebar {
-      border-radius: 0;
+      position: relative;
+      z-index: 5;
+      height: auto;
+      min-height: 0;
+      border-radius: 14px;
       margin: 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 8px;
+      padding: 0;
       gap: 0;
+      overflow: visible;
     }
     .showcase-sidebar__brand,
     .showcase-sidebar__user,
-    .showcase-nav__heading {
-      display: none;
-    }
-    /* One row of chips that scrolls sideways, faded at the edges */
     .showcase-nav {
-      flex-direction: row;
-      flex-wrap: nowrap;
-      padding: 2px 4px;
-      gap: 6px;
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      scroll-snap-type: x proximity;
-      scrollbar-width: none;
-      mask-image: linear-gradient(
-        to right,
-        transparent,
-        #000 12px,
-        #000 calc(100% - 24px),
-        transparent
-      );
-    }
-    .showcase-nav::-webkit-scrollbar {
       display: none;
     }
-    .showcase-nav__tablist,
-    .showcase-nav__group,
-    .showcase-nav__items {
-      display: contents;
-    }
-    .showcase-tab {
-      flex: 0 0 auto;
-      width: auto;
-      height: 36px;
-      padding: 0 14px;
-      gap: 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      scroll-snap-align: center;
-    }
-    .showcase-tab.active {
-      border-color: rgba(217, 119, 6, 0.5);
-    }
-    .showcase-tab--link {
-      margin: 0;
+    .showcase-mobile-picker {
+      display: block;
+      width: 100%;
     }
   }
 
   @media (max-width: 720px) {
-    .showcase-window {
-      background: var(--color-sidebar);
-    }
     .showcase-frame {
       aspect-ratio: 390 / 844;
-      max-width: 390px;
-      margin: 8px auto;
-      border-radius: 16px;
-      clip-path: inset(0 round 16px);
     }
     .showcase-callouts {
       grid-template-columns: 1fr;

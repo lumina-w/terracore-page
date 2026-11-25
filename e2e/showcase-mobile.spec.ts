@@ -3,38 +3,76 @@ import { expect, test } from '@playwright/test';
 test.describe('Showcase on phones', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-  test('the modules are one row of chips and show mobile captures without zoom', async ({
+  test('the modules are a single chip dropdown menu without horizontal scroll and show mobile captures without zoom', async ({
     page,
   }) => {
     await page.goto('/');
-    const nav = page.locator('.showcase-nav');
-    // One row: every chip shares the first one's top
-    const tops = await page
-      .locator('.showcase-tab')
-      .evaluateAll((chips) => chips.map((c) => Math.round(c.getBoundingClientRect().top)));
-    expect(new Set(tops).size).toBe(1);
-    expect(await nav.evaluate((n) => n.scrollWidth > n.clientWidth)).toBe(true);
+    await expect(page.locator('.showcase-nav')).toBeHidden();
 
+    const trigger = page.locator('#showcase-mobile-select');
+    const dropdown = page.locator('.showcase-mobile-picker [data-cs-drop]');
+
+    await expect(trigger).toBeVisible();
+    await expect(trigger).toContainText('Panel Central');
+    await expect(dropdown).toBeHidden();
     await expect(page.locator('#showcase-zoom-open')).toBeHidden();
 
-    await page.locator('.showcase-tab[data-tab="finanzas"]').click();
+    await trigger.click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(dropdown).toBeVisible();
+
+    await dropdown.locator('[data-cs-option="finanzas"]').click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(trigger).toContainText('Finanzas');
+    await expect(dropdown.locator('[data-cs-option="finanzas"]')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     await expect(page.locator('.showcase-tab[data-tab="finanzas"]')).toHaveAttribute(
       'aria-selected',
       'true',
     );
-    await expect.poll(() => nav.evaluate((n) => n.scrollLeft)).toBeGreaterThan(0);
 
     const frameBox = await page.locator('#showcase-panel').boundingBox();
     expect(frameBox).not.toBeNull();
     expect(frameBox!.height).toBeGreaterThan(frameBox!.width);
+
+    // Same 8px inner padding between .showcase-window and #showcase-panel as desktop
+    const padding = await page.locator('.showcase-window').evaluate((el) => {
+      const s = getComputedStyle(el);
+      return {
+        top: s.paddingTop,
+        right: s.paddingRight,
+        bottom: s.paddingBottom,
+        left: s.paddingLeft,
+        gap: s.rowGap,
+      };
+    });
+    expect(padding).toEqual({
+      top: '8px',
+      right: '8px',
+      bottom: '8px',
+      left: '8px',
+      gap: '8px',
+    });
+
+    // Vertical scroll dots rail beside the container
+    const dotsDir = await page
+      .locator('#showcase-dots')
+      .evaluate((el) => getComputedStyle(el).flexDirection);
+    expect(dotsDir).toBe('column');
+
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   });
 });
 
-test('the desktop sidebar keeps its column and has no zoom chip', async ({ page }) => {
+test('the desktop sidebar keeps its column and hides the mobile dropdown and zoom chip', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await expect(page.locator('#showcase-zoom-open')).toBeHidden();
+  await expect(page.locator('.showcase-mobile-picker')).toBeHidden();
   const lefts = await page
     .locator('button.showcase-tab')
     .evaluateAll((chips) => chips.map((c) => Math.round(c.getBoundingClientRect().left)));
