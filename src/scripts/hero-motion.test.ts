@@ -88,3 +88,94 @@ describe('initHeroMotion', () => {
     expect(document.querySelector('.float-chip__title')!.textContent).toBe('41 saludables');
   });
 });
+
+describe('initHeroMotion without scroll-driven animations', () => {
+  let observerCb: IntersectionObserverCallback = () => {};
+
+  const pointer = (type: string, init: Record<string, unknown> = {}) =>
+    Object.assign(new Event(type), { pointerType: 'mouse', clientX: 0, clientY: 0, ...init });
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: true, addEventListener: vi.fn() })),
+    );
+    vi.stubGlobal('CSS', { supports: () => false });
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(cb: IntersectionObserverCallback) {
+          observerCb = cb;
+        }
+        observe() {}
+      },
+    );
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) =>
+      setTimeout(() => cb(performance.now()), 16),
+    );
+    document.body.innerHTML = `<section data-hero-motion></section>`;
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 1000 });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('drives --hero-exit from the window scroll', () => {
+    initHeroMotion();
+    const hero = document.querySelector<HTMLElement>('[data-hero-motion]')!;
+    expect(hero.dataset.heroMotion).toBe('js');
+    expect(hero.style.getPropertyValue('--hero-exit')).toBe('0.0000');
+
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 350 });
+    window.dispatchEvent(new Event('scroll'));
+    vi.advanceTimersByTime(20);
+    expect(hero.style.getPropertyValue('--hero-exit')).toBe('0.5000');
+
+    window.dispatchEvent(new Event('resize'));
+    vi.advanceTimersByTime(20);
+    expect(hero.style.getPropertyValue('--hero-exit')).toBe('0.5000');
+  });
+
+  it('eases --px/--py toward a mouse pointer and back to rest when it leaves', () => {
+    initHeroMotion();
+    const hero = document.querySelector<HTMLElement>('[data-hero-motion]')!;
+    vi.spyOn(hero, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 100,
+      height: 100,
+    } as DOMRect);
+
+    hero.dispatchEvent(pointer('pointermove', { clientX: 100, clientY: 0 }));
+    vi.advanceTimersByTime(20);
+    expect(Number(hero.style.getPropertyValue('--px'))).toBeGreaterThan(0);
+    expect(Number(hero.style.getPropertyValue('--py'))).toBeLessThan(0);
+
+    vi.advanceTimersByTime(10_000);
+    expect(Number(hero.style.getPropertyValue('--px'))).toBeCloseTo(1, 2);
+
+    hero.dispatchEvent(pointer('pointerleave'));
+    vi.advanceTimersByTime(10_000);
+    expect(Number(hero.style.getPropertyValue('--px'))).toBeCloseTo(0, 2);
+  });
+
+  it('ignores touch pointers and a hero out of view', () => {
+    initHeroMotion();
+    const hero = document.querySelector<HTMLElement>('[data-hero-motion]')!;
+    hero.dispatchEvent(pointer('pointermove', { pointerType: 'touch', clientX: 500 }));
+    vi.advanceTimersByTime(100);
+    expect(hero.style.getPropertyValue('--px')).toBe('');
+
+    observerCb(
+      [{ isIntersecting: false } as IntersectionObserverEntry],
+      {} as IntersectionObserver,
+    );
+    hero.dispatchEvent(pointer('pointermove', { clientX: 500 }));
+    vi.advanceTimersByTime(100);
+    expect(Number(hero.style.getPropertyValue('--px'))).toBe(0);
+  });
+});
