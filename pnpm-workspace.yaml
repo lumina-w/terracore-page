@@ -43,3 +43,12 @@ overrides:
   # devalue (GHSA advisories: shared-memory serialization, quadratic strings,
   # stringifyAsync, sparse arrays), reaches us only through astro.
   'devalue@<5.9.3': '>=5.9.3 <6'
+
+auditConfig:
+  ignoreGhsas:
+    # picomatch ReDoS (GHSA-fc5q-39xc-vjpf), high. Reaches us only through
+    # astro>@astrojs/internal-helpers, at build time on our own globs, never on
+    # user input. The advisory names 4.0.8 as the fix but npm's latest is still
+    # 4.0.7, so there is nothing to override to. Drop this entry once 4.0.8 ships
+    # and add a 'picomatch@<4.0.8' override instead.
+    - GHSA-fc5q-39xc-vjpf

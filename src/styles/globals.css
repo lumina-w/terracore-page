@@ -167,6 +167,7 @@
   --color-border: #e5e7e1;
   --color-border-strong: #cfd2cc;
   --color-ring: rgba(27, 67, 50, 0.22);
+  --color-ring-soft: rgba(27, 67, 50, 0.12);
 
   --color-success: #4caf50;
   --color-success-bg: #e8f5e9;
@@ -177,11 +178,13 @@
   --color-warning-bg: #fff8e1;
   --color-warning-border: #ffe082;
   --color-warning-fg: #7a4f01;
+  --color-warning-dot: #e0a800;
 
   --color-error: #f44336;
   --color-error-bg: #ffebee;
   --color-error-border: #ef9a9a;
   --color-error-fg: #7f1d1d;
+  --color-error-fill: #b91c1c;
 
   --color-info: #2196f3;
   --color-info-bg: #e3f2fd;
@@ -199,6 +202,12 @@
   --shadow-md: 0 4px 12px rgba(13, 42, 31, 0.08), 0 2px 4px rgba(13, 42, 31, 0.04);
   --shadow-lg: 0 12px 32px rgba(13, 42, 31, 0.1), 0 4px 8px rgba(13, 42, 31, 0.04);
   --shadow-xl: 0 24px 64px rgba(13, 42, 31, 0.16);
+  --shadow-fab: 0 12px 32px rgba(13, 42, 31, 0.25);
+  --radius-panel: 16px;
+  /* Nav and footer content: app header padding, centered past the max width */
+  --shell-max-width: 1600px;
+  --shell-pad-left: max(16px, calc((100% - var(--shell-max-width)) / 2 + 16px));
+  --shell-pad-right: max(28px, calc((100% - var(--shell-max-width)) / 2 + 28px));
   --shadow-focus: 0 0 0 3px var(--color-ring);
 
   /* Motion */
@@ -289,8 +298,8 @@
   /* Card/section titles (h3s like .benefit__title, .plan__title, etc.) don't
      set their own line-height, so without this they'd inherit body's tight
      22px, which reads as cramped once a title wraps to 2+ lines. .display
-     and .hero__heading set their own (bigger, display-scale type still wants
-     tighter tracking) and override this. */
+     sets its own (bigger, display-scale type still wants tighter tracking)
+     and overrides this. */
   h1,
   h2,
   h3 {
@@ -313,18 +322,6 @@
     max-width: 100%;
   }
 
-  /* Hover scale — buttons/CTAs only, not plain text links */
-  .btn {
-    transition:
-      transform 180ms var(--ease-standard),
-      background-color 180ms var(--ease-standard),
-      color 180ms var(--ease-standard),
-      box-shadow 180ms var(--ease-standard);
-  }
-  .btn:hover {
-    transform: scale(1.03);
-  }
-
   :focus-visible {
     outline: none;
     box-shadow: var(--shadow-focus);
@@ -335,7 +332,7 @@
 @layer components {
   /* Container */
   .container {
-    max-width: 1280px;
+    max-width: var(--shell-max-width);
     margin: 0 auto;
     padding: 0 32px;
   }
@@ -399,75 +396,9 @@
     font-size: 18px;
     line-height: 28px;
     color: var(--color-text-secondary);
-    max-width: 56ch;
+    max-width: 80ch;
     text-wrap: pretty;
     margin: 0;
-  }
-
-  /* Buttons */
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 22px;
-    border-radius: 8px;
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: -0.005em;
-    transition: all var(--dur-base) var(--ease-standard);
-    white-space: nowrap;
-  }
-  .btn:focus-visible {
-    outline: none;
-    box-shadow: var(--shadow-focus);
-  }
-
-  .btn-primary {
-    background: var(--color-primary);
-    color: var(--color-primary-fg);
-  }
-  .btn-primary:hover {
-    background: var(--color-primary-hover);
-  }
-
-  .btn-accent {
-    background: var(--color-accent-fill);
-    color: var(--color-accent-fg);
-  }
-  .btn-accent:hover {
-    background: var(--color-accent-fill-hover);
-  }
-
-  .btn-ghost {
-    background: transparent;
-    color: var(--color-text);
-    border: 1px solid var(--color-border-strong);
-  }
-  .btn-ghost:hover {
-    background: var(--color-surface-sunken);
-  }
-
-  .btn-ghost-dark {
-    background: rgba(255, 255, 255, 0.06);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    backdrop-filter: blur(2px);
-  }
-  .btn-ghost-dark:hover {
-    background: rgba(255, 255, 255, 0.12);
-  }
-
-  .btn-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--color-text-link);
-    font-weight: 600;
-    font-size: 14px;
-  }
-  .btn-link:hover {
-    color: var(--color-text-link-hover);
-    transform: scale(1.05);
   }
 
   /* Section pad */
@@ -477,22 +408,6 @@
   @media (max-width: 720px) {
     .section-pad {
       padding: 64px 0;
-    }
-  }
-
-  /* Section head (two-column intro) */
-  .section-head {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 48px;
-    align-items: end;
-    margin-bottom: 56px;
-  }
-  @media (max-width: 880px) {
-    .section-head {
-      grid-template-columns: 1fr;
-      gap: 16px;
-      align-items: start;
     }
   }
 
@@ -580,5 +495,89 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* App shell frame: like the app's sidebar and main panel, from the xl
+   breakpoint (1280px) the nav and the scrollable page container float as
+   rounded panels with an 8px gap around them, keeping all 4 corners rounded
+   even while scrolling. */
+@layer components {
+  @media (min-width: 1280px) {
+    html,
+    body {
+      height: 100dvh;
+      overflow: hidden;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+    .page-frame {
+      flex: 1;
+      min-height: 0;
+      margin: 0 8px 8px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-panel);
+      background: var(--color-bg);
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+}
+
+/* Typewriter of the section titles and the footer tagline (`data-type-title`,
+     src/scripts/type-titles.ts): the script splits the title into per-letter
+     spans (hidden until `data-typed="run"`), each shown at its --type-at with a caret
+     that sits on it for --type-hold, until the next one appears. The last caret
+     blinks twice and goes. Reduced motion never splits the title. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-type-title][data-typed] .type-char {
+    position: relative;
+    opacity: 0;
+  }
+  [data-type-title][data-typed='run'] .type-char {
+    animation: title-type 1ms linear both;
+    animation-delay: var(--type-at);
+  }
+  [data-type-title][data-typed='run'] .type-char:not(.type-char--bare)::after {
+    content: '';
+    position: absolute;
+    top: 0.14em;
+    bottom: 0.1em;
+    right: -0.05em;
+    width: max(0.06em, 1.5px);
+    background: var(--color-accent);
+    opacity: 0;
+    animation: title-caret var(--type-hold) steps(1) none;
+    animation-delay: var(--type-at);
+  }
+  [data-type-title][data-typed='run'] .type-char--last::after {
+    animation: title-caret-blink 1.6s steps(1) none;
+    animation-delay: var(--type-at);
+  }
+}
+@keyframes title-type {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes title-caret {
+  0%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes title-caret-blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  25%,
+  75%,
+  100% {
+    opacity: 0;
   }
 }

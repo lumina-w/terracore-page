@@ -46,33 +46,6 @@ const { title, description } = Astro.props;
     mask-image: radial-gradient(900px 500px at 20% 50%, #000 30%, transparent 80%);
     pointer-events: none;
   }
-  .terms-hero .eyebrow {
-    color: rgba(255, 255, 255, 0.6);
-  }
-  .terms-hero .eyebrow .num {
-    color: var(--color-accent);
-  }
-  .terms-hero h1 {
-    color: #fff;
-    font-family: var(--font-display);
-    font-size: clamp(40px, 5.6vw, 72px);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.025em;
-    margin: 16px 0 24px;
-    max-width: 18ch;
-    text-wrap: balance;
-  }
-  .terms-hero h1 .em {
-    color: var(--color-accent);
-  }
-  .terms-hero > .container > p {
-    color: rgba(255, 255, 255, 0.78);
-    font-size: 18px;
-    line-height: 28px;
-    max-width: 56ch;
-    margin: 0;
-  }
   .terms-meta {
     display: flex;
     flex-wrap: wrap;
@@ -103,30 +76,6 @@ const { title, description } = Astro.props;
     background: var(--color-surface-sunken);
     padding: 64px 0;
     border-bottom: 1px solid var(--color-border);
-  }
-  .tldr-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 24px;
-    margin-bottom: 28px;
-    flex-wrap: wrap;
-  }
-  .tldr-head h2 {
-    font-family: var(--font-display);
-    font-size: 28px;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    color: var(--color-text);
-    margin: 0;
-  }
-  .tldr-head .hint {
-    font-size: 13px;
-    color: var(--color-text-muted);
-    font-style: italic;
-    max-width: 42ch;
-    text-wrap: pretty;
-    margin: 0;
   }
   .tldr-grid {
     display: grid;
@@ -274,7 +223,7 @@ const { title, description } = Astro.props;
 
   /* Document */
   .doc {
-    max-width: 68ch;
+    min-width: 0;
     font-size: 15px;
     line-height: 26px;
     color: var(--color-text);
@@ -286,26 +235,6 @@ const { title, description } = Astro.props;
   .doc-section + .doc-section {
     border-top: 1px solid var(--color-border);
     padding-top: 40px;
-  }
-  .doc-section .num {
-    font-family: var(--font-display);
-    font-size: 12px;
-    letter-spacing: 0.12em;
-    font-weight: 600;
-    color: var(--color-accent);
-    font-variant-numeric: tabular-nums;
-    display: inline-block;
-    margin-bottom: 8px;
-  }
-  .doc-section h2 {
-    font-family: var(--font-display);
-    font-size: 28px;
-    line-height: 1.1;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    color: var(--color-text);
-    margin: 0 0 20px;
-    text-wrap: balance;
   }
   .doc-section h3 {
     font-family: var(--font-display);
@@ -319,12 +248,6 @@ const { title, description } = Astro.props;
     margin: 0 0 14px;
     color: var(--color-text);
     text-wrap: pretty;
-  }
-  .doc-section p.intro {
-    font-size: 16px;
-    line-height: 27px;
-    color: var(--color-text-secondary);
-    margin-bottom: 18px;
   }
   .doc-section ul,
   .doc-section ol.sub {
@@ -403,11 +326,13 @@ const { title, description } = Astro.props;
     color: var(--color-text-secondary);
     vertical-align: 1px;
   }
-  .doc-section a.tc-link {
+  .doc-section a.tc-link,
+  .tldr-band a.tc-link {
     color: var(--color-text-link);
     font-weight: 500;
   }
-  .doc-section a.tc-link:hover {
+  .doc-section a.tc-link:hover,
+  .tldr-band a.tc-link:hover {
     color: var(--color-text-link-hover);
   }
 
@@ -508,6 +433,12 @@ const { title, description } = Astro.props;
     .doc-foot {
       grid-template-columns: 1fr;
     }
+  }
+  .terms-hero .terms-hero__head {
+    margin-bottom: 0;
+  }
+  .tldr-band .tldr-head {
+    margin-bottom: 32px;
   }
 </style>
 

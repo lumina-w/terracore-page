@@ -1,73 +1,114 @@
 ---
-import { Icon } from 'astro-icon/components';
+import Chip from '@atoms/Chip.astro';
+
+const FEATURES = [
+  { icon: 'lucide:map-pin', label: 'Hecho en Antioquia para el campo colombiano' },
+  { icon: 'lucide:wifi-off', label: 'Funciona sin conexión' },
+  { icon: 'lucide:refresh-cw', label: 'Sincroniza al volver la señal' },
+  { icon: 'lucide:shield-check', label: 'Tus datos, solo tuyos' },
+  { icon: 'lucide:paw-print', label: 'Bovino, porcino, equino, ovino, caprino y avícola' },
+  { icon: 'lucide:sprout', label: 'Cultivos y sus pérdidas' },
+  { icon: 'lucide:syringe', label: 'Aviso antes de la próxima dosis' },
+  { icon: 'lucide:package', label: 'Alerta de stock mínimo' },
+  { icon: 'lucide:milk', label: 'Producción diaria' },
+  { icon: 'lucide:wallet', label: 'Finanzas de la finca' },
+  { icon: 'lucide:building-2', label: 'Varias sedes' },
+  { icon: 'lucide:users', label: 'Tu equipo, cada quien con su rol' },
+  { icon: 'lucide:smartphone', label: 'Instalable en Android e iOS' },
+];
 ---
 
+<!-- A tilted band of chips scrolling sideways. The list is rendered twice so the
+     loop never shows a gap; the copy is hidden from assistive tech. -->
 <div class="proof-strip reveal">
-  <div class="proof-strip__inner container">
-    <span>
-      <strong>Construido en Urabá</strong> para el campo colombiano: bovino, porcino, equino, ovino, caprino,
-      aves y cultivos.
-    </span>
-    <ul class="proof-strip__badges" role="list">
-      <li>
-        <Icon name="lucide:shield" width={14} height={14} />
-        Tus datos, solo tuyos
-      </li>
-      <li>
-        <Icon name="lucide:wifi" width={14} height={14} />
-        Funciona offline
-      </li>
-      <li>
-        <Icon name="lucide:refresh-cw" width={14} height={14} />
-        Sincroniza al volver la señal
-      </li>
-    </ul>
+  <div class="proof-strip__band">
+    <div class="proof-strip__track">
+      {
+        [false, true].map((copy) => (
+          <ul class="proof-strip__chips" role="list" aria-hidden={copy ? 'true' : undefined}>
+            {FEATURES.map((f) => (
+              <li>
+                <Chip icon={f.icon}>{f.label}</Chip>
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
   </div>
 </div>
 
 <style>
+  /* Clips the band's overhang so the page never scrolls sideways; the vertical
+     padding leaves room for its corners once tilted */
   .proof-strip {
+    position: relative;
+    overflow: hidden;
+    padding: 40px 0;
+  }
+  .proof-strip__band {
+    width: 110%;
+    margin-left: -5%;
+    padding: 18px 0;
     background: var(--color-primary-active);
-    color: rgba(255, 255, 255, 0.6);
-    padding: 24px 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    transform: rotate(-2deg);
+    box-shadow: 0 12px 32px rgba(13, 42, 31, 0.18);
   }
-  .proof-strip__inner {
+  .proof-strip__track {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    flex-wrap: wrap;
-    font-size: 12px;
+    width: max-content;
+    animation: proof-marquee 60s linear infinite;
   }
-  @media (max-width: 1023px) {
-    .proof-strip__inner {
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
-    .proof-strip__badges {
-      justify-content: center;
-    }
+  .proof-strip__band:hover .proof-strip__track {
+    animation-play-state: paused;
   }
-  .proof-strip strong {
-    color: #fff;
-    font-weight: 600;
-  }
-  .proof-strip__badges {
+  .proof-strip__chips {
     display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-    list-style: none;
-    padding: 0;
+    flex-shrink: 0;
+    gap: 10px;
     margin: 0;
-    font-size: 12px;
-    font-weight: 500;
+    padding: 0 10px 0 0;
+    list-style: none;
   }
-  .proof-strip__badges li {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--color-accent-on-dark);
+  .proof-strip__chips :global(.tc-chip) {
+    white-space: nowrap;
+  }
+
+  @keyframes proof-marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Without motion the band stays still and wraps its chips instead */
+  @media (prefers-reduced-motion: reduce) {
+    .proof-strip__track {
+      width: auto;
+      justify-content: center;
+      animation: none;
+    }
+    .proof-strip__chips {
+      flex-shrink: 1;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      padding: 0 6%;
+    }
+    .proof-strip__chips[aria-hidden='true'] {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .proof-strip {
+      padding: 28px 0;
+    }
+    .proof-strip__band {
+      padding: 14px 0;
+      transform: rotate(-3deg);
+    }
+    .proof-strip__track {
+      animation-duration: 45s;
+    }
   }
 </style>

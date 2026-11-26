@@ -24,7 +24,7 @@ Typecheck, unit tests and E2E are all correctness gates. CI (`.github/workflows/
 
 ## Architecture
 
-Astro `static` output, no React, no adapter. "Static" describes how the HTML is produced (pre-rendered at build time, no per-request server render), not whether the page has forms or interactivity, `ContactForm.astro`'s `#demo` form is fully functional on a static page because it posts to `/api/lead`, a Vercel Function in the repo-root `api/` folder that Vercel deploys next to the static build with no Astro adapter (see Lead capture). All routes are fully static: `index.astro` (landing), `terminos.astro`, `privacidad.astro`, `habeas-data.astro`, `soporte.astro` (support contact page), `404.astro`. Deployed on Vercel as a plain static site; there is no Astro adapter configured and the app has zero `prerender = false` routes. Server code lives only in `api/` (Vercel Functions), outside Astro.
+Astro `static` output, no React, no adapter, no server code: the site has no form and no Vercel Function, and every contact leaves the landing (the app signup, the Profesional waiting-list Google Form or WhatsApp, see Contact and plans). All routes are fully static: `index.astro` (landing), `terminos.astro`, `privacidad.astro`, `habeas-data.astro`, `soporte.astro` (support contact page), `404.astro`. Deployed on Vercel as a plain static site; there is no Astro adapter configured and the app has zero `prerender = false` routes.
 
 **Render path:**
 `index.astro` → `BaseLayout.astro` (head, GA4, fonts, Header, Footer, skip link) → `LandingTemplate.astro` (assembles all sections) → organisms/molecules/atoms. Legal pages and `/soporte/` use `LegalLayout.astro`, which wraps `BaseLayout`.
@@ -34,10 +34,10 @@ Hero → Impacto → ProofStrip → Modules → Showcase → Benefits → Metric
 
 **Atomic design layers** — import aliases enforce the hierarchy:
 
-- `@atoms/*` — Eyebrow (only atom currently)
+- `@atoms/*`: Eyebrow, Button, TextAction, Badge, IconButton and TypeIconChip (the app's components rebuilt in Astro, same variants, sizes and colors; icons always on the left)
 - `@molecules/*` — Brand (logo+name), FloatChip
 - `@organisms/*` — all page sections, including Hero, Header, Footer, FAQSection, CTAFooter
-- `@components/*` — catch-all root (ContactForm lives here)
+- `@components/*`: catch-all root (currently empty)
 - `@templates/*` — LandingTemplate
 - `@utils/*` — constants
 - `@layouts/*` — BaseLayout, LegalLayout
@@ -53,24 +53,16 @@ Hero → Impacto → ProofStrip → Modules → Showcase → Benefits → Metric
 All JS is vanilla, written in Astro `<script>` blocks (no framework). Key patterns:
 
 - The shared `.reveal` class is wired by an IntersectionObserver in `src/scripts/reveal.ts`, imported once in LandingTemplate
-- Dataset attributes drive JS behavior: `data-faq` (FAQ accordion), `data-tab` (Showcase tabs), `data-plan-size`/`data-plan-name` (plan CTAs), `data-lead*` (lead form)
+- Dataset attributes drive JS behavior: `data-faq` (FAQ accordion), `data-tab` (Showcase tabs), `data-plan-name` (plan CTA tracking)
 - Mobile nav toggle in Header.astro uses `drawer.dataset.open` + aria attributes
 
 **Static data:**
 `src/utils/constants.ts` is the source of truth for section data: it exports typed interfaces and arrays consumed by the sections that render them. `PLANS` → `Pricing.astro` (pricing cards), `IMPACT_ROWS` → `Impacto.astro` (before/after table), `BENEFITS` → `Benefits.astro` (why-TerraCore grid), and `FAQ` → both `FAQSection.astro` (visible accordion, imports `FAQ` directly, no separate copy to keep in sync) and `index.astro` (FAQPage JSON-LD). It also exports `WHATSAPP_NUMBER`/`WHATSAPP_DISPLAY`/`waLink()`, the single source of truth for the contact WhatsApp number (see Environment variables below), consumed by every component that links to WhatsApp. No CMS.
 
-**Lead capture:**
-The `#demo` lead form (`ContactForm.astro`) is for commercial leads only; support requests go through WhatsApp or email and are never stored as leads. It posts JSON with `fetch()` to `/api/lead`, the Vercel Function in `api/lead.ts`, which:
+**Contact and plans:**
+The landing stores no lead and has no database. The closing section (`CTAFooter.astro`, `#empezar`) offers the Semilla trial (app signup) and WhatsApp; support requests go through WhatsApp or email.
 
-- requires `name`, `email`, `phone` (the WhatsApp field), `company`, `region`, `operation_size` and `consent: true` (the required consent checkbox, linking to `/privacidad/` and `/habeas-data/`);
-- trims and lowercases `email` and validates its format; `operation_size` must be one of the English codes in `OPERATION_SIZES` (`small`, `medium`, `large`), exported from `api/lead.ts` and rendered as the radios' values, with the Spanish copy as labels;
-- sets `product = 'terracore'` and `consent_at` (server time) itself, never from the request; `source` is the page path, taken from the same-origin `Referer` or else from the reported path if it looks like one (`/`); `user_agent` comes from the request header; `locale` stays `NULL`; no IP is stored;
-- inserts into `public.leads`, the table shared with the OKroot and Lúmina W landings in the production Supabase project (DDL in `supabase/leads.sql`, byte-identical in the three repos, applied by hand, RLS on with no policies, written with the service_role key). `UNIQUE (product, email)` makes a repeat of the same email answer `200 { ok: true, duplicate: true }` without a new row; any other storage error answers 502;
-- then emails the lead (flagged as "Lead repetido" for a duplicate) through Brevo's transactional API, best-effort: a failed email never loses a stored lead.
-
-It only stores when `VERCEL_ENV` is `production`. The Preview deployment (stg) and local runs have no database for now: they validate and answer 503 `storage_disabled`, and the form shows its error message. In production, without the Supabase variables it answers 500 and stores nothing. The JS runs a client-side honeypot (`bot-field`) and minimum-fill-time check first; the function checks the same honeypot again. Tests: `src/utils/lead-api.test.ts`. (A Brevo-backed waitlist endpoint used to live at `api/waitlist.ts`, removed as dead code.)
-
-`PLANS` has two plans: Semilla (available, with the 14-day trial) and Profesional (presale with a waiting list, `badge: 'Preventa'`; its CTA joins the waiting list through the same form). There is no Enterprise plan. Both CTAs (`Pricing.astro`) route to `/#demo` (unified funnel, all leads land in `public.leads` with `product = 'terracore'`). Each plan's `operationSize` field is an `OPERATION_SIZES` code, the value of one `operation_size` radio in `ContactForm.astro`; one delegated click listener on `.plans` preselects that radio when a plan's CTA is clicked, so the demo request arrives pre-scoped to the plan the visitor was looking at. The cards stack on mobile and sit in two columns from 760px; there is no slider.
+`PLANS` has three plans: Semilla (available, with the 14-day trial, the only plan with a trial), Profesional (presale with a waiting list and no trial, `badge: 'Preventa'`) and Enterprise (tailored, no price; its CTA opens WhatsApp with the preset message "Hola, quiero probar TerraCore Enterprise" through `waLink()`, `ctaIcon` sets the WhatsApp mark). Every plan CTA (`Pricing.astro`) leaves the landing in a new tab: Semilla opens the app signup (`https://app.terracoreapp.co/ingresar?registro`), Profesional opens the waiting-list Google Form (`https://forms.gle/qjXqNmwLxcF669iJ7`, its answers live in Google Sheets) and Enterprise opens WhatsApp. One delegated click listener on `.plans` only fires the `click_plan_<name>` tracking event. The cards stack on mobile, sit in two columns from 760px and in three from 1100px; there is no slider.
 
 A `WhatsAppFloat.astro` organism renders in `BaseLayout.astro`, so it appears on every page (landing, legal pages, 404): a fixed-position button linking to `waLink('Hola, estoy interesado en TerraCore')` from `constants.ts`.
 
@@ -81,11 +73,8 @@ Vercel Web Analytics and Speed Insights render as the `<Analytics />` and `<Spee
 **Environment variables** (see `.env.example`):
 
 - `PUBLIC_GA_ID` — GA4 measurement ID (optional; tracking disabled if absent)
-- `MAIN_CTA_URL` — primary CTA href (falls back to `/#demo` if absent)
 - `PUBLIC_SITE_URL` — canonical site URL, read at build time in `astro.config.mjs` (falls back to `https://terracoreapp.co` if absent)
-- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` — server-only, read by `api/lead.ts`; set them in Vercel **Production only**, pointing at the shared production Supabase project (it answers 500 without them in production). Never set them for Preview: stg has no database, and the function refuses to store outside production anyway
-- `BREVO_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`: server-only, the lead email notification via Brevo; optional (missing ones skip the email, not the lead). `CONTACT_FROM` must be a Brevo-verified sender
-- `CONTACT_WHATSAPP`: contact WhatsApp number, digits only with country code, no `+` (falls back to `573108283088` if absent). Single source of truth is `WHATSAPP_NUMBER`/`waLink()` in `src/utils/constants.ts`, consumed by `ContactForm.astro`, `Footer.astro`, `WhatsAppFloat.astro`, the three legal pages and `soporte.astro`, so the number is never hardcoded per-component.
+- `CONTACT_WHATSAPP`: contact WhatsApp number, digits only with country code, no `+` (falls back to `573108283088` if absent). Single source of truth is `WHATSAPP_NUMBER`/`waLink()` in `src/utils/constants.ts`, consumed by `CTAFooter.astro`, `WhatsAppFloat.astro`, the three legal pages and `soporte.astro`, so the number is never hardcoded per-component.
 
 **Icons:** `astro-icon` with `@iconify-json/lucide` and `@iconify-json/simple-icons`. Usage: `<Icon name="lucide:check" width={18} height={18} />`; brand marks use the `simple-icons:` prefix (e.g. `simple-icons:whatsapp`).
 
@@ -94,7 +83,7 @@ Vercel Web Analytics and Speed Insights render as the `<Analytics />` and `<Spee
 - `/logo.ico` — brand logo
 - `/terracore.jpg` — default OG image (1200×630)
 - `/apple-touch-icon.png`, `/favicon-16x16.png`, `/favicon-32x32.png`, `/icon-192.png`, `/icon-512.png`, `/site.webmanifest`: icons and web manifest
-- `/videos/demo.mp4` — product demo video, H.264/AAC, faststart (referenced in Hero lightbox)
+- `/videos/recorrido-app.mp4` — product demo video, H.264/AAC, faststart (referenced in Hero lightbox)
 - `/robots.txt` — points crawlers at `sitemap-index.xml`
 - `/llms.txt` — plain-text product/site summary for LLM crawlers
 - `/fonts/` — self-hosted Inter, JetBrains Mono, and Poppins woff2 files (latin + latin-ext subsets only). Declared via `@font-face` at the top of `globals.css`; replaced the previous Google Fonts CDN links in `BaseLayout.astro` to cut two extra origins off the critical rendering path. Re-fetch from `fonts.googleapis.com/css2` with a modern browser UA and re-download the referenced `.woff2` files if a font weight/style is ever added or changed.
@@ -102,15 +91,15 @@ Vercel Web Analytics and Speed Insights render as the `<Analytics />` and `<Spee
 **Testing:**
 
 - Unit tests (Vitest, `vitest.config.ts` uses Astro's `getViteConfig` so `@utils/*` aliases and `import.meta.env` resolve the same way they do in the app): colocated as `*.test.ts` next to the source file, e.g. `src/utils/constants.test.ts`.
-- `src/utils/landing-alignment.test.ts` pins the plan limits, roles, trial, cancellation and 90-day retention copy to what the product does (evidence per figure is in the test header), and checks that `public/llms.txt`, `SECURITY.md` and this file do not drift from it. If you change a figure in `constants.ts` because the product changed, update that test in the same PR.
+- `src/utils/landing-alignment.test.ts` pins the plan limits, roles, trial, cancellation and read-only retention copy to what the product does (evidence per figure is in the test header), and checks that `public/llms.txt`, `SECURITY.md` and this file do not drift from it. If you change a figure in `constants.ts` because the product changed, update that test in the same PR.
 - If a test ever needs to cover a file under `src/pages/` (there are currently none there worth unit testing), don't colocate it as a sibling `*.test.ts`: Astro treats every file under `src/pages/` as a route, so a sibling test file gets built as a page and breaks the build. Put it in a `__tests__/` subfolder instead, Astro ignores paths starting with `_`.
 - DOM-dependent tests (anything touching `window`/`document`, e.g. `src/scripts/reveal.test.ts`) need a `// @vitest-environment jsdom` pragma at the top of the file; the default environment is `node`.
-- E2E tests (Playwright, `playwright.config.ts`) live in `e2e/*.spec.ts`. The config's `webServer` runs `pnpm run build && pnpm run preview:e2e` automatically (see Build & Deploy below for why not plain `pnpm run preview`), no need to start a server manually. Desktop-viewport specs run on the `chromium` project; `e2e/mobile-nav.spec.ts` is scoped to the `mobile-chromium` project (`testMatch`/`testIgnore` in the config) since the hamburger menu only exists below the `1000px` breakpoint.
+- E2E tests (Playwright, `playwright.config.ts`) live in `e2e/*.spec.ts`. The config's `webServer` runs `pnpm run build && pnpm run preview:e2e` automatically (see Build & Deploy below for why not plain `pnpm run preview`), no need to start a server manually. Desktop-viewport specs run on the `chromium` project; `e2e/mobile-nav.spec.ts` is scoped to the `mobile-chromium` project (`testMatch`/`testIgnore` in the config) since the hamburger menu only exists below the `1280px` breakpoint (phones and tablets).
 - Locally, `pnpm run test:e2e` needs Chromium (`playwright install --with-deps chromium`). In CI, `.github/workflows/ci.yml` runs its checks through the `ci` job (shared workflow in `lumina-w/agents`); which steps it runs, and under which job names, is defined there and is not visible from this repo.
 
 ## Build & Deploy
 
-Hosted on Vercel, Astro preset (`pnpm run build`, output `dist`), Node from `engines` in `package.json`. No Astro adapter: Vercel serves `dist/` as static files and deploys each file in `api/` as a Vercel Function. `vercel.json` carries the security headers, including the CSP. `@astrojs/sitemap` generates `dist/sitemap-index.xml` during build. Set env vars in Vercel (Project → Settings → Environment Variables), for Production and Preview, except the Supabase pair, which is Production only (see Lead capture). `api/` does not run under `astro dev`: `npx vercel dev` or the stg preview exercise the form's validation, but they answer 503 `storage_disabled` for a valid lead, since only production stores it. Package manager is pnpm (`pnpm-lock.yaml`, `packageManager` field in `package.json`); native build scripts (esbuild, sharp, @parcel/watcher) are allowlisted in `pnpm-workspace.yaml`.
+Hosted on Vercel, Astro preset (`pnpm run build`, output `dist`), Node from `engines` in `package.json`. No Astro adapter: Vercel serves `dist/` as static files. `vercel.json` carries the security headers, including the CSP. `@astrojs/sitemap` generates `dist/sitemap-index.xml` during build. Set env vars in Vercel (Project → Settings → Environment Variables), for Production and Preview. Package manager is pnpm (`pnpm-lock.yaml`, `packageManager` field in `package.json`); native build scripts (esbuild, sharp, @parcel/watcher) are allowlisted in `pnpm-workspace.yaml`.
 
 The Playwright E2E `webServer` runs `pnpm run build && pnpm run preview:e2e`, **not** `pnpm run preview`: `astro preview` serves its own generic 404 page for unmatched routes instead of the site's actual `dist/404.html`, so `preview:e2e` serves the static `dist/` with the `serve` package (`serve dist -l 4321`) instead, which streams the real `dist/404.html` the way Vercel serves it in production.
 
@@ -139,13 +128,7 @@ public/            # static files served as-is (fonts, videos, robots.txt, llms.
 
 ## Database
 
-Only the Supabase table `public.leads`, in the production project, shared with
-the OKroot and Lúmina W landings and written here by `api/lead.ts` with
-`product = 'terracore'` (see Lead capture above). Its DDL is
-`supabase/leads.sql`, byte-identical in terracore-page, okroot-page and
-luminaw-page: change the three copies together. It is applied by hand once in
-the Supabase SQL editor; there is no migration tool. There is no staging
-database. All page content is typed data in `src/utils/constants.ts`.
+None. All page content is typed data in `src/utils/constants.ts`.
 
 ## Security
 
@@ -157,11 +140,6 @@ database. All page content is typed data in `src/utils/constants.ts`.
 - Only env vars prefixed `PUBLIC_*` reach the client bundle; everything else stays
   server/build-side. `.env` is gitignored; only `.env.example` (no real values) is
   committed.
-- Lead data lives in Supabase (`public.leads`, shared by the three landings,
-  RLS on, no public policy, no grants to `anon`/`authenticated`): only the
-  landings' server functions write it, here `api/lead.ts`, with the
-  service_role key, which never reaches the client. No IP is stored. `SUPABASE_SERVICE_ROLE_KEY` and `BREVO_API_KEY` are server-only
-  secrets set in Vercel, never `PUBLIC_*`.
 - Report vulnerabilities per `SECURITY.md` (GitHub Private Vulnerability
   Reporting), not as a public issue.
 - Org-wide security/CI hardening standard lives in `docs/GOVERNANCE.md`.
@@ -177,16 +155,15 @@ read-only git commands (`status`, `log`, `diff`, `branch -a`), `gh pr view|check
   branches, see `docs/GOVERNANCE.md`); always go through a PR.
 - Commit real secrets or a filled-in `.env`; only `PUBLIC_*` vars may ever reach
   client code.
-- Add a client-facing form or script that posts somewhere other than a
-  function in `api/` without checking the CSP in `vercel.json` (`connect-src`,
-  `form-action`).
+- Add a client-facing form or script that posts anywhere without checking the
+  CSP in `vercel.json` (`connect-src`, `form-action`).
 - Use the em-dash in UI copy (see Key Constraints).
 - Run destructive git commands (`reset --hard`, `push --force`) without explicit
   confirmation.
 
 **Done criteria:** `pnpm run format:check`, `pnpm run lint`, `pnpm run typecheck`,
 `pnpm run test` and `pnpm run build` all pass locally; run `pnpm run test:e2e` too
-if the change touches markup, navigation or the lead form. CI runs the shared checks
+if the change touches markup or navigation. CI runs the shared checks
 through the `ci` job (shared-ci-astro.yml) on the PR.
 
 ## Governance

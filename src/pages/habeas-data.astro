@@ -1,4 +1,5 @@
 ---
+import SectionHead from '@molecules/SectionHead.astro';
 import LegalLayout from '@layouts/LegalLayout.astro';
 import { Icon } from 'astro-icon/components';
 import { waLink } from '@utils/constants';
@@ -14,14 +15,14 @@ const whatsapp = waLink();
   <!-- ── Hero ── -->
   <section class="terms-hero reveal">
     <div class="container">
-      <span class="eyebrow"><span class="num">·</span><span class="dot"></span>Documento legal</span
-      >
-      <h1>Política de <span class="em">Habeas Data</span>.</h1>
-      <p>
-        En cumplimiento de la Ley Estatutaria 1581 de 2012 te explicamos qué derechos tienes sobre
-        tus datos personales y cómo ejercerlos. Respondemos consultas en 10 días hábiles y
-        reclamaciones en 15.
-      </p>
+      <SectionHead eyebrow="Documento legal" level={1} onDark class="terms-hero__head">
+        Política de <span class="accent-text">Habeas Data</span>.
+        <Fragment slot="lead">
+          En cumplimiento de la Ley Estatutaria 1581 de 2012 te explicamos qué derechos tienes sobre
+          tus datos personales y cómo ejercerlos. Respondemos consultas en 10 días hábiles y
+          reclamaciones en 15.
+        </Fragment>
+      </SectionHead>
       <div class="terms-meta">
         <div class="item">
           <div class="l">Última actualización</div>
@@ -46,13 +47,13 @@ const whatsapp = waLink();
   <!-- ── TL;DR ── -->
   <section class="tldr-band reveal">
     <div class="container">
-      <div class="tldr-head">
-        <h2>Tus derechos, en resumen.</h2>
-        <p class="hint">
+      <SectionHead eyebrow="Resumen" class="tldr-head">
+        Tus derechos, en resumen.
+        <Fragment slot="lead">
           Este resumen facilita la lectura. En caso de duda prevalece el texto completo de las
           secciones que siguen más abajo.
-        </p>
-      </div>
+        </Fragment>
+      </SectionHead>
       <div class="tldr-grid">
         <div class="tldr-card">
           <div class="card-icon"><Icon name="lucide:eye" width={18} height={18} /></div>
@@ -131,12 +132,13 @@ const whatsapp = waLink();
         <!-- Document -->
         <article class="doc">
           <section id="h1" class="doc-section">
-            <span class="num">01 · Responsable</span>
-            <h2>Responsable del tratamiento</h2>
-            <p class="intro">
-              En cumplimiento de la Ley Estatutaria 1581 de 2012 y el Decreto 1377 de 2013, el
-              Responsable del tratamiento de datos personales de la plataforma TerraCore es:
-            </p>
+            <SectionHead eyebrow="Responsable" num="01" size="md" class="doc-head">
+              Responsable del tratamiento
+              <Fragment slot="lead"
+                >En cumplimiento de la Ley Estatutaria 1581 de 2012 y el Decreto 1377 de 2013, el
+                Responsable del tratamiento de datos personales de la plataforma TerraCore es:</Fragment
+              >
+            </SectionHead>
             <div class="def-block">
               <dl>
                 <div>
@@ -164,9 +166,12 @@ const whatsapp = waLink();
           </section>
 
           <section id="h2" class="doc-section">
-            <span class="num">02 · Datos tratados</span>
-            <h2>Datos personales tratados</h2>
-            <p class="intro">Lúmina W trata las siguientes categorías de datos personales:</p>
+            <SectionHead eyebrow="Datos tratados" num="02" size="md" class="doc-head">
+              Datos personales tratados
+              <Fragment slot="lead"
+                >Lúmina W trata las siguientes categorías de datos personales:</Fragment
+              >
+            </SectionHead>
             <ul>
               <li>Nombre completo y razón social de la finca u organización.</li>
               <li>Correo electrónico y número de teléfono de contacto.</li>
@@ -186,14 +191,20 @@ const whatsapp = waLink();
                 eliminan al revisar la solicitud) y la suscripción del navegador para los avisos en
                 el dispositivo.
               </li>
+              <li>
+                Si te inscribes en la lista de espera del plan Profesional: nombre, correo,
+                WhatsApp, finca o empresa, departamento y los datos de tu operación que respondas en
+                el formulario.
+              </li>
               <li>Datos de uso del servicio (métricas anonimizadas vía GA4).</li>
               <li>Datos técnicos: dirección IP, navegador, sistema operativo (para soporte).</li>
             </ul>
           </section>
 
           <section id="h3" class="doc-section">
-            <span class="num">03 · Finalidades</span>
-            <h2>Finalidades del tratamiento</h2>
+            <SectionHead eyebrow="Finalidades" num="03" size="md" class="doc-head">
+              Finalidades del tratamiento
+            </SectionHead>
             <p>Los datos personales son tratados exclusivamente para:</p>
             <ol class="sub">
               <li>Prestar, administrar y mejorar los servicios de TerraCore.</li>
@@ -211,6 +222,10 @@ const whatsapp = waLink();
                 titular autoriza al ingresar.
               </li>
               <li>
+                Contactar a quienes se inscriben en la lista de espera del plan Profesional cuando
+                el plan abra.
+              </li>
+              <li>
                 Cumplir con obligaciones legales, regulatorias y tributarias vigentes en Colombia.
               </li>
             </ol>
@@ -221,12 +236,13 @@ const whatsapp = waLink();
           </section>
 
           <section id="h4" class="doc-section">
-            <span class="num">04 · Derechos del titular</span>
-            <h2>Derechos del titular</h2>
-            <p class="intro">
-              Conforme al artículo 8 de la Ley 1581 de 2012, como titular de datos personales tienes
-              los siguientes derechos:
-            </p>
+            <SectionHead eyebrow="Derechos del titular" num="04" size="md" class="doc-head">
+              Derechos del titular
+              <Fragment slot="lead"
+                >Conforme al artículo 8 de la Ley 1581 de 2012, como titular de datos personales
+                tienes los siguientes derechos:</Fragment
+              >
+            </SectionHead>
             <div class="def-block">
               <dl>
                 <div>
@@ -283,12 +299,13 @@ const whatsapp = waLink();
           </section>
 
           <section id="h5" class="doc-section">
-            <span class="num">05 · Cómo ejercer tus derechos</span>
-            <h2>Cómo ejercer tus derechos</h2>
-            <p class="intro">
-              Para ejercer cualquiera de los derechos anteriores, envíanos una solicitud a través de
-              los siguientes canales:
-            </p>
+            <SectionHead eyebrow="Cómo ejercer tus derechos" num="05" size="md" class="doc-head">
+              Cómo ejercer tus derechos
+              <Fragment slot="lead"
+                >Para ejercer cualquiera de los derechos anteriores, envíanos una solicitud a través
+                de los siguientes canales:</Fragment
+              >
+            </SectionHead>
             <div class="def-block">
               <dl>
                 <div>
@@ -331,11 +348,12 @@ const whatsapp = waLink();
           </section>
 
           <section id="h6" class="doc-section">
-            <span class="num">06 · Plazos de respuesta</span>
-            <h2>Plazos de respuesta</h2>
-            <p class="intro">
-              Conforme al artículo 14 de la Ley 1581 de 2012, los plazos máximos de atención son:
-            </p>
+            <SectionHead eyebrow="Plazos de respuesta" num="06" size="md" class="doc-head">
+              Plazos de respuesta
+              <Fragment slot="lead"
+                >Conforme al artículo 14 de la Ley 1581 de 2012, los plazos máximos de atención son:</Fragment
+              >
+            </SectionHead>
             <div class="def-block">
               <dl>
                 <div>
@@ -359,13 +377,15 @@ const whatsapp = waLink();
           </section>
 
           <section id="h7" class="doc-section">
-            <span class="num">07 · Autorización</span>
-            <h2>Autorización del titular</h2>
+            <SectionHead eyebrow="Autorización" num="07" size="md" class="doc-head">
+              Autorización del titular
+            </SectionHead>
             <p>
               Al registrarte en TerraCore y aceptar los <a class="tc-link" href="/terminos/"
                 >Términos y Condiciones</a
               >, otorgas tu consentimiento libre, previo, expreso e informado para el tratamiento de
-              tus datos personales conforme a esta política.
+              tus datos personales conforme a esta política. Si te inscribes en la lista de espera
+              del plan Profesional, la autorización la das al marcarla en ese formulario.
             </p>
             <p>
               Esta autorización puede ser revocada en cualquier momento siguiendo el procedimiento
@@ -375,8 +395,9 @@ const whatsapp = waLink();
           </section>
 
           <section id="h8" class="doc-section">
-            <span class="num">08 · Seguridad</span>
-            <h2>Seguridad de los datos</h2>
+            <SectionHead eyebrow="Seguridad" num="08" size="md" class="doc-head">
+              Seguridad de los datos
+            </SectionHead>
             <p>
               Implementamos medidas técnicas y organizativas apropiadas para proteger los datos
               personales contra acceso no autorizado, pérdida, alteración o divulgación indebida:
@@ -387,28 +408,31 @@ const whatsapp = waLink();
               <li>Revisiones periódicas de seguridad.</li>
             </ul>
             <p>
-              Los datos se almacenan en servidores <strong>Hostinger VPS</strong> ubicados en Europa,
-              con políticas de seguridad que cumplen los estándares GDPR y equivalentes.
+              Los datos se almacenan en servidores <strong>Hostinger VPS</strong>, con políticas de
+              seguridad que cumplen los estándares GDPR y equivalentes.
             </p>
           </section>
 
           <section id="h9" class="doc-section">
-            <span class="num">09 · Transferencia</span>
-            <h2>Transferencia y transmisión de datos</h2>
+            <SectionHead eyebrow="Transferencia" num="09" size="md" class="doc-head">
+              Transferencia y transmisión de datos
+            </SectionHead>
             <p>
               Los datos personales no son transferidos a terceros para fines comerciales propios de
               Lúmina W.
             </p>
             <p>
-              La transmisión a proveedores de infraestructura (Hostinger) se realiza bajo contratos
-              de procesamiento de datos que imponen las mismas obligaciones de protección aplicables
-              en Colombia, conforme al artículo 24 de la Ley 1581 de 2012.
+              La transmisión a proveedores de infraestructura (Hostinger) y a Google, que guarda las
+              respuestas de la lista de espera del plan Profesional, se realiza bajo contratos de
+              procesamiento de datos que imponen las mismas obligaciones de protección aplicables en
+              Colombia, conforme al artículo 24 de la Ley 1581 de 2012.
             </p>
           </section>
 
           <section id="h10" class="doc-section">
-            <span class="num">10 · Vigencia</span>
-            <h2>Vigencia de la política</h2>
+            <SectionHead eyebrow="Vigencia" num="10" size="md" class="doc-head">
+              Vigencia de la política
+            </SectionHead>
             <p>
               Esta política rige a partir de su publicación. Cualquier modificación será publicada
               en esta misma página y comunicada a los usuarios registrados por correo electrónico
@@ -418,12 +442,13 @@ const whatsapp = waLink();
           </section>
 
           <section id="h11" class="doc-section">
-            <span class="num">11 · Autoridad de control</span>
-            <h2>Autoridad de control</h2>
-            <p class="intro">
-              Si consideras que tus derechos no han sido atendidos satisfactoriamente por Lúmina W,
-              puedes presentar una queja ante la autoridad competente:
-            </p>
+            <SectionHead eyebrow="Autoridad de control" num="11" size="md" class="doc-head">
+              Autoridad de control
+              <Fragment slot="lead"
+                >Si consideras que tus derechos no han sido atendidos satisfactoriamente por Lúmina
+                W, puedes presentar una queja ante la autoridad competente:</Fragment
+              >
+            </SectionHead>
             <div class="def-block">
               <dl>
                 <div>

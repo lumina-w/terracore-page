@@ -1,0 +1,227 @@
+---
+/**
+ * The app's `Button` (terracore-front-app `src/components/ui/button.tsx`)
+ * rebuilt in Astro: same variants, sizes, states and colors. Pick the variant
+ * by the role of the action:
+ * - `primary`: the main action of a screen or section (green, white text and icon).
+ * - `secondary`: a second strong action, such as create or import (orange, white text and icon).
+ * - `tertiary`: a light action, a link-like button (orange text and icon, no fill).
+ * - `outline`: a neutral action next to a primary one (white, gray border).
+ * - `ghost`: a quiet action inside a toolbar or popover (no fill, dark text).
+ * - `danger`: a destructive action offered next to others (white, red border and text).
+ * - `danger-solid`: the confirm button of a destructive dialog (red, white text).
+ *
+ * The icon always goes on the left (`iconLeft`, there is no `iconRight`), as in the app. With `href` it
+ * renders a link with the look of the button; a link to another origin opens
+ * in a new tab. As in the app, hover only changes enabled `<button>`s, never links.
+ */
+import { Icon } from 'astro-icon/components';
+import type { HTMLAttributes } from 'astro/types';
+import type { ButtonSize, ButtonVariant } from './button-variants';
+
+type Props = {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  /** astro-icon name, e.g. `lucide:save`. */
+  iconLeft?: string;
+  iconSize?: number;
+  loading?: boolean;
+  fullWidth?: boolean;
+  href?: string;
+} & Omit<HTMLAttributes<'button'>, 'type'> & {
+    type?: 'button' | 'submit' | 'reset';
+  };
+
+const {
+  variant = 'primary',
+  size = 'md',
+  iconLeft,
+  iconSize = size === 'sm' ? 14 : 16,
+  loading = false,
+  fullWidth = false,
+  disabled = false,
+  href,
+  type = 'button',
+  class: className,
+  ...rest
+} = Astro.props;
+
+const external = href !== undefined && /^https?:/.test(href);
+const classes = [
+  'tc-btn',
+  `tc-btn--${variant}`,
+  `tc-btn--${size}`,
+  fullWidth && 'tc-btn--full',
+  className,
+];
+---
+
+{
+  href !== undefined ? (
+    <a
+      href={href}
+      class:list={classes}
+      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      {...rest}
+    >
+      {iconLeft && <Icon name={iconLeft} width={iconSize} height={iconSize} aria-hidden="true" />}
+      <slot />
+    </a>
+  ) : (
+    <button
+      type={type}
+      class:list={classes}
+      disabled={disabled || loading}
+      aria-busy={loading ? 'true' : undefined}
+      {...rest}
+    >
+      {loading ? (
+        <Icon
+          name="lucide:loader-2"
+          width={14}
+          height={14}
+          class="tc-btn__spinner"
+          aria-hidden="true"
+        />
+      ) : (
+        iconLeft && <Icon name={iconLeft} width={iconSize} height={iconSize} aria-hidden="true" />
+      )}
+      <slot />
+    </button>
+  )
+}
+
+<style>
+  .tc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 600;
+    white-space: nowrap;
+    user-select: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition-property: background-color, border-color, color, box-shadow, scale;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  .tc-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--color-ring-soft);
+  }
+  .tc-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .tc-btn:active {
+    scale: 0.97;
+    translate: 0 1px;
+  }
+  .tc-btn--full {
+    width: 100%;
+  }
+
+  .tc-btn--sm {
+    height: 32px;
+    padding: 0 12px;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+  .tc-btn--md {
+    height: 40px;
+    padding: 0 16px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+  .tc-btn--lg {
+    height: 46px;
+    padding: 0 20px;
+    font-size: 15px;
+    border-radius: 10px;
+  }
+  .tc-btn--fab {
+    height: 52px;
+    padding: 0 20px;
+    font-size: 15px;
+    border-radius: 16px;
+    box-shadow: var(--shadow-fab);
+  }
+  @media (max-width: 767.98px) {
+    .tc-btn--md,
+    .tc-btn--lg {
+      min-height: 48px;
+    }
+    .tc-btn--lg {
+      border-radius: 14px;
+    }
+  }
+
+  .tc-btn--primary {
+    background: var(--color-primary);
+    color: var(--color-primary-fg);
+  }
+  .tc-btn--primary:enabled:hover {
+    background: var(--color-primary-hover);
+  }
+
+  .tc-btn--secondary {
+    background: var(--color-accent);
+    color: var(--color-accent-fg);
+  }
+  .tc-btn--secondary:enabled:hover {
+    background: var(--color-accent-hover);
+  }
+
+  .tc-btn--tertiary {
+    background: transparent;
+    color: var(--color-accent);
+  }
+  .tc-btn--tertiary:enabled:hover {
+    background: var(--tc-amber-50);
+    color: var(--tc-amber-700);
+  }
+
+  .tc-btn--outline {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+  }
+  .tc-btn--outline:enabled:hover {
+    background: var(--color-surface-sunken);
+  }
+
+  .tc-btn--ghost {
+    background: transparent;
+    color: var(--color-text);
+  }
+  .tc-btn--ghost:enabled:hover {
+    background: var(--color-surface-sunken);
+  }
+
+  .tc-btn--danger {
+    background: var(--color-surface);
+    color: var(--color-error-fg);
+    border: 1px solid var(--color-error-border);
+  }
+  .tc-btn--danger:enabled:hover {
+    background: var(--color-error-bg);
+  }
+
+  .tc-btn--danger-solid {
+    background: var(--color-error-fill);
+    color: var(--color-text-on-dark);
+  }
+  .tc-btn--danger-solid:enabled:hover {
+    background: var(--color-error-fg);
+  }
+
+  .tc-btn__spinner {
+    animation: tc-btn-spin 1s linear infinite;
+  }
+  @keyframes tc-btn-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+</style>
