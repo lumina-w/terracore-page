@@ -20,16 +20,16 @@ Bajo la Ley 1581 de 2012: los datos del cliente no se venden, no se comparten co
 - Cultivos en 13 categorías, con nombre, ubicación y cierre de ciclo con sus pérdidas
 - Salud Animal con vacunación, tratamiento, revisión y cambio de estado, y recordatorio de la próxima dosis
 - Producción por lotes con su origen, insumos, horas, salidas (venta, consumo, pérdida) y existencias
-- Finanzas con ventas, gastos, personal, cobros y pagos, resultado del mes e histórico; rentabilidad por lote en Profesional
+- Finanzas con ventas, gastos, personal, cobros y pagos, resultado del mes e histórico; rentabilidad por lote, animal y cultivo y registro de pérdidas desde Profesional
 - Funciona sin internet en los módulos de registro, con sincronización al recuperar señal mientras la app está abierta (crear la cuenta, ingresar, cambiar la contraseña, el primer uso en un dispositivo, pagar con tarjeta, anular un lote y subir fotos o documentos necesitan conexión)
 - Soporta fincas ganaderas, agrícolas y mixtas en una sola cuenta: cada cliente ve solo los módulos de su tipo de operación
-- Importación desde CSV o Excel (.xlsx) con plantillas en todos los planes y exportación CSV con aprobación en Profesional
+- Importación desde CSV o Excel (.xlsx) con plantillas en todos los planes y exportación CSV desde Profesional (directa para Administrador; con aprobación para otros roles)
 
 ## Planes
 
 - Semilla, disponible: fincas pequeñas que inician su digitalización (COP $2.500.000 al mes, 1 sede, 5 usuarios con roles Administrador y Operario, Panel Central, animales, cultivos, salud animal, producción, insumos y finanzas con ventas, gastos, personal, cobros y pagos; prueba de 14 días sin tarjeta)
-- Profesional, en preventa con lista de espera: operaciones mixtas complejas (COP $5.000.000 al mes, hasta 5 sedes, hasta 10 usuarios con rol Colaborador de solo consulta, todo lo de Semilla más herramientas, exportación CSV con aprobación, rentabilidad por lote, proveedores y compras). Sin compra ni prueba gratuita: para entrar a la lista de espera se usa el formulario https://forms.gle/qjXqNmwLxcF669iJ7 o WhatsApp al +57 310 828 3088
-- Enterprise, a la medida: para empresas agropecuarias grandes, con todo lo de Profesional, usuarios y sedes sin tope, registro de pérdidas en Finanzas, exportación CSV sin aprobación para el Administrador, implementación acompañada con migración de históricos desde CSV o Excel, capacitación del equipo en la finca y canal directo por WhatsApp. Acceso a la API (próximamente). Sin precio publicado ni prueba gratuita: se arma por WhatsApp al +57 310 828 3088
+- Profesional, en preventa con lista de espera: operaciones mixtas complejas (COP $5.000.000 al mes, hasta 5 sedes, hasta 10 usuarios con rol Colaborador de solo consulta, todo lo de Semilla más herramientas, exportación CSV directa para Administrador y con aprobación para otros roles, rentabilidad por lote, animal y cultivo, registro de pérdidas, proveedores y compras). Sin compra ni prueba gratuita: para entrar a la lista de espera se usa el formulario https://forms.gle/qjXqNmwLxcF669iJ7 o WhatsApp al +57 310 828 3088
+- Enterprise, a la medida: para empresas agropecuarias grandes, con todo lo de Profesional, usuarios y sedes sin tope, implementación acompañada con migración de históricos desde CSV o Excel, capacitación del equipo en la finca y canal directo por WhatsApp. Acceso a la API (próximamente). Sin precio publicado ni prueba gratuita: se arma por WhatsApp al +57 310 828 3088
 
 Cobro cada 30 días con tarjeta. Cancelas cuando quieras con 30 días de aviso; cancelar no borra los datos y la cuenta queda en solo lectura. Puesta en marcha de Semilla en 24 horas.
 

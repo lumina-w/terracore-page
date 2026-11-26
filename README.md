@@ -80,41 +80,46 @@ pnpm run test:e2e:ui    # Playwright en modo UI
 
 ```
 src/
+├── assets/
+│   ├── images/         # Fotos (terracore.webp, avatar.webp) optimizadas en build
+│   └── screens/app/    # Capturas de pantalla de la app (.webp)
 ├── components/
-│   ├── atoms/          # Eyebrow
-│   ├── molecules/      # Brand, FloatChip
-│   ├── organisms/      # Secciones de página, incluye Header/Footer
+│   ├── atoms/          # Badge, Button, Chip, Eyebrow, IconButton, PageLoader, TextAction, TypeIconChip
+│   ├── molecules/      # Brand, DataTable, FloatChip, KpiCard, ListRow, Notice, SectionCard, SectionHead
+│   ├── organisms/      # Secciones de página, incluye Header, Footer y WhatsAppFloat
 │   └── templates/      # LandingTemplate (ensambla todos los organismos)
 ├── layouts/
-│   ├── BaseLayout.astro    # Head, GA4, skip link, Header, Footer
-│   └── LegalLayout.astro   # Envuelve BaseLayout para páginas legales
+│   ├── BaseLayout.astro    # Head, GA4, skip link, Header, Footer, WhatsAppFloat
+│   └── LegalLayout.astro   # Envuelve BaseLayout para páginas legales y soporte
 ├── pages/
 │   ├── index.astro         # Landing principal
+│   ├── soporte.astro       # Página de soporte y contacto
 │   ├── terminos.astro      # Términos y condiciones
 │   ├── privacidad.astro    # Política de privacidad
-│   └── habeas-data.astro   # Habeas Data
-├── scripts/
-│   ├── reveal.ts           # IntersectionObserver para la clase .reveal
-│   └── reveal.test.ts
+│   ├── habeas-data.astro   # Habeas Data
+│   └── 404.astro           # Página 404 personalizada
+├── scripts/                # Módulos vanilla-JS (reveal, hero-motion, nav-motion, etc.)
 ├── styles/
 │   └── globals.css         # Tokens de diseño, reset, utilidades globales
 └── utils/
-    ├── constants.ts        # Datos estáticos: PLANS, PROBLEMS, FEATURES, FAQ
-    └── constants.test.ts
+    ├── constants.ts        # Fuente única de verdad: PLANS, IMPACT_ROWS, BENEFITS, FAQ
+    ├── constants.test.ts
+    └── landing-alignment.test.ts
 e2e/                         # Tests E2E (Playwright)
 ├── landing.spec.ts
 ├── faq.spec.ts
 ├── mobile-nav.spec.ts
-└── legal-pages.spec.ts
+├── legal-pages.spec.ts
+├── pricing-cta.spec.ts
+├── showcase-mobile.spec.ts
+└── ...                     # Specs de animaciones y visibilidad (enter-once, hero-motion, etc.)
 public/
 ├── logo.ico
 ├── terracore.jpg           # OG image por defecto (1200×630)
 ├── robots.txt
 ├── llms.txt                # Resumen de producto/sitio para crawlers LLM
-├── screens/                # Capturas de pantalla del dashboard (.webp)
-├── images/                 # Foto de finca (terracore.webp)
 └── videos/
-    └── demo.mp4
+    └── recorrido-app.mp4
 ```
 
 ### Aliases de importación
@@ -156,7 +161,7 @@ El sitemap se genera automáticamente en `dist/sitemap-index.xml` durante `pnpm 
 ## Notas de configuración
 
 - `BaseLayout.astro` está excluido de Prettier (`.prettierignore`) porque Prettier 3 rompe la sintaxis `is:inline`. Editar manualmente.
-- `src/utils/constants.ts` define `PLANS`, `PROBLEMS`, `FEATURES` y `FAQ` (en ese orden). Solo `FAQ` se consume hoy (en `index.astro`, para el JSON-LD de FAQPage); las secciones aún tienen su copy inline. `constants.ts` puede ser la fuente de verdad si se consolidan los datos.
+- `src/utils/constants.ts` es la fuente única de verdad para `PLANS` (`Pricing.astro`), `IMPACT_ROWS` (`Impacto.astro`), `BENEFITS` (`Benefits.astro`) y `FAQ` (`FAQSection.astro` y JSON-LD en `index.astro`).
 - `MetricsBand`, `CaseStudies` y `Testimonials` están en `LandingTemplate` pero ocultos (`display:none`) hasta tener datos reales de validación.
 
-Última revisión: 2026-09-23
+Última revisión: 2026-11-24

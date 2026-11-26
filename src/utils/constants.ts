@@ -103,8 +103,9 @@ export const PLANS: Plan[] = [
       'Hasta 5 sedes',
       'Hasta 10 usuarios con roles Administrador, Operario y Colaborador (solo consulta)',
       'Herramientas (estado, último mantenimiento y su costo)',
-      'Exportación CSV por módulo, con aprobación por solicitud',
-      'Finanzas: rentabilidad por lote con su margen y aviso cuando el costo supera el ingreso',
+      'Exportación CSV por módulo (directa para el Administrador; con aprobación para otros roles)',
+      'Finanzas: rentabilidad por lote, animal y cultivo, con su margen y aviso cuando el costo supera el ingreso',
+      'Finanzas: registro de pérdidas',
       'Proveedores y compras',
       'Implementación en 3 a 5 días',
     ],
@@ -129,8 +130,6 @@ export const PLANS: Plan[] = [
       'Todo lo de Profesional +',
       'Usuarios y sedes sin tope',
       'Roles Administrador, Operario y Colaborador (solo consulta)',
-      'Finanzas: registro de pérdidas',
-      'Exportación CSV sin aprobación para el Administrador',
       'Implementación acompañada, con migración de tus históricos desde CSV o Excel',
       'Capacitación de tu equipo en la finca',
       'Canal directo por WhatsApp',
@@ -241,7 +240,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: '¿Qué diferencia hay entre los planes?',
-    a: 'Semilla (1 sede, 5 usuarios, roles Administrador y Operario) cubre Panel Central, animales, cultivos, salud animal, producción, insumos y finanzas: ventas, gastos, personal, cobros y pagos, resultado del mes e histórico. Profesional, en preventa con lista de espera, suma hasta 5 sedes y 10 usuarios, el rol Colaborador de solo consulta, herramientas, exportación CSV con aprobación, rentabilidad por lote, proveedores y compras. Ves solo los módulos de tu operación (ganadera, agrícola o mixta). El detalle completo está en la sección de Planes.',
+    a: 'Semilla (1 sede, 5 usuarios, roles Administrador y Operario) cubre Panel Central, animales, cultivos, salud animal, producción, insumos y finanzas: ventas, gastos, personal, cobros y pagos, resultado del mes e histórico. Profesional, en preventa con lista de espera, suma hasta 5 sedes y 10 usuarios, el rol Colaborador de solo consulta, herramientas, exportación CSV (directa para el Administrador y con aprobación para otros roles), rentabilidad por lote, animal y cultivo, registro de pérdidas, proveedores y compras. Ves solo los módulos de tu operación (ganadera, agrícola o mixta). El detalle completo está en la sección de Planes.',
   },
   {
     q: '¿Puedo cancelar en cualquier momento?',
@@ -273,7 +272,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: '¿Qué pasa con mis datos si dejo de usar TerraCore?',
-    a: 'Cancelar no borra tus datos: cuando la cancelación toma efecto, tu cuenta queda en solo lectura y sigues consultando lo que registraste. En Profesional puedes solicitar la exportación en CSV de tus módulos. Si quieres que eliminemos tu información, lo pides como titular siguiendo nuestra Política de Habeas Data.',
+    a: 'Cancelar no borra tus datos: cuando la cancelación toma efecto, tu cuenta queda en solo lectura y sigues consultando lo que registraste. Desde Profesional puedes exportar en CSV tus módulos. Si quieres que eliminemos tu información, lo pides como titular siguiendo nuestra Política de Habeas Data.',
   },
   {
     q: '¿El soporte es en español?',
