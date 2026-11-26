@@ -1,0 +1,396 @@
+---
+/**
+ * The app's `CustomSelect` + `Popover` / `PopoverOption`
+ * (terracore-front `src/components/shared/form-fields.tsx` and `src/components/ui/popover.tsx`)
+ * rebuilt in Astro. `size="sm"` renders the pill/chip trigger used in filter bars and mobile pickers.
+ */
+import { Icon } from 'astro-icon/components';
+
+export type SelectOption = {
+  value: string;
+  label: string;
+  icon?: string;
+  sub?: string;
+};
+
+type Props = {
+  value: string;
+  options: readonly (string | SelectOption)[];
+  ariaLabel?: string;
+  id?: string;
+  size?: 'sm' | 'md';
+  class?: string;
+};
+
+const toOption = (o: string | SelectOption): SelectOption =>
+  typeof o === 'string' ? { value: o, label: o } : o;
+
+const { value, options, ariaLabel, id, size = 'sm', class: className } = Astro.props;
+
+const opts = options.map(toOption);
+const selected = opts.find((o) => o.value === value) ?? opts[0];
+---
+
+<div
+  class:list={['tc-select', `tc-select--${size}`, className]}
+  data-tc-select
+  data-value={selected?.value ?? ''}
+>
+  <button
+    type="button"
+    id={id}
+    class="tc-select__trigger"
+    data-cs-trigger
+    aria-label={ariaLabel}
+    aria-haspopup="listbox"
+    aria-expanded="false"
+  >
+    <span class="tc-select__value">
+      {
+        opts.map((opt) =>
+          opt.icon ? (
+            <span
+              class="tc-select__trigger-icon"
+              data-cs-trigger-icon={opt.value}
+              hidden={opt.value !== selected?.value}
+              aria-hidden="true"
+            >
+              <Icon name={opt.icon} width={16} height={16} />
+            </span>
+          ) : null,
+        )
+      }
+      <span class="tc-select__label" data-cs-trigger-label>{selected?.label ?? ''}</span>
+    </span>
+    <Icon
+      name="lucide:chevron-down"
+      width={14}
+      height={14}
+      aria-hidden="true"
+      class="tc-select__chevron"
+    />
+  </button>
+
+  <div
+    class="tc-select__popover"
+    data-popover
+    data-cs-drop
+    role="listbox"
+    aria-label={ariaLabel}
+    hidden
+  >
+    <div class="tc-select__list">
+      {
+        opts.map((opt) => {
+          const isSelected = opt.value === selected?.value;
+          return (
+            <button
+              type="button"
+              role="option"
+              class:list={['tc-select__option', isSelected && 'is-selected']}
+              data-cs-option={opt.value}
+              data-label={opt.label}
+              aria-selected={isSelected ? 'true' : 'false'}
+            >
+              <span class="tc-select__check" aria-hidden="true">
+                <Icon
+                  name="lucide:check"
+                  width={size === 'sm' ? 11 : 13}
+                  height={size === 'sm' ? 11 : 13}
+                />
+              </span>
+              {opt.icon && (
+                <Icon
+                  name={opt.icon}
+                  width={16}
+                  height={16}
+                  aria-hidden="true"
+                  class="tc-select__option-icon"
+                />
+              )}
+              <span class="tc-select__option-label">{opt.label}</span>
+              {opt.sub && <span class="tc-select__option-sub">{opt.sub}</span>}
+            </button>
+          );
+        })
+      }
+    </div>
+  </div>
+</div>
+
+<script>
+  function initCustomSelects() {
+    document.querySelectorAll<HTMLElement>('[data-tc-select]').forEach((root) => {
+      if (root.dataset.csReady === 'true') return;
+      root.dataset.csReady = 'true';
+
+      const trigger = root.querySelector<HTMLButtonElement>('[data-cs-trigger]')!;
+      const popover = root.querySelector<HTMLElement>('[data-cs-drop]')!;
+      const labelEl = root.querySelector<HTMLElement>('[data-cs-trigger-label]')!;
+      const triggerIcons = [...root.querySelectorAll<HTMLElement>('[data-cs-trigger-icon]')];
+      const options = [...root.querySelectorAll<HTMLButtonElement>('[data-cs-option]')];
+
+      function setOpen(open: boolean) {
+        trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        root.classList.toggle('is-open', open);
+        popover.hidden = !open;
+      }
+
+      function setValue(nextValue: string, emit = true) {
+        const targetOpt = options.find((o) => o.dataset.csOption === nextValue);
+        if (!targetOpt) return;
+        root.dataset.value = nextValue;
+        labelEl.textContent = targetOpt.dataset.label ?? targetOpt.textContent?.trim() ?? '';
+        triggerIcons.forEach((iconEl) => {
+          iconEl.hidden = iconEl.dataset.csTriggerIcon !== nextValue;
+        });
+        options.forEach((opt) => {
+          const active = opt.dataset.csOption === nextValue;
+          opt.classList.toggle('is-selected', active);
+          opt.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        if (emit) {
+          root.dispatchEvent(
+            new CustomEvent('tc:change', {
+              bubbles: true,
+              detail: { value: nextValue },
+            }),
+          );
+        }
+      }
+
+      trigger.addEventListener('click', () => {
+        const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+        setOpen(!isOpen);
+      });
+
+      options.forEach((opt) => {
+        opt.addEventListener('click', () => {
+          const val = opt.dataset.csOption!;
+          setValue(val, true);
+          setOpen(false);
+          trigger.focus();
+        });
+      });
+
+      root.addEventListener('keydown', (e) => {
+        const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+        if (e.key === 'Escape' && isOpen) {
+          e.preventDefault();
+          setOpen(false);
+          trigger.focus();
+          return;
+        }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!isOpen) {
+            setOpen(true);
+            return;
+          }
+          const currentIdx = options.findIndex((o) => o.dataset.csOption === root.dataset.value);
+          const delta = e.key === 'ArrowDown' ? 1 : -1;
+          const nextIdx = (currentIdx + delta + options.length) % options.length;
+          const nextOpt = options[nextIdx];
+          if (nextOpt) {
+            setValue(nextOpt.dataset.csOption!, true);
+          }
+        }
+      });
+
+      document.addEventListener('pointerdown', (e) => {
+        if (trigger.getAttribute('aria-expanded') === 'true' && !root.contains(e.target as Node)) {
+          setOpen(false);
+        }
+      });
+
+      root.addEventListener('tc:set-value', (e: Event) => {
+        const val = (e as CustomEvent<{ value: string }>).detail?.value;
+        if (val) setValue(val, false);
+      });
+    });
+  }
+
+  initCustomSelects();
+</script>
+
+<style>
+  .tc-select {
+    position: relative;
+    width: 100%;
+    font-family: var(--font-sans);
+  }
+
+  .tc-select__trigger {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition:
+      border-color 120ms var(--ease-standard),
+      box-shadow 120ms var(--ease-standard);
+  }
+
+  .tc-select--sm .tc-select__trigger {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 9999px;
+    font-size: 13px;
+  }
+
+  .tc-select__trigger:focus-visible,
+  .tc-select.is-open .tc-select__trigger {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-ring-soft);
+  }
+
+  .tc-select__value {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tc-select__trigger-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--color-text-secondary);
+  }
+  .tc-select__trigger-icon[hidden] {
+    display: none;
+  }
+
+  .tc-select__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tc-select__chevron {
+    flex-shrink: 0;
+    margin-left: 8px;
+    color: var(--color-text-secondary);
+    transition: transform 150ms var(--ease-standard);
+  }
+  .tc-select.is-open .tc-select__chevron {
+    transform: rotate(180deg);
+  }
+
+  .tc-select__popover {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 10px;
+    border: 1px solid var(--color-border);
+    background: #ffffff;
+    box-shadow: var(--shadow-lg);
+    animation: tc-select-fade-up 180ms var(--ease-standard) backwards;
+  }
+  .tc-select__popover[hidden] {
+    display: none;
+  }
+
+  @keyframes tc-select-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .tc-select__list {
+    display: flex;
+    flex-direction: column;
+    max-height: 280px;
+    overflow-y: auto;
+    padding: 4px 0;
+  }
+
+  .tc-select__option {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+    color: var(--color-text);
+    cursor: pointer;
+    transition:
+      background-color 100ms var(--ease-standard),
+      color 100ms var(--ease-standard);
+  }
+
+  .tc-select--sm .tc-select__option {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
+  .tc-select__option:hover:not(.is-selected) {
+    background: var(--color-surface-sunken);
+  }
+
+  .tc-select__option.is-selected {
+    background: var(--tc-green-50);
+    font-weight: 600;
+    color: var(--color-primary);
+  }
+
+  .tc-select__check {
+    width: 14px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-primary);
+    opacity: 0;
+  }
+  .tc-select__option.is-selected .tc-select__check {
+    opacity: 1;
+  }
+
+  .tc-select__option-icon {
+    flex-shrink: 0;
+    color: currentColor;
+  }
+
+  .tc-select__option-label {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tc-select__option-sub {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--color-text-secondary);
+  }
+</style>

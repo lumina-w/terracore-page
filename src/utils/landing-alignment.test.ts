@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
-import { OPERATION_SIZES } from '../../api/lead';
 import Impacto from '../components/organisms/Impacto.astro';
 import { BENEFITS, FAQ, IMPACT_ROWS, PLANS } from './constants';
 
@@ -19,8 +18,9 @@ import { BENEFITS, FAQ, IMPACT_ROWS, PLANS } from './constants';
 //   vacunas:   backend/health/models.py (expires_at is the next dose date) and
 //              backend/notifications/services.py (next-dose reminders)
 //   cancelar:  backend/core/middleware.py (a cancelled account stays read only)
-// Offer: Semilla available, Profesional in presale with a waiting list, no
-// Enterprise (terracore-docs docs/commercial.md, "Oferta").
+// Offer: Semilla available, Profesional in presale with a waiting list and no
+// trial, Enterprise tailored and contacted by WhatsApp (owner decision,
+// 2026-11-17; terracore-docs docs/commercial.md, "Oferta").
 
 const read = (relative: string) =>
   readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8');
@@ -47,43 +47,42 @@ describe('plan limits and roles', () => {
     expect(text).toContain('Colaborador');
   });
 
-  it('offers only Semilla and Profesional, with Profesional in presale', () => {
-    expect(PLANS.map((p) => p.name)).toEqual(['Semilla', 'Profesional']);
+  it('offers Semilla, Profesional in presale and Enterprise by WhatsApp', () => {
+    expect(PLANS.map((p) => p.name)).toEqual(['Semilla', 'Profesional', 'Enterprise']);
     const pro = plan('Profesional');
     expect(pro.badge).toBe('Preventa');
-    expect(pro.priceNote).toMatch(/Preventa con lista de espera/);
+    expect(pro.priceNote).toMatch(/Preventa con lista de espera, sin prueba gratuita/);
     expect(pro.cta).toMatch(/lista de espera/);
-    expect(PLANS.filter((p) => p.featured).map((p) => p.name)).toEqual(['Semilla']);
+    expect(PLANS.filter((p) => p.featured).map((p) => p.name)).toEqual(['Profesional']);
   });
 
-  it('never mentions an Enterprise plan in the landing or its public pages', () => {
-    const everything = JSON.stringify([PLANS, FAQ, BENEFITS, IMPACT_ROWS]);
-    expect(everything).not.toMatch(/Enterprise/);
-    for (const file of [
-      'public/llms.txt',
-      'src/pages/index.astro',
-      'src/pages/soporte.astro',
-      'src/pages/terminos.astro',
-      'src/components/organisms/Pricing.astro',
-      'src/components/organisms/Benefits.astro',
-      'src/components/organisms/SecuritySection.astro',
-    ]) {
-      expect(read(file), file).not.toMatch(/Enterprise/);
-    }
+  it('Enterprise has no price or trial and its CTA opens WhatsApp with a preset message', () => {
+    const ent = plan('Enterprise');
+    expect(ent.priceIsLabel).toBe(true);
+    expect(ent.priceNote ?? '').not.toMatch(/prueba/i);
+    expect(ent.ctaHref).toMatch(/^https:\/\/wa\.me\/\d+\?text=/);
+    expect(decodeURIComponent(ent.ctaHref.split('text=')[1])).toBe(
+      'Hola, quiero probar TerraCore Enterprise',
+    );
+    expect(featureText('Enterprise')).toContain('Usuarios y sedes sin tope');
+  });
+
+  it('Profesional CTA opens the waiting-list Google Form', () => {
+    expect(plan('Profesional').ctaHref).toBe('https://forms.gle/qjXqNmwLxcF669iJ7');
+  });
+
+  it('Semilla CTA opens the app sign-up', () => {
+    expect(plan('Semilla').ctaHref).toBe('https://app.terracoreapp.co/ingresar?registro');
+  });
+
+  it('only Semilla offers a free trial', () => {
+    const withTrial = PLANS.filter((p) => /prueba de \d+ días/i.test(p.priceNote ?? ''));
+    expect(withTrial.map((p) => p.name)).toEqual(['Semilla']);
   });
 
   it('never states the old Profesional limits (3 sedes, 15 usuarios)', () => {
     const everything = JSON.stringify([PLANS, FAQ, BENEFITS, IMPACT_ROWS]);
     expect(everything).not.toMatch(/3 sedes|15 usuarios|15 personas/);
-  });
-
-  it('each plan CTA preselects the operation size that matches its limits', () => {
-    expect(plan('Semilla').operationSize).toBe('small');
-    expect(plan('Profesional').operationSize).toBe('medium');
-
-    const label = (value: string) => OPERATION_SIZES.find((s) => s.value === value)?.label ?? '';
-    expect(label('small')).toMatch(/1 sede.*5 personas/);
-    expect(label('medium')).toMatch(/5 sedes.*10 personas/);
   });
 
   it('keeps the agreed monthly prices', () => {
@@ -103,7 +102,10 @@ describe('modules by plan', () => {
     expect(featureText('Semilla')).not.toContain('Herramientas');
     expect(featureText('Semilla')).not.toMatch(/Exportación CSV/);
     expect(featureText('Profesional')).toContain('Herramientas');
-    expect(featureText('Profesional')).toContain('Exportación CSV por módulo, con aprobación');
+    expect(featureText('Profesional')).toContain(
+      'Exportación CSV por módulo (directa para el Administrador; con aprobación para otros roles)',
+    );
+    expect(featureText('Profesional')).toContain('Finanzas: registro de pérdidas');
     expect(featureText('Profesional')).toContain('Proveedores y compras');
   });
 
@@ -144,11 +146,27 @@ describe('modules by plan', () => {
 
 describe('what is sold exists in the product', () => {
   // Pending in the product (back docs/API.md "Fuera de alcance"): custom
-  // reports, integrations API and DIAN/NIIF. They must not be sold yet.
+  // reports, integrations API and DIAN/NIIF. They must not be sold as available.
+  // The one exception is the API on Enterprise, announced as upcoming (owner
+  // decision, 2026-11-17).
   it('does not sell custom reports, an integrations API or DIAN/NIIF', () => {
-    const everything = JSON.stringify([PLANS, FAQ, BENEFITS, IMPACT_ROWS]);
+    const upcomingApi = /Acceso a la API \(próximamente\)/g;
+    const everything = JSON.stringify([PLANS, FAQ, BENEFITS, IMPACT_ROWS]).replace(upcomingApi, '');
     expect(everything).not.toMatch(/reportes a medida|\bAPI\b|\bDIAN\b|\bNIIF\b/i);
-    expect(read('public/llms.txt')).not.toMatch(/reportes a medida|\bAPI\b|\bDIAN\b|\bNIIF\b/i);
+    expect(read('public/llms.txt').replace(upcomingApi, '')).not.toMatch(
+      /reportes a medida|\bAPI\b|\bDIAN\b|\bNIIF\b/i,
+    );
+    expect(featureText('Enterprise')).toMatch(upcomingApi);
+  });
+
+  it('Profesional+ administrators export without approval; other roles ask for it', () => {
+    expect(featureText('Profesional')).toContain(
+      'Exportación CSV por módulo (directa para el Administrador; con aprobación para otros roles)',
+    );
+    expect(featureText('Enterprise')).not.toContain(
+      'Exportación CSV sin aprobación para el Administrador',
+    );
+    expect(featureText('Enterprise')).not.toContain('Finanzas: registro de pérdidas');
   });
 
   it('says every module works offline and names what needs a connection', () => {
@@ -276,13 +294,11 @@ describe('public text files', () => {
     );
   });
 
-  it('SECURITY.md covers the email provider api/lead.ts actually calls', () => {
-    const lead = read('api/lead.ts');
-    const security = read('SECURITY.md');
-    expect(lead).toContain('https://api.brevo.com/v3/smtp/email');
-    expect(security).toContain('Brevo');
-    expect(security).toContain('Supabase');
-    expect(security).not.toMatch(/trufflehog/i);
+  it('the docs no longer describe the removed lead form or its database', () => {
+    for (const file of ['SECURITY.md', 'CLAUDE.md', '.env.example', 'public/llms.txt']) {
+      expect(read(file)).not.toMatch(/supabase|brevo|api\/lead|#demo/i);
+    }
+    expect(read('SECURITY.md')).not.toMatch(/trufflehog/i);
   });
 
   it('CLAUDE.md only cites unit test files that exist', () => {

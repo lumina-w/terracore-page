@@ -5,8 +5,6 @@
 //   BENEFITS    -> Benefits.astro      (why-TerraCore grid)
 //   FAQ         -> FAQSection.astro (copy) + index.astro (FAQPage JSON-LD)
 
-import type { OperationSize } from '../../api/lead';
-
 // Single source of truth for the contact WhatsApp number, read at build time.
 export const WHATSAPP_NUMBER = import.meta.env.CONTACT_WHATSAPP || '573108283088';
 export const waLink = (text?: string) =>
@@ -33,21 +31,22 @@ export interface Plan {
   priceIsLabel: boolean;
   /** Small print under the price, or null when there is none. */
   priceNote: string | null;
-  /** Optional value-framing line (only used by the entry plan today). */
-  valueNote?: string;
+  /** At-a-glance limits, same labels on every plan so they compare row to row. */
+  facts: { icon: string; label: string; value: string }[];
+  /** How many features stay visible before the rest fold into "ver todo". */
+  visibleFeatures?: number;
   /** Bullet list of what the plan includes. */
   features: string[];
   /** CTA button label. */
   cta: string;
-  /** CTA destination. All plans route to the #demo lead form. */
+  /** CTA destination: the app sign-up, the Profesional waiting-list form, or WhatsApp. */
   ctaHref: string;
-  /** Highlights the card (dark style, accent CTA). Exactly one plan should set this. */
+  /** CTA icon; defaults to an arrow. */
+  ctaIcon?: string;
+  /** Recommended plan: dark card, accent CTA and a "Recomendado" pill. Exactly one plan sets this. */
   featured: boolean;
   /** Optional pill shown on the card's top corner (e.g. "Preventa"). */
   badge?: string;
-  /** Code of the `operation_size` radio in ContactForm.astro (OPERATION_SIZES
-   *  in api/lead.ts); preselected when this plan's CTA is clicked. */
-  operationSize: OperationSize;
 }
 
 export const PLANS: Plan[] = [
@@ -58,7 +57,12 @@ export const PLANS: Plan[] = [
     priceSub: '/mes',
     priceIsLabel: false,
     priceNote: 'Prueba de 14 días sin tarjeta',
-    valueNote: 'Menos de lo que cuesta una compra de urgencia evitable al mes.',
+    facts: [
+      { icon: 'lucide:map-pin', label: 'Sedes', value: '1' },
+      { icon: 'lucide:users', label: 'Usuarios', value: '5' },
+      { icon: 'lucide:rocket', label: 'Arranque', value: '24 horas' },
+    ],
+    visibleFeatures: 6,
     features: [
       'Deja de operar de memoria y con cuadernos',
       'Alertas antes de perder un animal o un insumo',
@@ -76,9 +80,10 @@ export const PLANS: Plan[] = [
       'Implementación en 24 horas',
     ],
     cta: 'Quiero el plan Semilla',
-    ctaHref: '/#demo',
-    featured: true,
-    operationSize: 'small',
+    ctaIcon: 'lucide:sprout',
+    ctaHref: 'https://app.terracoreapp.co/ingresar?registro',
+    featured: false,
+    badge: 'Disponible hoy',
   },
   {
     name: 'Profesional',
@@ -87,22 +92,53 @@ export const PLANS: Plan[] = [
     priceSub: '/mes',
     priceIsLabel: false,
     priceNote: 'Preventa con lista de espera, sin prueba gratuita',
+    facts: [
+      { icon: 'lucide:map-pin', label: 'Sedes', value: '5' },
+      { icon: 'lucide:users', label: 'Usuarios', value: '10' },
+      { icon: 'lucide:rocket', label: 'Arranque', value: '3 a 5 días' },
+    ],
     features: [
       'Sabe qué lote de producción deja margen y cuál no',
       'Todo lo de Semilla +',
       'Hasta 5 sedes',
       'Hasta 10 usuarios con roles Administrador, Operario y Colaborador (solo consulta)',
       'Herramientas (estado, último mantenimiento y su costo)',
-      'Exportación CSV por módulo, con aprobación por solicitud',
-      'Finanzas: rentabilidad por lote con su margen y aviso cuando el costo supera el ingreso',
+      'Exportación CSV por módulo (directa para el Administrador; con aprobación para otros roles)',
+      'Finanzas: rentabilidad por lote, animal y cultivo, con su margen y aviso cuando el costo supera el ingreso',
+      'Finanzas: registro de pérdidas',
       'Proveedores y compras',
       'Implementación en 3 a 5 días',
     ],
     cta: 'Unirme a la lista de espera',
-    ctaHref: '/#demo',
-    featured: false,
+    ctaHref: 'https://forms.gle/qjXqNmwLxcF669iJ7',
+    featured: true,
     badge: 'Preventa',
-    operationSize: 'medium',
+  },
+  {
+    name: 'Enterprise',
+    desc: 'Para empresas agropecuarias grandes, con muchas fincas o equipos numerosos.',
+    priceMain: 'A la medida',
+    priceSub: 'a la medida',
+    priceIsLabel: true,
+    priceNote: 'Lo armamos contigo por WhatsApp',
+    facts: [
+      { icon: 'lucide:map-pin', label: 'Sedes', value: 'Sin tope' },
+      { icon: 'lucide:users', label: 'Usuarios', value: 'Sin tope' },
+      { icon: 'lucide:rocket', label: 'Arranque', value: 'Guiado' },
+    ],
+    features: [
+      'Todo lo de Profesional +',
+      'Usuarios y sedes sin tope',
+      'Roles Administrador, Operario y Colaborador (solo consulta)',
+      'Implementación acompañada, con migración de tus históricos desde CSV o Excel',
+      'Capacitación de tu equipo en la finca',
+      'Canal directo por WhatsApp',
+      'Acceso a la API (próximamente)',
+    ],
+    cta: 'Escríbenos por WhatsApp',
+    ctaHref: waLink('Hola, quiero probar TerraCore Enterprise'),
+    ctaIcon: 'simple-icons:whatsapp',
+    featured: false,
   },
 ];
 
@@ -119,12 +155,12 @@ export const IMPACT_ROWS: ImpactRow[] = [
     before: 'Información en la cabeza de una persona',
     after: 'Datos compartidos con tu equipo, según su rol',
   },
-  { before: 'Compras de urgencia', after: 'Alertas antes de que se acabe el stock' },
-  { before: 'Vacunas vencidas', after: 'Recordatorio antes de la próxima dosis' },
+  { before: 'Compras de urgencia', after: 'Alerta cuando un insumo llega a su stock mínimo' },
+  { before: 'Vacunas y refuerzos olvidados', after: 'Aviso antes de la próxima dosis' },
   { before: '"Creo que…" para decidir', after: 'Números reales para decidir' },
   {
     before: 'Pérdidas sin saber por qué',
-    after: 'Pérdidas de cultivos y de producción registradas',
+    after: 'Cada pérdida registrada, total o parcial',
   },
 ];
 
@@ -140,8 +176,8 @@ export interface Benefit {
 export const BENEFITS: Benefit[] = [
   {
     icon: 'lucide:wifi',
-    title: 'Funciona offline en la finca',
-    desc: 'Registra en el corral aunque no haya señal. Lo que guardes se sincroniza cuando vuelve la red, con la app abierta.',
+    title: 'Funciona sin internet en la finca',
+    desc: 'Todos los módulos funcionan sin señal: registra en el corral y lo que guardes se sincroniza cuando vuelve la red, con la app abierta.',
   },
   {
     icon: 'lucide:clock',
@@ -156,12 +192,12 @@ export const BENEFITS: Benefit[] = [
   {
     icon: 'lucide:bar-chart-2',
     title: 'Decisiones con datos reales',
-    desc: 'Resultado del mes, ventas y gastos, producción por mes y consumo de insumos. En Profesional, además, costo y margen por lote. Lo que antes era suposición, ahora es un número.',
+    desc: 'Resultado del mes, ventas y gastos, producción por mes y consumo de insumos. En Profesional, además, costo y margen por lote, por cada animal vendido y por cultivo. Lo que antes era suposición, ahora es un número.',
   },
   {
     icon: 'lucide:alert-circle',
     title: 'Nada se te pasa',
-    desc: 'Próximas dosis de vacunas, stock bajo y animales enfermos. La alerta llega antes de que sea un problema.',
+    desc: 'Próximas dosis de vacunas, stock bajo y animales enfermos. Los avisos llegan a TerraCore y, si los activas, a tu celular o computador, antes de que sea un problema.',
   },
   {
     icon: 'lucide:leaf',
@@ -169,9 +205,19 @@ export const BENEFITS: Benefit[] = [
     desc: 'Sin jerga técnica. Sin términos en inglés. Hablamos de lotes, dosis, kilos y unidades, como en tu finca.',
   },
   {
+    icon: 'lucide:smartphone',
+    title: 'Se instala desde el navegador',
+    desc: 'Sin Play Store ni App Store. Se abre con su propio icono en el celular, la tablet o el computador, con botones amplios para usar en campo.',
+  },
+  {
+    icon: 'lucide:log-in',
+    title: 'La sesión no se cierra',
+    desc: 'Ingresas una vez en cada dispositivo. TerraCore mantiene tu sesión aunque cierres la app o pases días sin señal.',
+  },
+  {
     icon: 'lucide:handshake',
-    title: 'Construido con productores colombianos',
-    desc: 'TerraCore nació de entrevistas y trabajo directo con productores de Urabá, nuestro foco actual: una herramienta diseñada desde las necesidades reales de la finca.',
+    title: 'Pensado para fincas colombianas',
+    desc: 'Una herramienta diseñada desde las necesidades reales de la finca, ganadera, agrícola o mixta, con el lenguaje que se usa en el campo.',
   },
 ];
 
@@ -194,7 +240,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: '¿Qué diferencia hay entre los planes?',
-    a: 'Semilla (1 sede, 5 usuarios, roles Administrador y Operario) cubre Panel Central, animales, cultivos, salud animal, producción, insumos y finanzas: ventas, gastos, personal, cobros y pagos, resultado del mes e histórico. Profesional, en preventa con lista de espera, suma hasta 5 sedes y 10 usuarios, el rol Colaborador de solo consulta, herramientas, exportación CSV con aprobación, rentabilidad por lote, proveedores y compras. Ves solo los módulos de tu operación (ganadera, agrícola o mixta). El detalle completo está en la sección de Planes.',
+    a: 'Semilla (1 sede, 5 usuarios, roles Administrador y Operario) cubre Panel Central, animales, cultivos, salud animal, producción, insumos y finanzas: ventas, gastos, personal, cobros y pagos, resultado del mes e histórico. Profesional, en preventa con lista de espera, suma hasta 5 sedes y 10 usuarios, el rol Colaborador de solo consulta, herramientas, exportación CSV (directa para el Administrador y con aprobación para otros roles), rentabilidad por lote, animal y cultivo, registro de pérdidas, proveedores y compras. Ves solo los módulos de tu operación (ganadera, agrícola o mixta). El detalle completo está en la sección de Planes.',
   },
   {
     q: '¿Puedo cancelar en cualquier momento?',
@@ -226,7 +272,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: '¿Qué pasa con mis datos si dejo de usar TerraCore?',
-    a: 'Cancelar no borra tus datos: cuando la cancelación toma efecto, tu cuenta queda en solo lectura y sigues consultando lo que registraste. En Profesional puedes solicitar la exportación en CSV de tus módulos. Si quieres que eliminemos tu información, lo pides como titular siguiendo nuestra Política de Habeas Data.',
+    a: 'Cancelar no borra tus datos: cuando la cancelación toma efecto, tu cuenta queda en solo lectura y sigues consultando lo que registraste. Desde Profesional puedes exportar en CSV tus módulos. Si quieres que eliminemos tu información, lo pides como titular siguiendo nuestra Política de Habeas Data.',
   },
   {
     q: '¿El soporte es en español?',

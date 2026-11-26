@@ -1,4 +1,5 @@
 ---
+import SectionHead from '@molecules/SectionHead.astro';
 import LegalLayout from '@layouts/LegalLayout.astro';
 import { Icon } from 'astro-icon/components';
 import { waLink } from '@utils/constants';
@@ -14,14 +15,14 @@ const whatsapp = waLink();
   <!-- ── Hero ── -->
   <section class="terms-hero reveal">
     <div class="container">
-      <span class="eyebrow"><span class="num">·</span><span class="dot"></span>Documento legal</span
-      >
-      <h1>Política de <span class="em">Privacidad</span>.</h1>
-      <p>
-        Aquí te explicamos qué datos recopilamos, para qué los usamos y cómo los protegemos.
-        Operamos bajo la Ley 1581 de 2012 y el Decreto 1377 de 2013: tus datos están en buenas
-        manos.
-      </p>
+      <SectionHead eyebrow="Documento legal" level={1} onDark class="terms-hero__head">
+        Política de <span class="accent-text">Privacidad</span>.
+        <Fragment slot="lead">
+          Aquí te explicamos qué datos recopilamos, para qué los usamos y cómo los protegemos.
+          Operamos bajo la Ley 1581 de 2012 y el Decreto 1377 de 2013: tus datos están en buenas
+          manos.
+        </Fragment>
+      </SectionHead>
       <div class="terms-meta">
         <div class="item">
           <div class="l">Última actualización</div>
@@ -46,13 +47,13 @@ const whatsapp = waLink();
   <!-- ── TL;DR ── -->
   <section class="tldr-band reveal">
     <div class="container">
-      <div class="tldr-head">
-        <h2>Lo esencial, antes de entrar en detalle.</h2>
-        <p class="hint">
+      <SectionHead eyebrow="Resumen" class="tldr-head">
+        Lo esencial, antes de entrar en detalle.
+        <Fragment slot="lead">
           Este resumen facilita la lectura. En caso de duda prevalece el texto completo de las
           secciones que siguen más abajo.
-        </p>
-      </div>
+        </Fragment>
+      </SectionHead>
       <div class="tldr-grid">
         <div class="tldr-card">
           <div class="card-icon"><Icon name="lucide:minimize-2" width={18} height={18} /></div>
@@ -76,7 +77,7 @@ const whatsapp = waLink();
           <h3>Almacenamiento seguro</h3>
           <p>
             Cifrado TLS en tránsito, control de acceso por roles y revisiones periódicas. Servidores
-            en Europa con altos estándares de protección.
+            en Hostinger VPS con altos estándares de protección.
           </p>
         </div>
         <div class="tldr-card">
@@ -133,13 +134,14 @@ const whatsapp = waLink();
         <!-- Document -->
         <article class="doc">
           <section id="p1" class="doc-section">
-            <span class="num">01 · Responsable</span>
-            <h2>Responsable del tratamiento</h2>
-            <p class="intro">
-              El Responsable del tratamiento de datos personales, en los términos del artículo 3 de
-              la Ley 1581 de 2012, es <strong>Lúmina W</strong>, operadora de la plataforma
-              TerraCore.
-            </p>
+            <SectionHead eyebrow="Responsable" num="01" size="md" class="doc-head">
+              Responsable del tratamiento
+              <Fragment slot="lead"
+                >El Responsable del tratamiento de datos personales, en los términos del artículo 3
+                de la Ley 1581 de 2012, es <strong>Lúmina W</strong>, operadora de la plataforma
+                TerraCore.</Fragment
+              >
+            </SectionHead>
             <div class="def-block">
               <dl>
                 <div>
@@ -167,12 +169,13 @@ const whatsapp = waLink();
           </section>
 
           <section id="p2" class="doc-section">
-            <span class="num">02 · Datos que recopilamos</span>
-            <h2>Datos que recopilamos</h2>
-            <p class="intro">
-              Recopilamos únicamente la información estrictamente necesaria para prestarte el
-              servicio y cumplir con nuestras obligaciones legales:
-            </p>
+            <SectionHead eyebrow="Datos que recopilamos" num="02" size="md" class="doc-head">
+              Datos que recopilamos
+              <Fragment slot="lead"
+                >Recopilamos únicamente la información estrictamente necesaria para prestarte el
+                servicio y cumplir con nuestras obligaciones legales:</Fragment
+              >
+            </SectionHead>
             <h3>2.1. Datos de cuenta</h3>
             <ul>
               <li>Nombre completo o razón social.</li>
@@ -226,12 +229,23 @@ const whatsapp = waLink();
                 Esa ubicación del dispositivo queda guardada solo en él.
               </li>
             </ul>
+            <h3>2.5. Lista de espera del plan Profesional</h3>
+            <p>
+              Si te inscribes en la lista de espera, el formulario recoge tu nombre, correo,
+              WhatsApp, el nombre de tu finca o empresa, el departamento, el tipo de operación,
+              cuántas sedes y personas manejas, qué usas hoy para llevar los registros y qué te
+              interesa del plan. Lo envías solo si marcas la autorización de tratamiento de datos
+              del formulario.
+            </p>
           </section>
 
           <section id="p3" class="doc-section">
-            <span class="num">03 · Finalidades</span>
-            <h2>Finalidades del tratamiento</h2>
-            <p class="intro">Tus datos se tratan exclusivamente para los siguientes fines:</p>
+            <SectionHead eyebrow="Finalidades" num="03" size="md" class="doc-head">
+              Finalidades del tratamiento
+              <Fragment slot="lead"
+                >Tus datos se tratan exclusivamente para los siguientes fines:</Fragment
+              >
+            </SectionHead>
             <ol class="sub">
               <li>Prestar, administrar y mejorar los servicios de TerraCore.</li>
               <li>Gestionar la relación contractual y la facturación.</li>
@@ -240,6 +254,10 @@ const whatsapp = waLink();
                 soporte), en la app y, si los activas, como avisos en tu dispositivo.
               </li>
               <li>Brindar atención al cliente y soporte técnico.</li>
+              <li>
+                Contactarte por WhatsApp o correo cuando abra el plan Profesional, si te inscribiste
+                en su lista de espera.
+              </li>
               <li>
                 Verificar la identidad del administrador y el NIT de la organización, cuando se
                 solicita la verificación.
@@ -257,8 +275,9 @@ const whatsapp = waLink();
           </section>
 
           <section id="p4" class="doc-section">
-            <span class="num">04 · Base legal</span>
-            <h2>Base legal</h2>
+            <SectionHead eyebrow="Base legal" num="04" size="md" class="doc-head">
+              Base legal
+            </SectionHead>
             <p>El tratamiento de datos se realiza con base en:</p>
             <ul>
               <li>
@@ -271,8 +290,8 @@ const whatsapp = waLink();
               </li>
               <li>
                 <strong>Consentimiento específico:</strong> para la ubicación al ingresar, la verificación
-                de identidad y los avisos en el dispositivo. Son opcionales: si no los autorizas, sigues
-                usando el servicio.
+                de identidad, los avisos en el dispositivo y la lista de espera del plan Profesional.
+                Son opcionales: si no los autorizas, sigues usando el servicio.
               </li>
               <li>
                 <strong>Obligación legal:</strong> cumplimiento de normas tributarias, contables y regulatorias
@@ -283,8 +302,9 @@ const whatsapp = waLink();
           </section>
 
           <section id="p5" class="doc-section">
-            <span class="num">05 · Seguridad</span>
-            <h2>Almacenamiento y seguridad</h2>
+            <SectionHead eyebrow="Seguridad" num="05" size="md" class="doc-head">
+              Almacenamiento y seguridad
+            </SectionHead>
             <p>
               Implementamos medidas técnicas y organizativas adecuadas para proteger tus datos
               contra acceso no autorizado, pérdida, alteración o divulgación:
@@ -293,7 +313,7 @@ const whatsapp = waLink();
               <li>Cifrado en tránsito mediante TLS.</li>
               <li>Control de acceso basado en roles.</li>
               <li>Revisiones periódicas de seguridad.</li>
-              <li>Servidores Hostinger VPS ubicados en Europa.</li>
+              <li>Servidores en Hostinger VPS.</li>
               <li>
                 Los documentos de verificación se guardan aparte, en un almacenamiento privado sin
                 acceso público.
@@ -321,9 +341,12 @@ const whatsapp = waLink();
           </section>
 
           <section id="p6" class="doc-section">
-            <span class="num">06 · Compartición</span>
-            <h2>Compartición de datos</h2>
-            <p class="intro">Solo compartimos datos con terceros en los siguientes supuestos:</p>
+            <SectionHead eyebrow="Compartición" num="06" size="md" class="doc-head">
+              Compartición de datos
+              <Fragment slot="lead"
+                >Solo compartimos datos con terceros en los siguientes supuestos:</Fragment
+              >
+            </SectionHead>
             <div class="def-block">
               <dl>
                 <div>
@@ -351,10 +374,9 @@ const whatsapp = waLink();
             <div class="def-block">
               <dl>
                 <div>
-                  <dt>Vercel <span class="doc-tag">alojamiento del sitio y formulario</span></dt>
+                  <dt>Vercel <span class="doc-tag">alojamiento del sitio</span></dt>
                   <dd>
-                    Vercel aloja este sitio y recibe la información que envías en el formulario de
-                    contacto. Consulta su <a
+                    Vercel aloja este sitio. Consulta su <a
                       class="tc-link"
                       href="https://vercel.com/legal/privacy-policy"
                       target="_blank"
@@ -366,27 +388,12 @@ const whatsapp = waLink();
                   </dd>
                 </div>
                 <div>
-                  <dt>Supabase <span class="doc-tag">formulario de contacto</span></dt>
+                  <dt>Google Forms <span class="doc-tag">lista de espera de Profesional</span></dt>
                   <dd>
-                    Almacenamos en Supabase la información que envías en el formulario de contacto.
-                    Consulta su <a
+                    El formulario de la lista de espera del plan Profesional está en Google Forms, y
+                    sus respuestas se guardan en Google Sheets. Consulta su <a
                       class="tc-link"
-                      href="https://supabase.com/privacy"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      >política de privacidad<span class="sr-only">
-                        (abre en una pestaña nueva)</span
-                      ></a
-                    >.
-                  </dd>
-                </div>
-                <div>
-                  <dt>Brevo <span class="doc-tag">formulario de contacto</span></dt>
-                  <dd>
-                    Usamos Brevo para enviarnos por correo el aviso de cada mensaje del formulario
-                    de contacto, con los datos que escribiste. Consulta su <a
-                      class="tc-link"
-                      href="https://www.brevo.com/legal/privacypolicy/"
+                      href="https://policies.google.com/privacy"
                       target="_blank"
                       rel="noopener noreferrer"
                       >política de privacidad<span class="sr-only">
@@ -457,10 +464,16 @@ const whatsapp = waLink();
           </section>
 
           <section id="p7" class="doc-section">
-            <span class="num">07 · Transferencias internacionales</span>
-            <h2>Transferencias internacionales</h2>
+            <SectionHead
+              eyebrow="Transferencias internacionales"
+              num="07"
+              size="md"
+              class="doc-head"
+            >
+              Transferencias internacionales
+            </SectionHead>
             <p>
-              Tus datos se almacenan en la infraestructura de Hostinger VPS, Vercel y Supabase. Los
+              Tus datos se almacenan en la infraestructura de Hostinger VPS, Vercel y Google. Los
               proveedores de la sección 6.1 pueden procesarlos fuera de Colombia.
             </p>
             <p>
@@ -471,8 +484,9 @@ const whatsapp = waLink();
           </section>
 
           <section id="p8" class="doc-section">
-            <span class="num">08 · Retención</span>
-            <h2>Retención de datos</h2>
+            <SectionHead eyebrow="Retención" num="08" size="md" class="doc-head">
+              Retención de datos
+            </SectionHead>
             <p>
               Conservamos tus datos mientras tu cuenta esté activa o sea necesario para cumplir
               obligaciones legales, contractuales o contables.
@@ -493,6 +507,10 @@ const whatsapp = waLink();
               <li>
                 La ubicación aproximada de cada ingreso se conserva mientras exista tu usuario.
               </li>
+              <li>
+                Las respuestas de la lista de espera se conservan mientras dure la preventa del plan
+                Profesional, o hasta que pidas su supresión.
+              </li>
             </ul>
             <h3>8.2. Obligaciones legales</h3>
             <p>
@@ -503,12 +521,13 @@ const whatsapp = waLink();
           </section>
 
           <section id="p9" class="doc-section">
-            <span class="num">09 · Tus derechos</span>
-            <h2>Tus derechos</h2>
-            <p class="intro">
-              Como titular de datos personales en Colombia, conforme al artículo 8 de la Ley 1581 de
-              2012, tienes los siguientes derechos:
-            </p>
+            <SectionHead eyebrow="Tus derechos" num="09" size="md" class="doc-head">
+              Tus derechos
+              <Fragment slot="lead"
+                >Como titular de datos personales en Colombia, conforme al artículo 8 de la Ley 1581
+                de 2012, tienes los siguientes derechos:</Fragment
+              >
+            </SectionHead>
             <ul>
               <li>
                 <strong>Acceso:</strong> conocer qué datos personales tenemos sobre ti y cómo los usamos.
@@ -543,8 +562,9 @@ const whatsapp = waLink();
           </section>
 
           <section id="p10" class="doc-section">
-            <span class="num">10 · Cookies</span>
-            <h2>Cookies y analítica</h2>
+            <SectionHead eyebrow="Cookies" num="10" size="md" class="doc-head">
+              Cookies y analítica
+            </SectionHead>
             <p>
               Usamos <strong>Google Analytics 4 (GA4)</strong> para entender cómo se utiliza el sitio
               web y mejorar la experiencia. Los datos de GA4 son anonimizados y no se vinculan con tu
@@ -572,8 +592,9 @@ const whatsapp = waLink();
           </section>
 
           <section id="p11" class="doc-section">
-            <span class="num">11 · Cambios</span>
-            <h2>Cambios en la política</h2>
+            <SectionHead eyebrow="Cambios" num="11" size="md" class="doc-head">
+              Cambios en la política
+            </SectionHead>
             <p>
               Podemos actualizar esta política en cualquier momento. Los cambios materiales serán
               comunicados por correo electrónico con al menos <strong
@@ -588,12 +609,13 @@ const whatsapp = waLink();
           </section>
 
           <section id="p12" class="doc-section">
-            <span class="num">12 · Contacto</span>
-            <h2>Contacto</h2>
-            <p class="intro">
-              Para cualquier consulta sobre privacidad, tratamiento de datos o ejercicio de
-              derechos, escríbenos. Respondemos dentro de los plazos de la Ley 1581 de 2012:
-            </p>
+            <SectionHead eyebrow="Contacto" num="12" size="md" class="doc-head">
+              Contacto
+              <Fragment slot="lead"
+                >Para cualquier consulta sobre privacidad, tratamiento de datos o ejercicio de
+                derechos, escríbenos. Respondemos dentro de los plazos de la Ley 1581 de 2012:</Fragment
+              >
+            </SectionHead>
             <dl>
               <div>
                 <dt>Privacidad y tratamiento de datos</dt>

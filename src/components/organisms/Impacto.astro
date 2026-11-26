@@ -1,168 +1,383 @@
 ---
-import Eyebrow from '@atoms/Eyebrow.astro';
 import { Icon } from 'astro-icon/components';
+import SectionHead from '@molecules/SectionHead.astro';
+import ListRow from '@molecules/ListRow.astro';
+import Notice from '@molecules/Notice.astro';
 import { IMPACT_ROWS as rows } from '@utils/constants';
 ---
 
 <section class="section-pad impacto reveal" id="impacto">
   <div class="container">
-    <div class="section-head">
-      <div>
-        <Eyebrow num="·">Impacto</Eyebrow>
-        <h2 class="display lg" style="margin-top:16px">
-          Lo que cambia cuando operas con <span class="accent-text">información real</span>.
-        </h2>
+    <SectionHead eyebrow="Impacto">
+      Lo que cambia cuando operas con <span class="accent-text">información real</span>.
+      <Fragment slot="lead">
+        La mayoría de las fincas medianas todavía opera con Excel, cuadernos y WhatsApp, sea
+        ganadería, agricultura como café, plátano y hortalizas, o una operación mixta. El problema
+        no es falta de trabajo, es falta de visibilidad.
+      </Fragment>
+    </SectionHead>
+
+    <div class="impacto-stage" data-impact-motion>
+      <div class="ba">
+        {/* Visual column heads; each row names its own side for screen readers */}
+        <div class="ba-head" aria-hidden="true">
+          <span class="ba-head__col">
+            <span class="ba-head__title">Hoy</span>
+            <span class="ba-head__sub">Sin TerraCore</span>
+          </span>
+          <span></span>
+          <span class="ba-head__col">
+            <span class="ba-head__title">Con TerraCore</span>
+            <span class="ba-head__sub">Lo que ves desde el primer día</span>
+          </span>
+        </div>
+        <ul class="ba-pairs">
+          {
+            rows.map((r) => (
+              <li class="ba-pair ba-step" data-impact-step>
+                <div class="ba-side ba-before">
+                  <span class="ba-tag">Hoy</span>
+                  <ListRow title={r.before} icon="lucide:x" iconTone="danger" />
+                </div>
+                <span class="ba-arrow" aria-hidden="true">
+                  <span class="ba-arrow__line" />
+                  <Icon name="lucide:chevron-right" width={16} height={16} class="ba-arrow__head" />
+                </span>
+                <div class="ba-side ba-after">
+                  <span class="ba-tag">Con TerraCore</span>
+                  <ListRow title={r.after} icon="lucide:check" iconTone="success" />
+                </div>
+              </li>
+            ))
+          }
+        </ul>
       </div>
-      <p class="lead">
-        La mayoría de las fincas medianas todavía opera con Excel, cuadernos y WhatsApp: ganadería
-        en Urabá, operaciones mixtas, agricultura como café, plátano y hortalizas. El problema no es
-        falta de trabajo, es falta de visibilidad.
-      </p>
-    </div>
 
-    <div class="ba">
-      <div class="ba-head ba-head--before">Antes</div>
-      <div class="ba-head ba-head--after">Después</div>
-      {
-        rows.map((r) => (
-          <Fragment>
-            <div class="ba-cell ba-cell--before">
-              <Icon name="lucide:x" width={18} height={18} class="ba-ico ba-ico--before" />
-              <span>{r.before}</span>
-            </div>
-            <div class="ba-cell ba-cell--after">
-              <Icon name="lucide:check" width={18} height={18} class="ba-ico ba-ico--after" />
-              <span>{r.after}</span>
-            </div>
-          </Fragment>
-        ))
-      }
-    </div>
-
-    <div class="impacto-stat">
-      <div class="impacto-stat__body">
-        <div class="impacto-stat__label">Menos pérdidas donde hoy se te escapan sin verlas</div>
-        <p class="impacto-stat__context">
-          Compras de emergencia, desperdicio de insumos y brotes sanitarios sin detectar a tiempo
-          son las fugas más comunes de una finca. TerraCore las vuelve visibles para que dejes de
-          pagarlas.
-        </p>
+      <div class="ba-step impacto-notice-step" data-impact-step>
+        <Notice
+          tone="brand"
+          icon="lucide:trending-down"
+          title="Menos pérdidas donde hoy se te escapan sin verlas"
+          class="impacto-notice"
+        >
+          Compras de urgencia, insumos desperdiciados y brotes sanitarios detectados tarde son las
+          fugas más comunes de una finca. TerraCore las vuelve visibles para que dejes de pagarlas.
+        </Notice>
       </div>
     </div>
   </div>
 </section>
 
+<script>
+  import { initImpactMotion } from '../../scripts/impact-motion';
+  initImpactMotion();
+</script>
+
 <style>
-  #impacto .section-head {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    align-items: start;
+  /* Above the hero's faded tail, which runs under this section's top padding */
+  .impacto {
+    position: relative;
   }
+
+  /* One card: the column heads over the before → after pairs */
   .ba {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
     margin-top: 40px;
+    /* clip, not hidden: a hidden overflow makes the card the scroll container the
+       pairs' view timelines would track, and it never scrolls */
+    overflow: clip;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: #ffffff;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  }
+  @supports not (overflow: clip) {
+    .ba {
+      overflow: hidden;
+    }
+  }
+  .ba-head,
+  .ba-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
+    align-items: center;
   }
   .ba-head {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 15px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    padding: 12px 18px;
-    border-radius: 10px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--color-border);
   }
-  .ba-head--before {
-    color: var(--color-text-secondary);
-    background: var(--color-surface-sunken);
-  }
-  .ba-head--after {
-    color: var(--color-accent-fg);
-    background: var(--color-accent);
-  }
-  .ba-cell {
+  .ba-head__col {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 16px 18px;
-    border-radius: 10px;
-    font-size: 15px;
-    line-height: 1.35;
-    border: 1px solid var(--color-border);
+    flex-direction: column;
+    gap: 2px;
   }
-  .ba-cell--before {
-    background: var(--color-surface);
-    color: var(--color-text-secondary);
-  }
-  .ba-cell--after {
-    background: var(--color-surface);
-    color: var(--color-text);
+  .ba-head__title {
+    font-size: 16px;
+    line-height: 24px;
     font-weight: 600;
-    border-color: var(--color-border-strong);
+    color: var(--color-text);
   }
-  .ba-ico {
-    flex: 0 0 auto;
-  }
-  .ba-ico--before {
-    color: var(--color-text-muted);
-  }
-  .ba-ico--after {
-    color: var(--color-accent);
+  .ba-head__sub {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--color-text-secondary);
   }
 
-  .impacto-stat {
+  .ba-pairs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ba-pair {
+    border-bottom: 1px solid var(--color-surface-sunken);
+  }
+  .ba-pair:last-child {
+    border-bottom: 0;
+  }
+  .ba-side :global(.tc-list-row) {
+    border-bottom: 0;
+    background: transparent;
+  }
+  .ba-tag {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .ba-arrow {
     display: flex;
     align-items: center;
-    gap: 28px;
-    margin-top: 40px;
-    padding: 32px;
-    border-radius: 16px;
-    background: var(--color-text);
-    color: var(--color-text-on-dark);
+    justify-content: center;
+    color: var(--color-text-secondary);
   }
-  .impacto-stat__val {
-    font-family: var(--font-display);
-    font-size: clamp(48px, 8vw, 76px);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
-    line-height: 1;
-    color: var(--color-accent);
-    flex: 0 0 auto;
-  }
-  .impacto-stat__label {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 17px;
-    line-height: 1.3;
-  }
-  .impacto-stat__context {
-    margin: 10px 0 0;
-    font-size: 15px;
-    line-height: 1.5;
-    color: rgba(255, 255, 255, 0.78);
-  }
-  .impacto-stat__footnote {
-    margin: 14px 0 0;
-    font-size: 12.5px;
-    line-height: 1.5;
-    color: var(--color-text-muted);
+  .ba-arrow__line {
+    width: 20px;
+    height: 2px;
+    margin-right: -6px;
+    border-radius: 1px;
+    background: currentColor;
+    transform-origin: left center;
   }
 
+  .impacto :global(.impacto-notice) {
+    margin-top: 16px;
+  }
+
+  /* Phones: each problem sits right above its answer, the arrow points down */
   @media (max-width: 640px) {
-    .ba {
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
     .ba-head {
       display: none;
     }
-    .impacto-stat {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 16px;
-      padding: 24px;
+    .ba-pair {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 4px 0;
+    }
+    .ba-tag {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      padding: 8px 20px 0;
+      clip: auto;
+      font-size: 11px;
+      line-height: 16px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--color-text-secondary);
+    }
+    .ba-side :global(.tc-list-row) {
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+    .ba-arrow {
+      width: 16px;
+      height: 28px;
+      margin-left: 28px;
+      rotate: 90deg;
+    }
+  }
+
+  /* Scroll story: each pair plays as it scrolls into view and rewinds on the way
+     up. The flag on the stage is 'css' with scroll-driven animations and 'js'
+     otherwise, where the same keyframes run paused at the script's --impact-p.
+     Without the script, or with reduced motion, everything stays put. */
+  @media (prefers-reduced-motion: no-preference) {
+    .impacto-stage:is([data-impact-motion='css'], [data-impact-motion='js']) .ba-before {
+      animation-name: impact-before-in;
+    }
+    .impacto-stage:is([data-impact-motion='css'], [data-impact-motion='js'])
+      .ba-before
+      :global(.tc-list-row__chip) {
+      animation-name: impact-before-chip;
+    }
+    .impacto-stage:is([data-impact-motion='css'], [data-impact-motion='js'])
+      .ba-before
+      :global(.tc-list-row__text) {
+      animation-name: impact-before-text;
+    }
+    .impacto-stage:is([data-impact-motion='css'], [data-impact-motion='js']) .ba-arrow__line {
+      animation-name: impact-arrow-line;
+    }
+    .impacto-stage:is([data-impact-motion='css'], [data-impact-motion='js'])
+      .ba-arrow
+      :global(.ba-arrow__head) {
+      animation-name: impact-arrow-head;
+    }
+    .impacto-stage:is([data-impact-motion='css'], [data-impact-motion='js']) .ba-after {
+      animation-name: impact-after-in;
+    }
+    .impacto-stage:is([data-impact-motion='css'], [data-impact-motion='js'])
+      .ba-after
+      :global(.tc-list-row__chip) {
+      animation-name: impact-after-chip;
+    }
+    .impacto-stage:is([data-impact-motion='css'], [data-impact-motion='js'])
+      .impacto-notice-step
+      :global(.tc-notice) {
+      animation-name: impact-notice-in;
+    }
+    .impacto-stage:is([data-impact-motion='css'], [data-impact-motion='js'])
+      .impacto-notice-step
+      :global(.tc-notice__chip) {
+      animation-name: impact-notice-chip;
+    }
+
+    /* Each step is its own view timeline; only its children move, so the
+       timeline never measures a shifted box */
+    .impacto-stage[data-impact-motion='css'] .ba-step {
+      view-timeline: --impact-step block;
+    }
+    /* Longhands only: the minifier folds a timeline into the `animation`
+       shorthand, which browsers then reject */
+    .impacto-stage[data-impact-motion='css'] .ba-step :global(*) {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --impact-step;
+      animation-range: entry 100% cover 60%;
+    }
+
+    .impacto-stage[data-impact-motion='js'] .ba-step :global(*) {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-duration: 1s;
+      animation-play-state: paused;
+      animation-delay: calc(var(--impact-p, 0) * -1s);
+    }
+  }
+
+  @keyframes impact-before-in {
+    0% {
+      opacity: 0;
+      translate: -48px 0;
+      animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+    }
+    30%,
+    100% {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  /* The problem fades back once its answer lands */
+  @keyframes impact-before-chip {
+    0%,
+    62% {
+      opacity: 1;
+    }
+    88%,
+    100% {
+      opacity: 0.45;
+    }
+  }
+  @keyframes impact-before-text {
+    0%,
+    62% {
+      opacity: 1;
+    }
+    88%,
+    100% {
+      opacity: 0.8;
+    }
+  }
+  @keyframes impact-arrow-line {
+    0%,
+    24% {
+      scale: 0 1;
+      animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+    }
+    50%,
+    100% {
+      scale: 1 1;
+    }
+  }
+  @keyframes impact-arrow-head {
+    0%,
+    40% {
+      opacity: 0;
+      translate: -16px 0;
+      animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+    }
+    56%,
+    100% {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes impact-after-in {
+    0%,
+    44% {
+      opacity: 0;
+      translate: 64px 0;
+      animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+    }
+    76%,
+    100% {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes impact-after-chip {
+    0%,
+    64% {
+      opacity: 0;
+      scale: 0.5;
+    }
+    82% {
+      opacity: 1;
+      scale: 1.15;
+    }
+    92%,
+    100% {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  @keyframes impact-notice-in {
+    0% {
+      opacity: 0;
+      translate: 0 32px;
+      animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+    }
+    60%,
+    100% {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes impact-notice-chip {
+    0%,
+    40% {
+      opacity: 0;
+      translate: 0 -8px;
+      animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+    }
+    80%,
+    100% {
+      opacity: 1;
+      translate: 0 0;
     }
   }
 </style>

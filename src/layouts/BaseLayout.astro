@@ -5,6 +5,7 @@ import SpeedInsights from '@vercel/speed-insights/astro';
 import Header from '@organisms/Header.astro';
 import Footer from '@organisms/Footer.astro';
 import WhatsAppFloat from '@organisms/WhatsAppFloat.astro';
+import PageLoader from '@atoms/PageLoader.astro';
 
 interface Props {
   title: string;
@@ -106,69 +107,14 @@ const gaId = import.meta.env.PUBLIC_GA_ID;
   </head>
   <body>
     <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
-    <div id="page-loader" class="page-loader" aria-hidden="true" hidden>
-      <div class="page-loader__spinner"></div>
-    </div>
+    <PageLoader />
     <Header />
-    <slot />
-    <Footer />
+    <div class="page-frame">
+      <slot />
+      <Footer />
+    </div>
     <WhatsAppFloat />
     <Analytics />
     <SpeedInsights />
   </body>
 </html>
-
-<style is:global>
-  .page-loader {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background: var(--color-bg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    transition: opacity 180ms var(--ease-standard);
-    pointer-events: none;
-  }
-  .page-loader[hidden] { display: none; }
-  .page-loader.is-visible {
-    opacity: 1;
-    pointer-events: all;
-  }
-  .page-loader__spinner {
-    width: 40px;
-    height: 40px;
-    border: 3px solid var(--color-border);
-    border-top-color: var(--color-accent);
-    border-radius: 50%;
-    animation: tc-spin 600ms linear infinite;
-  }
-  @keyframes tc-spin { to { transform: rotate(360deg); } }
-</style>
-
-<script>
-  const loader = document.getElementById('page-loader') as HTMLElement | null;
-  if (loader) {
-    document.addEventListener('click', (e) => {
-      const a = (e.target as Element).closest('a');
-      if (!a) return;
-      const href = a.getAttribute('href');
-      if (!href) return;
-      if (
-        href.startsWith('#') ||
-        href.startsWith('mailto:') ||
-        href.startsWith('tel:') ||
-        a.target === '_blank' ||
-        a.hasAttribute('download')
-      ) return;
-      try {
-        const url = new URL(href, location.href);
-        if (url.hostname !== location.hostname) return;
-        if (url.pathname === location.pathname) return;
-      } catch { return; }
-      loader.hidden = false;
-      requestAnimationFrame(() => loader.classList.add('is-visible'));
-    });
-  }
-</script>

@@ -1,0 +1,128 @@
+---
+/**
+ * The one section header of the site: eyebrow, display title and lead, stacked in a
+ * single column, title and lead as wide as their container. Wrap the words
+ * to highlight in `<span class="accent-text">`. `onDark` is for the dark bands
+ * (Showcase, Seguridad, the legal and support heroes).
+ */
+import Eyebrow from '@atoms/Eyebrow.astro';
+
+type Props = {
+  eyebrow: string;
+  /** Number shown before the eyebrow; `·` for an unnumbered section. */
+  num?: string;
+  /** 1 for a page hero, 2 for a section of the page, 3 for a block inside a section. */
+  level?: 1 | 2 | 3;
+  /** lg for heroes and sections, md for blocks inside a section and legal clauses. */
+  size?: 'lg' | 'md';
+  onDark?: boolean;
+  /** `center` for a centered band (the closing CTA). */
+  align?: 'start' | 'center';
+  /** id of the heading, for `aria-labelledby`. */
+  headingId?: string;
+  class?: string;
+};
+
+const {
+  eyebrow,
+  num = '·',
+  level = 2,
+  size = 'lg',
+  onDark = false,
+  align = 'start',
+  headingId,
+  class: className,
+} = Astro.props;
+const Heading = `h${level}` as const;
+// Section titles type themselves in once they scroll into view (scripts/type-titles.ts)
+const typed = level === 2 && size === 'lg';
+const hasLead = Astro.slots.has('lead');
+---
+
+<div
+  class:list={[
+    'tc-section-head',
+    onDark && 'tc-section-head--dark',
+    align === 'center' && 'tc-section-head--center',
+    `tc-section-head--${size}`,
+    className,
+  ]}
+>
+  <Eyebrow num={num} onDark={onDark}>{eyebrow}</Eyebrow>
+  <Heading
+    class:list={['display', size, 'tc-section-head__title']}
+    id={headingId}
+    data-type-title={typed ? '' : undefined}><slot /></Heading
+  >
+  {
+    hasLead && (
+      <p class="lead tc-section-head__lead">
+        <slot name="lead" />
+      </p>
+    )
+  }
+</div>
+
+<style>
+  .tc-section-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 56px;
+  }
+  /* Title and lead always take the full width of their container */
+  .tc-section-head__title,
+  .tc-section-head__lead {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+  /* Fill each line to the container width instead of balancing them shorter.
+     `wrap` first: browsers without `pretty` (Firefox) would otherwise keep the global `balance` */
+  .tc-section-head__title {
+    text-wrap: wrap;
+    text-wrap: pretty;
+  }
+  .tc-section-head__lead {
+    color: var(--color-text-secondary);
+  }
+  .tc-section-head--md {
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .tc-section-head--md .tc-section-head__lead {
+    font-size: 16px;
+    line-height: 26px;
+  }
+  .tc-section-head :global(.accent-text) {
+    color: var(--color-text-link);
+  }
+
+  .tc-section-head--dark .tc-section-head__title {
+    color: #fff;
+  }
+  .tc-section-head--dark :global(.accent-text) {
+    color: var(--color-accent);
+  }
+  .tc-section-head--dark .tc-section-head__lead {
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .tc-section-head--center {
+    align-items: center;
+    text-align: center;
+  }
+  .tc-section-head--center .tc-section-head__title {
+    text-wrap: balance;
+  }
+
+  @media (max-width: 880px) {
+    .tc-section-head {
+      margin-bottom: 40px;
+    }
+    .tc-section-head--md {
+      margin-bottom: 20px;
+    }
+  }
+</style>

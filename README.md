@@ -19,7 +19,7 @@ Landing page de **TerraCore** — plataforma colombiana de gestión agroindustri
 | Vitest           | 4.x     | Tests unitarios                             |
 | Playwright       | 1.x     | Tests E2E                                   |
 
-Output: `static`, todas las páginas son estáticas, sin adapter de Astro. "Estático" describe cómo se genera el HTML (pre-renderado en build, sin servidor armándolo por request), no si la página tiene forms o interactividad: el form `#demo` (`ContactForm.astro`) funciona porque envía los datos a `/api/lead`, una Vercel Function en la carpeta `api/` de la raíz que Vercel despliega junto al build estático, sin adapter de Astro. No hay ninguna ruta `prerender = false` en la app: Vercel sirve `dist/` directo.
+Output: `static`, todas las páginas son estáticas, sin adapter de Astro y sin código de servidor: la landing no tiene formulario ni base de datos. Los contactos salen de la landing (registro en la app, formulario de Google de la lista de espera de Profesional o WhatsApp). No hay ninguna ruta `prerender = false` en la app: Vercel sirve `dist/` directo.
 
 ---
 
@@ -44,12 +44,11 @@ Copiar `.env.example` y completar:
 
 ```env
 PUBLIC_GA_ID=G-XXXXXXXXXX        # Google Analytics 4 (opcional; tracking desactivado si está vacío)
-MAIN_CTA_URL=/#demo                      # URL destino de los botones CTA (default /#demo)
 PUBLIC_SITE_URL=https://terracoreapp.co  # URL canónica del sitio (default https://terracoreapp.co)
 CONTACT_WHATSAPP=573108283088            # Número de WhatsApp de contacto, solo dígitos (default 573108283088)
 ```
 
-El form `#demo` (`ContactForm.astro`) es solo para leads comerciales (el soporte va por WhatsApp o correo) y envía a `api/lead.ts`, que necesita variables de servidor (nunca `PUBLIC_*`): `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` (obligatorias en producción, sin ellas responde 500) y `BREVO_API_KEY`, `CONTACT_TO`, `CONTACT_FROM` (opcionales, para el aviso por correo vía Brevo). Los leads se guardan en `public.leads`, la tabla compartida con las landings de OKroot y Lúmina W en el proyecto de Supabase de producción, con `product = 'terracore'` fijado por el servidor. La tabla se crea una vez con `supabase/leads.sql` (idéntico en los tres repos) en el SQL editor de Supabase. Solo se guarda en producción (`VERCEL_ENV=production`): stg y local no tienen base de datos y responden 503. Detalle del flujo en `CLAUDE.md` (Lead capture). `CONTACT_WHATSAPP` sí lo usa: es la fuente única del número de WhatsApp para todo el sitio (`WHATSAPP_NUMBER`/`waLink()` en `src/utils/constants.ts`), nada queda hardcodeado por componente.
+`CONTACT_WHATSAPP` es la fuente única del número de WhatsApp para todo el sitio (`WHATSAPP_NUMBER`/`waLink()` en `src/utils/constants.ts`), nada queda hardcodeado por componente.
 
 `PUBLIC_*` quedan expuestas en el bundle del cliente.
 
@@ -81,42 +80,46 @@ pnpm run test:e2e:ui    # Playwright en modo UI
 
 ```
 src/
+├── assets/
+│   ├── images/         # Fotos (terracore.webp, avatar.webp) optimizadas en build
+│   └── screens/app/    # Capturas de pantalla de la app (.webp)
 ├── components/
-│   ├── ContactForm.astro   # Form #demo (envía a /api/lead)
-│   ├── atoms/          # Eyebrow
-│   ├── molecules/      # Brand, FloatChip
-│   ├── organisms/      # Secciones de página, incluye Header/Footer
+│   ├── atoms/          # Badge, Button, Chip, Eyebrow, IconButton, PageLoader, TextAction, TypeIconChip
+│   ├── molecules/      # Brand, DataTable, FloatChip, KpiCard, ListRow, Notice, SectionCard, SectionHead
+│   ├── organisms/      # Secciones de página, incluye Header, Footer y WhatsAppFloat
 │   └── templates/      # LandingTemplate (ensambla todos los organismos)
 ├── layouts/
-│   ├── BaseLayout.astro    # Head, GA4, skip link, Header, Footer
-│   └── LegalLayout.astro   # Envuelve BaseLayout para páginas legales
+│   ├── BaseLayout.astro    # Head, GA4, skip link, Header, Footer, WhatsAppFloat
+│   └── LegalLayout.astro   # Envuelve BaseLayout para páginas legales y soporte
 ├── pages/
 │   ├── index.astro         # Landing principal
+│   ├── soporte.astro       # Página de soporte y contacto
 │   ├── terminos.astro      # Términos y condiciones
 │   ├── privacidad.astro    # Política de privacidad
-│   └── habeas-data.astro   # Habeas Data
-├── scripts/
-│   ├── reveal.ts           # IntersectionObserver para la clase .reveal
-│   └── reveal.test.ts
+│   ├── habeas-data.astro   # Habeas Data
+│   └── 404.astro           # Página 404 personalizada
+├── scripts/                # Módulos vanilla-JS (reveal, hero-motion, nav-motion, etc.)
 ├── styles/
 │   └── globals.css         # Tokens de diseño, reset, utilidades globales
 └── utils/
-    ├── constants.ts        # Datos estáticos: PLANS, PROBLEMS, FEATURES, FAQ
-    └── constants.test.ts
+    ├── constants.ts        # Fuente única de verdad: PLANS, IMPACT_ROWS, BENEFITS, FAQ
+    ├── constants.test.ts
+    └── landing-alignment.test.ts
 e2e/                         # Tests E2E (Playwright)
 ├── landing.spec.ts
 ├── faq.spec.ts
 ├── mobile-nav.spec.ts
-└── legal-pages.spec.ts
+├── legal-pages.spec.ts
+├── pricing-cta.spec.ts
+├── showcase-mobile.spec.ts
+└── ...                     # Specs de animaciones y visibilidad (enter-once, hero-motion, etc.)
 public/
 ├── logo.ico
 ├── terracore.jpg           # OG image por defecto (1200×630)
 ├── robots.txt
 ├── llms.txt                # Resumen de producto/sitio para crawlers LLM
-├── screens/                # Capturas de pantalla del dashboard (.webp)
-├── images/                 # Foto de finca (terracore.webp)
 └── videos/
-    └── demo.mp4
+    └── recorrido-app.mp4
 ```
 
 ### Aliases de importación
@@ -143,13 +146,13 @@ public/
 
 ## Deploy
 
-El sitio se despliega en Vercel: las páginas son 100% estáticas, sin adapter de Astro. El build genera `dist/` y Vercel lo sirve directo; lo único con servidor es `api/lead.ts`, que Vercel despliega como función. Los headers de seguridad (incluida la CSP) están en `vercel.json`.
+El sitio se despliega en Vercel: las páginas son 100% estáticas, sin adapter de Astro. El build genera `dist/` y Vercel lo sirve directo. Los headers de seguridad (incluida la CSP) están en `vercel.json`.
 
 ```bash
 pnpm run build
 ```
 
-Vercel ejecuta el build y despliega automáticamente (`main` a producción, un preview por PR). Las variables de entorno se configuran en Vercel (Project → Settings → Environment Variables), para Production y Preview: `PUBLIC_GA_ID`, `MAIN_CTA_URL`, `PUBLIC_SITE_URL`, `CONTACT_WHATSAPP` y las del aviso por correo (`BREVO_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`). `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` van solo en Production. Los leads del form `#demo` quedan en la tabla compartida `public.leads` de Supabase. `api/` no corre con `pnpm run dev`: `npx vercel dev` o el preview de stg prueban la validación del form, pero responden 503 a un lead válido porque solo producción guarda.
+Vercel ejecuta el build y despliega automáticamente (`main` a producción, un preview por PR). Las variables de entorno se configuran en Vercel (Project → Settings → Environment Variables), para Production y Preview: `PUBLIC_GA_ID`, `PUBLIC_SITE_URL` y `CONTACT_WHATSAPP`.
 
 El sitemap se genera automáticamente en `dist/sitemap-index.xml` durante `pnpm run build`.
 
@@ -158,7 +161,7 @@ El sitemap se genera automáticamente en `dist/sitemap-index.xml` durante `pnpm 
 ## Notas de configuración
 
 - `BaseLayout.astro` está excluido de Prettier (`.prettierignore`) porque Prettier 3 rompe la sintaxis `is:inline`. Editar manualmente.
-- `src/utils/constants.ts` define `PLANS`, `PROBLEMS`, `FEATURES` y `FAQ` (en ese orden). Solo `FAQ` se consume hoy (en `index.astro`, para el JSON-LD de FAQPage); las secciones aún tienen su copy inline. `constants.ts` puede ser la fuente de verdad si se consolidan los datos.
+- `src/utils/constants.ts` es la fuente única de verdad para `PLANS` (`Pricing.astro`), `IMPACT_ROWS` (`Impacto.astro`), `BENEFITS` (`Benefits.astro`) y `FAQ` (`FAQSection.astro` y JSON-LD en `index.astro`).
 - `MetricsBand`, `CaseStudies` y `Testimonials` están en `LandingTemplate` pero ocultos (`display:none`) hasta tener datos reales de validación.
 
-Última revisión: 2026-09-23
+Última revisión: 2026-11-24

@@ -1,163 +1,555 @@
 ---
-import Eyebrow from '@atoms/Eyebrow.astro';
+import SectionHead from '@molecules/SectionHead.astro';
 import { Icon } from 'astro-icon/components';
 
 const items = [
   {
     icon: 'lucide:shield',
     h: 'Cifrado en tránsito',
-    p: 'TLS en todos los endpoints. Ninguna comunicación viaja sin cifrar.',
+    p: 'Todas las conexiones usan TLS. Ninguna comunicación viaja sin cifrar.',
+  },
+  {
+    icon: 'lucide:building-2',
+    h: 'Datos aislados por empresa',
+    p: 'La información de tu finca pertenece solo a tu cuenta. Otras empresas no pueden verla ni modificarla.',
   },
   {
     icon: 'lucide:users',
     h: 'Roles y permisos',
-    p: 'Cada usuario ve solo lo que necesita según su rol. Sin accesos de más, sin información expuesta.',
+    p: 'Cada usuario ve solo lo que su rol y sus sedes le permiten. Sin accesos de más, sin información expuesta.',
+  },
+  {
+    icon: 'lucide:key-round',
+    h: 'Tu contraseña manda',
+    p: 'Si cambias tu contraseña, TerraCore cierra la sesión en tus otros dispositivos.',
   },
   {
     icon: 'lucide:cloud',
     h: 'Tus datos, tuyos',
-    p: 'Cancelar no borra tus datos: tu cuenta queda en solo lectura. En el plan Profesional exportas a CSV con una solicitud que aprueba un administrador.',
+    p: 'Cancelar no borra tus datos: tu cuenta queda en solo lectura. Desde el plan Profesional el Administrador exporta a CSV de forma directa (otros roles mediante solicitud).',
   },
   {
     icon: 'lucide:eye-off',
     h: 'Sin minería de datos',
     p: 'Tu información no se usa para publicidad ni para entrenar modelos de IA. Punto.',
   },
-  {
-    icon: 'lucide:wifi-off',
-    h: 'Trabajo sin conexión',
-    p: 'Si en la finca se cae la señal, sigues registrando: la app guarda lo que anotas en tu dispositivo y lo sincroniza cuando vuelve la red.',
-  },
 ];
 ---
 
-<section class="security reveal">
+<section class="security reveal" id="seguridad">
   <div class="container">
-    <div class="security-head">
-      <div>
-        <Eyebrow num="04" onDark>Privacidad y seguridad</Eyebrow>
-        <h2 class="display lg security-heading">
-          Tu finca es tuya.<br /><span class="accent">Tus datos también.</span>
-        </h2>
-      </div>
-      <p class="security-lead">
+    <SectionHead eyebrow="Privacidad y seguridad" num="04" onDark>
+      Tu finca es tuya. <span class="accent-text">Tus datos también.</span>
+      <Fragment slot="lead">
         Tus datos no se comparten, no se venden y no se usan para entrenar IA. Si decides irte,
         cancelar no los borra: tu cuenta queda en solo lectura. Así de simple.
-      </p>
-    </div>
+      </Fragment>
+    </SectionHead>
 
-    <div class="security-grid">
-      {
-        items.map((it) => (
-          <div class="security-item">
-            <div class="security-item__icon">
-              <Icon name={it.icon} width={20} height={20} />
+    <div class="sec" data-sec>
+      <!-- Each item is a tab: its bar fills while it is shown, then the next one takes over -->
+      <div
+        class="sec-list"
+        role="tablist"
+        aria-label="Privacidad y seguridad"
+        aria-orientation="vertical"
+      >
+        {
+          items.map((it, i) => (
+            <button
+              type="button"
+              class:list={['sec-tab', i === 0 && 'is-active']}
+              role="tab"
+              id={`sec-tab-${i}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              aria-controls="sec-panel"
+              tabindex={i === 0 ? '0' : '-1'}
+              data-sec-tab={i}
+            >
+              <span class="sec-tab__icon">
+                <Icon name={it.icon} width={18} height={18} />
+              </span>
+              <span class="sec-tab__title">{it.h}</span>
+              <span class="sec-tab__bar" aria-hidden="true">
+                <span class="sec-tab__fill" />
+              </span>
+            </button>
+          ))
+        }
+      </div>
+
+      <div
+        class="sec-panel"
+        id="sec-panel"
+        role="tabpanel"
+        aria-labelledby="sec-tab-0"
+        aria-live="polite"
+      >
+        <div class="sec-orbit" aria-hidden="true">
+          <span class="sec-ring sec-ring--1"></span>
+          <span class="sec-ring sec-ring--2"></span>
+          <span class="sec-ring sec-ring--3"></span>
+          <span class="sec-core">
+            {
+              items.map((it, i) => (
+                <span class:list={['sec-core__icon', i === 0 && 'is-active']} data-sec-icon={i}>
+                  <Icon name={it.icon} width={44} height={44} />
+                </span>
+              ))
+            }
+          </span>
+        </div>
+        {
+          items.map((it, i) => (
+            <div
+              class:list={['sec-copy', i === 0 && 'is-active']}
+              data-sec-copy={i}
+              hidden={i !== 0}
+            >
+              <span class="sec-copy__num">
+                {String(i + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+              </span>
+              <h3 class="sec-copy__title">{it.h}</h3>
+              <p class="sec-copy__desc">{it.p}</p>
             </div>
-            <h3 class="security-item__title">{it.h}</h3>
-            <p class="security-item__desc">{it.p}</p>
-          </div>
-        ))
-      }
+          ))
+        }
+      </div>
     </div>
   </div>
 </section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-sec]');
+  if (root) {
+    const DURATION = 5000;
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-sec-tab]')];
+    const icons = [...root.querySelectorAll<HTMLElement>('[data-sec-icon]')];
+    const copies = [...root.querySelectorAll<HTMLElement>('[data-sec-copy]')];
+    const panel = root.querySelector<HTMLElement>('#sec-panel')!;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let active = 0;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let inView = false;
+    let hovered = false;
+
+    root.style.setProperty('--sec-duration', `${DURATION}ms`);
+    if (reduced) root.classList.add('is-static');
+
+    function show(index: number) {
+      active = (index + tabs.length) % tabs.length;
+      tabs.forEach((tab, i) => {
+        const on = i === active;
+        tab.classList.toggle('is-active', on);
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+      });
+      icons.forEach((icon, i) => icon.classList.toggle('is-active', i === active));
+      copies.forEach((copy, i) => {
+        copy.hidden = i !== active;
+        copy.classList.toggle('is-active', i === active);
+      });
+      panel.setAttribute('aria-labelledby', `sec-tab-${active}`);
+      // Restart the pulse and the bar of the new item
+      root!.classList.remove('is-running');
+      void root!.offsetWidth;
+      schedule();
+    }
+
+    function stop() {
+      if (timer) clearTimeout(timer);
+      timer = null;
+      root!.classList.remove('is-running');
+    }
+
+    function schedule() {
+      stop();
+      if (reduced || !inView || hovered) return;
+      root!.classList.add('is-running');
+      timer = setTimeout(() => show(active + 1), DURATION);
+    }
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => show(i));
+      tab.addEventListener('keydown', (e) => {
+        const keys: Record<string, number> = {
+          ArrowDown: i + 1,
+          ArrowRight: i + 1,
+          ArrowUp: i - 1,
+          ArrowLeft: i - 1,
+          Home: 0,
+          End: tabs.length - 1,
+        };
+        if (!(e.key in keys)) return;
+        e.preventDefault();
+        show(keys[e.key]!);
+        tabs[active]!.focus();
+      });
+    });
+
+    root.addEventListener('mouseenter', () => {
+      hovered = true;
+      stop();
+    });
+    root.addEventListener('mouseleave', () => {
+      hovered = false;
+      schedule();
+    });
+    root.addEventListener('focusin', () => {
+      hovered = true;
+      stop();
+    });
+    root.addEventListener('focusout', (e) => {
+      if (root.contains(e.relatedTarget as Node)) return;
+      hovered = false;
+      schedule();
+    });
+
+    new IntersectionObserver(
+      ([entry]) => {
+        inView = !!entry?.isIntersecting;
+        if (inView) schedule();
+        else stop();
+      },
+      { threshold: 0.3 },
+    ).observe(root);
+  }
+</script>
 
 <style>
   .security {
     background: var(--color-primary-active);
     color: #fff;
-    padding: 80px 0;
+    padding: 200px 0;
     position: relative;
     overflow: hidden;
+    --fade: 180px;
+  }
+  /* Both edges melt into the light sections around it, like the hero's tail:
+     Beneficios above (page background), Precios below (sunken surface) */
+  .security::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(
+          0deg,
+          transparent 0%,
+          color-mix(in srgb, var(--color-bg) 10%, transparent) 30%,
+          color-mix(in srgb, var(--color-bg) 40%, transparent) 55%,
+          color-mix(in srgb, var(--color-bg) 80%, transparent) 80%,
+          var(--color-bg) 100%
+        )
+        top / 100% var(--fade) no-repeat,
+      linear-gradient(
+          180deg,
+          transparent 0%,
+          color-mix(in srgb, var(--color-surface-sunken) 10%, transparent) 30%,
+          color-mix(in srgb, var(--color-surface-sunken) 40%, transparent) 55%,
+          color-mix(in srgb, var(--color-surface-sunken) 80%, transparent) 80%,
+          var(--color-surface-sunken) 100%
+        )
+        bottom / 100% var(--fade) no-repeat;
   }
   .security::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: radial-gradient(700px 500px at 50% 120%, rgba(217, 119, 6, 0.18), transparent 60%);
+    background:
+      radial-gradient(900px 420px at 50% 0%, rgba(217, 119, 6, 0.3), transparent 62%),
+      radial-gradient(1000px 500px at 50% 100%, rgba(60, 117, 86, 0.45), transparent 60%);
     pointer-events: none;
   }
   .container {
     position: relative;
   }
 
-  .security-head {
+  .sec {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 16px;
-    align-items: start;
-    margin-bottom: 56px;
-  }
-  .security-heading {
-    color: #fff;
-    margin-top: 16px;
-  }
-  .security-heading .accent {
-    color: var(--color-accent);
-  }
-  .security-lead {
-    color: rgba(255, 255, 255, 0.7);
-    margin: 0;
-    font-size: 15px;
-    line-height: 24px;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 48px;
+    align-items: stretch;
   }
 
-  @media (max-width: 880px) {
-    .security-head {
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-  }
-
-  .security-grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 32px;
-  }
-  @media (max-width: 1024px) {
-    .security-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-  @media (max-width: 880px) {
-    .security-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    /* Lone last card fills the row instead of leaving a gap */
-    .security-item:last-child {
-      grid-column: 1 / -1;
-    }
-  }
-  @media (max-width: 540px) {
-    .security-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .security-item__icon {
-    width: 40px;
-    height: 40px;
+  /* List */
+  .sec-list {
     display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sec-tab {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px 18px;
+    border-radius: 14px;
+    text-align: left;
+    color: rgba(255, 255, 255, 0.66);
+    cursor: pointer;
+    transition:
+      background var(--dur-base) var(--ease-standard),
+      color var(--dur-base) var(--ease-standard);
+  }
+  .sec-tab:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .sec-tab.is-active {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .sec-tab:focus-visible {
+    outline: 2px solid var(--color-accent-on-dark);
+    outline-offset: 2px;
+  }
+  .sec-tab__icon {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
+    width: 36px;
+    height: 36px;
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: var(--color-accent);
-    margin-bottom: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--color-accent-on-dark);
+    transition: background var(--dur-base) var(--ease-standard);
   }
-  .security-item__title {
-    font-family: var(--font-display);
-    font-size: 17px;
-    font-weight: 700;
-    margin: 0 0 6px;
+  .sec-tab.is-active .sec-tab__icon {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
     color: #fff;
+  }
+  .sec-tab__title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
     letter-spacing: -0.01em;
   }
-  .security-item__desc {
-    font-size: 13px;
-    line-height: 20px;
-    color: rgba(255, 255, 255, 0.7);
+  .sec-tab__bar {
+    position: absolute;
+    left: 66px;
+    right: 16px;
+    bottom: 8px;
+    height: 2px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    opacity: 0;
+  }
+  .sec-tab.is-active .sec-tab__bar {
+    opacity: 1;
+  }
+  .sec-tab__fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--color-accent-on-dark);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .sec.is-running .sec-tab.is-active .sec-tab__fill {
+    animation: sec-fill var(--sec-duration, 5000ms) linear forwards;
+  }
+  .sec.is-static .sec-tab.is-active .sec-tab__fill,
+  .sec:not(.is-running) .sec-tab.is-active .sec-tab__fill {
+    transform: scaleX(1);
+  }
+  @keyframes sec-fill {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Panel */
+  .sec-panel {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 40px;
+    padding: 40px;
+    border-radius: 28px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+  }
+  .sec-orbit {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    flex-shrink: 0;
+  }
+  .sec-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px dashed rgba(245, 158, 11, 0.35);
+  }
+  .sec-ring--1 {
+    inset: 0;
+    animation: sec-spin 28s linear infinite;
+  }
+  .sec-ring--2 {
+    inset: 26px;
+    border-style: solid;
+    border-color: rgba(255, 255, 255, 0.12);
+    border-top-color: var(--color-accent-on-dark);
+    animation: sec-spin 9s linear infinite reverse;
+  }
+  .sec-ring--3 {
+    inset: 52px;
+    border-style: solid;
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+  .sec-core {
+    position: absolute;
+    inset: 70px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.5);
+    display: grid;
+    place-items: center;
+  }
+  .sec.is-running .sec-core {
+    animation: sec-pulse 1.4s var(--ease-standard) 1;
+  }
+  .sec-core__icon {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    color: #fff;
+    opacity: 0;
+    transform: scale(0.6) rotate(-20deg);
+    transition:
+      opacity 0.35s var(--ease-standard),
+      transform 0.45s var(--ease-emphasized);
+  }
+  .sec-core__icon.is-active {
+    opacity: 1;
+    transform: none;
+  }
+  @keyframes sec-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes sec-pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.55);
+    }
+    100% {
+      box-shadow: 0 0 0 36px rgba(217, 119, 6, 0);
+    }
+  }
+
+  .sec-copy.is-active {
+    animation: sec-in 0.45s var(--ease-emphasized);
+  }
+  @keyframes sec-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  .sec-copy__num {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--color-accent-on-dark);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 10px;
+  }
+  .sec-copy__title {
+    font-family: var(--font-display);
+    font-size: 28px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #fff;
+    margin: 0 0 12px;
+  }
+  .sec-copy__desc {
+    font-size: 16px;
+    line-height: 26px;
+    color: rgba(255, 255, 255, 0.74);
     margin: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sec-ring,
+    .sec-core,
+    .sec-copy.is-active {
+      animation: none !important;
+    }
+    .sec-core__icon {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .sec-panel {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+      gap: 28px;
+    }
+  }
+  @media (max-width: 880px) {
+    .security {
+      padding: 140px 0;
+      --fade: 120px;
+    }
+    .sec {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    /* On a phone the panel goes first and the list follows as a compact grid */
+    .sec-panel {
+      order: -1;
+      padding: 28px 20px;
+      border-radius: 22px;
+      min-height: 420px;
+      align-content: start;
+    }
+    .sec-orbit {
+      width: 170px;
+      height: 170px;
+    }
+    .sec-ring--2 {
+      inset: 20px;
+    }
+    .sec-ring--3 {
+      inset: 40px;
+    }
+    .sec-core {
+      inset: 54px;
+    }
+    .sec-copy__title {
+      font-size: 22px;
+    }
+    .sec-copy__desc {
+      font-size: 15px;
+      line-height: 24px;
+    }
+    .sec-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .sec-tab {
+      padding: 12px 12px 16px;
+      gap: 10px;
+    }
+    .sec-tab__title {
+      font-size: 13px;
+      line-height: 1.25;
+    }
+    .sec-tab__bar {
+      left: 12px;
+      right: 12px;
+      bottom: 6px;
+    }
   }
 </style>

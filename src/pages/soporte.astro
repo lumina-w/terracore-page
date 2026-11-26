@@ -1,4 +1,5 @@
 ---
+import SectionHead from '@molecules/SectionHead.astro';
 import LegalLayout from '@layouts/LegalLayout.astro';
 import { Icon } from 'astro-icon/components';
 import { WHATSAPP_NUMBER, WHATSAPP_DISPLAY, waLink } from '@utils/constants';
@@ -14,12 +15,13 @@ const whatsapp = waLink('Hola, necesito soporte con TerraCore');
   <!-- ── Hero ── -->
   <section class="terms-hero reveal">
     <div class="container">
-      <span class="eyebrow"><span class="num">·</span><span class="dot"></span>Soporte</span>
-      <h1>¿Necesitas <span class="em">ayuda</span>?</h1>
-      <p>
-        Personas reales te responden en español. Escríbenos por el canal que prefieras y cuéntanos
-        qué pasó, desde qué módulo y, si puedes, con una captura de pantalla.
-      </p>
+      <SectionHead eyebrow="Soporte" level={1} onDark class="terms-hero__head">
+        ¿Necesitas <span class="accent-text">ayuda</span>?
+        <Fragment slot="lead">
+          Personas reales te responden en español. Escríbenos por el canal que prefieras y cuéntanos
+          qué pasó, desde qué módulo y, si puedes, con una captura de pantalla.
+        </Fragment>
+      </SectionHead>
       <div class="terms-meta">
         <div class="item">
           <div class="l">Canal más rápido</div>
@@ -44,13 +46,22 @@ const whatsapp = waLink('Hola, necesito soporte con TerraCore');
   <!-- ── Contact channels ── -->
   <section class="tldr-band reveal">
     <div class="container">
-      <div class="tldr-head">
-        <h2>Datos de contacto.</h2>
-        <p class="hint">
-          Te atendemos en horario hábil y en español. Si quieres unirte a la lista de espera del
-          plan Profesional, escríbenos por WhatsApp.
-        </p>
-      </div>
+      <SectionHead eyebrow="Contacto" class="tldr-head">
+        Datos de contacto.
+        <Fragment slot="lead">
+          Te atendemos en horario hábil y en español. Para unirte a la lista de espera del plan
+          Profesional, llena el <a
+            class="tc-link"
+            href="https://forms.gle/qjXqNmwLxcF669iJ7"
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick="window.trackEvent?.('click_waitlist_support')"
+            >formulario de la lista de espera<span class="sr-only">
+              (abre en una pestaña nueva)</span
+            ></a
+          >.
+        </Fragment>
+      </SectionHead>
       <div class="tldr-grid">
         <a
           class="tldr-card support-card"

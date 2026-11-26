@@ -1,32 +1,25 @@
 ---
+import SectionHead from '@molecules/SectionHead.astro';
 import { Image } from 'astro:assets';
-import Eyebrow from '@atoms/Eyebrow.astro';
 import { Icon } from 'astro-icon/components';
 import { BENEFITS as items } from '@utils/constants';
 import terracorePhoto from '../../assets/images/terracore.webp';
 ---
 
-<section class="section-pad benefits reveal" id="beneficios">
+<section class="section-pad benefits reveal" id="beneficios" data-enter>
   <div class="container">
-    <div class="section-head">
-      <div>
-        <Eyebrow num="03">Por qué TerraCore</Eyebrow>
-        <h2 class="display lg" style="margin-top:16px">
-          Construido desde el campo.<br />Para que pierdas <span
-            style="color:var(--color-text-link)">menos</span
-          > y controles más.
-        </h2>
-      </div>
-      <p class="lead">
+    <SectionHead eyebrow="Por qué TerraCore" num="03">
+      Construido desde el campo. Para que pierdas <span class="accent-text">menos</span> y controles más.
+      <Fragment slot="lead">
         La realidad de la mayoría de fincas medianas sigue siendo Excel, cuadernos y WhatsApp.
-        TerraCore se construyó desde el campo, con productores de Urabá, no desde una oficina.
-      </p>
-    </div>
+        TerraCore se pensó desde el campo, no desde una oficina.
+      </Fragment>
+    </SectionHead>
 
     <div class="benefits-grid">
       {
         items.map((it) => (
-          <div class="benefit">
+          <div class="benefit" data-enter-item>
             <div class="benefit__icon">
               <Icon name={it.icon} width={26} height={26} />
             </div>
@@ -41,14 +34,14 @@ import terracorePhoto from '../../assets/images/terracore.webp';
 
     <!-- Photo + stat split -->
     <div class="split">
-      <div>
+      <div data-enter-item>
         <div class="photo-card">
           <Image
             src={terracorePhoto}
             alt="TerraCore en la finca"
             class="photo-img"
             widths={[400, 600, 821]}
-            sizes="(min-width: 880px) 500px, 100vw"
+            sizes="(min-width: 880px) 540px, 100vw"
             loading="lazy"
             decoding="async"
           />
@@ -56,28 +49,27 @@ import terracorePhoto from '../../assets/images/terracore.webp';
       </div>
 
       <div>
-        <Eyebrow num="·">Resultado</Eyebrow>
-        <h3 class="display md" style="margin:16px 0">
-          Menos planilla. <span style="color:var(--color-text-link)">Más finca.</span>
-        </h3>
-        <p class="lead" style="margin-bottom:24px">
-          El tiempo que se va en cuadernos, recibos y llamadas puede volver al campo. TerraCore
-          centraliza todo en un solo lugar para que tú y tu equipo operen con información real, no
-          con memoria.
-        </p>
+        <SectionHead eyebrow="Resultado" level={3} size="md">
+          Menos planilla. <span class="accent-text">Más finca.</span>
+          <Fragment slot="lead">
+            El tiempo que se va en cuadernos, recibos y llamadas puede volver al campo. TerraCore
+            centraliza todo en un solo lugar para que tú y tu equipo operen con información real, no
+            con memoria.
+          </Fragment>
+        </SectionHead>
         <ul class="check-list">
-          <li>
+          <li data-enter-item>
             <Icon name="lucide:check" width={18} height={18} class="check-list__icon" />
-            Exporta a CSV para tu contador, tu veterinario o tus registros internos, con una solicitud
-            que aprueba el administrador (plan Profesional).
+            Exporta a CSV para tu contador, tu veterinario o tus registros internos (directo para el Administrador;
+            con aprobación para otros roles, en plan Profesional).
           </li>
-          <li>
+          <li data-enter-item>
             <Icon name="lucide:check" width={18} height={18} class="check-list__icon" />
             Importa tus registros desde CSV o Excel con plantillas, sin digitar todo de nuevo.
           </li>
-          <li>
+          <li data-enter-item>
             <Icon name="lucide:check" width={18} height={18} class="check-list__icon" />
-            Soporte humano en español, por WhatsApp en horario hábil.
+            Soporte humano en español por WhatsApp, con un botón dentro de la misma app.
           </li>
         </ul>
       </div>
@@ -85,15 +77,14 @@ import terracorePhoto from '../../assets/images/terracore.webp';
   </div>
 </section>
 
+<script>
+  import { initEnterOnce } from '../../scripts/enter-once';
+  initEnterOnce(document.querySelector('#beneficios'), 70);
+</script>
+
 <style>
   .benefits {
     background: var(--color-bg);
-  }
-
-  .benefits .section-head {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    align-items: start;
   }
 
   .benefits-grid {
@@ -101,19 +92,13 @@ import terracorePhoto from '../../assets/images/terracore.webp';
     grid-template-columns: repeat(3, 1fr);
     gap: 40px 48px;
   }
-  /* 7th benefit spans the full row, centered */
-  .benefit:nth-child(7) {
-    grid-column: 1 / -1;
-    justify-content: center;
-    max-width: 760px;
-    margin: 0 auto;
-  }
   @media (max-width: 1024px) {
     .benefits-grid {
       grid-template-columns: repeat(2, 1fr);
       gap: 32px 48px;
     }
-    .benefit:nth-child(7) {
+    /* Two columns leave the ninth benefit alone on its row */
+    .benefit:last-child:nth-child(odd) {
       grid-column: 1 / -1;
     }
   }
@@ -122,11 +107,8 @@ import terracorePhoto from '../../assets/images/terracore.webp';
       grid-template-columns: 1fr;
       gap: 32px;
     }
-    .benefit:nth-child(7) {
+    .benefit:last-child:nth-child(odd) {
       grid-column: auto;
-      max-width: none;
-      margin: 0;
-      justify-content: flex-start;
     }
   }
 
@@ -165,8 +147,8 @@ import terracorePhoto from '../../assets/images/terracore.webp';
   /* Split */
   .split {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 48px;
+    grid-template-columns: 5fr 7fr;
+    gap: 56px;
     align-items: center;
     margin-top: 96px;
   }
@@ -183,7 +165,7 @@ import terracorePhoto from '../../assets/images/terracore.webp';
     overflow: hidden;
     background: var(--color-primary);
     position: relative;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 4 / 3;
     border: 1px solid var(--color-border);
   }
   .photo-img {
@@ -210,5 +192,124 @@ import terracorePhoto from '../../assets/images/terracore.webp';
     color: var(--color-accent);
     margin-top: 3px;
     flex: 0 0 auto;
+  }
+  /* Desktop hover: the icon frame takes the accent, nothing moves */
+  @media (hover: hover) and (pointer: fine) {
+    .benefit__icon {
+      transition: border-color 200ms ease;
+    }
+    .benefit:hover .benefit__icon {
+      border-color: var(--color-accent);
+    }
+  }
+
+  /* Entrance, once per part (src/scripts/enter-once.ts): the flag hides the
+     items until each scrolls into view and gets data-entered. Without the
+     script, or with reduced motion, everything stays put. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-enter='on'] .benefit {
+      opacity: 0;
+    }
+    [data-enter='on'] .benefit[data-entered] {
+      animation: benefit-in 520ms cubic-bezier(0.33, 1, 0.68, 1) var(--enter-delay, 0ms) both;
+    }
+    [data-enter='on'] [data-entered] .benefit__icon {
+      animation: benefit-icon 720ms cubic-bezier(0.33, 1, 0.68, 1) var(--enter-delay, 0ms) both;
+    }
+
+    [data-enter='on'] .photo-card {
+      clip-path: inset(100% 0 0 0 round 14px);
+    }
+    [data-enter='on'] [data-entered] > .photo-card {
+      animation: photo-unveil 800ms cubic-bezier(0.65, 0, 0.35, 1) both;
+    }
+
+    [data-enter='on'] .check-list li {
+      opacity: 0;
+    }
+    [data-enter='on'] .check-list :global(.check-list__icon path) {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+    }
+    [data-enter='on'] .check-list li[data-entered] {
+      animation: check-text 420ms ease-out calc(var(--enter-delay, 0ms) * 3) both;
+    }
+    [data-enter='on'] .check-list [data-entered] :global(.check-list__icon path) {
+      animation: check-draw 420ms cubic-bezier(0.65, 0, 0.35, 1)
+        calc(var(--enter-delay, 0ms) * 3 + 80ms) both;
+    }
+
+    /* Parallax: the photo drifts up inside its frame while the card crosses the
+       viewport (scroll-driven only; elsewhere it stays still) */
+    @supports (animation-timeline: view()) {
+      .photo-card {
+        view-timeline: --benefits-photo block;
+      }
+      /* Longhands only: the minifier folds a timeline into the `animation`
+         shorthand, which browsers then reject */
+      .photo-card :global(.photo-img) {
+        scale: 1.08;
+        animation-name: photo-drift;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --benefits-photo;
+        animation-range: cover 0% cover 100%;
+      }
+    }
+  }
+
+  @keyframes benefit-in {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes benefit-icon {
+    0% {
+      scale: 0.92;
+    }
+    45% {
+      scale: 1;
+      border-color: var(--color-accent);
+    }
+    100% {
+      scale: 1;
+      border-color: var(--color-border);
+    }
+  }
+  @keyframes photo-unveil {
+    from {
+      clip-path: inset(100% 0 0 0 round 14px);
+    }
+    to {
+      clip-path: inset(0 0 0 0 round 14px);
+    }
+  }
+  @keyframes photo-drift {
+    from {
+      translate: 0 12px;
+    }
+    to {
+      translate: 0 -12px;
+    }
+  }
+  @keyframes check-text {
+    from {
+      opacity: 0;
+      translate: -6px 0;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes check-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
   }
 </style>
