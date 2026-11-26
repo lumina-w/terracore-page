@@ -78,3 +78,38 @@ test('the desktop sidebar keeps its column and hides the mobile dropdown and zoo
     .evaluateAll((chips) => chips.map((c) => Math.round(c.getBoundingClientRect().left)));
   expect(new Set(lefts).size).toBe(1);
 });
+
+test('the active screenshot is never cropped when resizing across mobile, tablet, and desktop widths', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+
+  for (const width of [360, 390, 540, 768, 960, 961, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.locator('#showcase-panel').scrollIntoViewIfNeeded();
+    const metrics = await page.evaluate((w) => {
+      const frame = document.getElementById('showcase-panel')!;
+      const img = frame.querySelector('.showcase-slide img') as HTMLImageElement;
+      const frameRect = frame.getBoundingClientRect();
+      const imgRect = img.getBoundingClientRect();
+      const expectedRatio = w <= 720 ? 1688 / 780 : 1536 / 2426;
+      const frameRatio = frameRect.height / frameRect.width;
+      const imgRatio = imgRect.height / imgRect.width;
+      return {
+        expectedRatio,
+        frameRatio,
+        imgRatio,
+        objectFit: getComputedStyle(img).objectFit,
+        overflowX: Math.round(imgRect.width - frameRect.width),
+        overflowY: Math.round(imgRect.height - frameRect.height),
+      };
+    }, width);
+
+    expect(metrics.objectFit).toBe('contain');
+    expect(Math.abs(metrics.frameRatio - metrics.expectedRatio)).toBeLessThan(0.02);
+    expect(Math.abs(metrics.imgRatio - metrics.expectedRatio)).toBeLessThan(0.02);
+    expect(metrics.overflowX).toBeLessThanOrEqual(1);
+    expect(metrics.overflowY).toBeLessThanOrEqual(1);
+  }
+});
