@@ -26,15 +26,15 @@
     "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.4",
-    "@iconify-json/lucide": "^1.2.152",
-    "@iconify-json/simple-icons": "^1.2.101",
+    "@astrojs/sitemap": "^3.7.6",
+    "@iconify-json/lucide": "^1.2.160",
+    "@iconify-json/simple-icons": "^1.2.104",
     "@vercel/analytics": "^2.0.1",
-    "@vercel/speed-insights": "^2.1.0",
-    "astro": "^7.4.7",
+    "@vercel/speed-insights": "^2.1.1",
+    "astro": "^7.4.13",
     "astro-icon": "^1.2.0",
     "sharp": "^0.35.5",
-    "tailwindcss": "^3.4.19"
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
