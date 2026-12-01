@@ -62,11 +62,10 @@ Todo workflow de GitHub Actions debe declarar:
 
 Supply-chain:
 
-- `.github/dependabot.yml` con ecosistemas `npm` (o el del stack) y
-  `github-actions`, PRs semanales agrupados.
+- Sin Dependabot: las dependencias y las actions se actualizan con PRs normales
+  a `dev`.
 - Gate de auditoría que falle en severidad alta/crítica.
-- Nivel siguiente (opcional): SHA-pin de actions de terceros; Dependabot ya
-  cubre el 80% del riesgo manteniéndolas al día.
+- Nivel siguiente (opcional): SHA-pin de actions de terceros.
 
 ---
 

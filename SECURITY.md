@@ -34,7 +34,6 @@ Vercel. Áreas de interés:
 
 - Secret scanning en CI (gitleaks) y auditoría de dependencias
   (`pnpm audit --audit-level=high`).
-- Dependabot para actualizaciones de dependencias y GitHub Actions.
 - Solo variables con prefijo `PUBLIC_*` llegan al cliente; `.env` está ignorado.
 
 Ver `docs/GOVERNANCE.md` para el estándar de seguridad de la organización.
