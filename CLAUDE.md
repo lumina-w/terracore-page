@@ -122,7 +122,7 @@ src/
 ├── utils/         # constants.ts (typed static data, single source of truth per section)
 └── assets/        # images/terracore.webp, screens/*.webp (source images, optimized by Astro at build time; not served from public/)
 e2e/               # Playwright specs
-docs/              # GOVERNANCE.md (org-wide standard), CONTRIBUTING.md
+docs/              # GOVERNANCE.md (org-wide standard), CONTRIBUTING.md, roadmap-2026-12-03.md
 public/            # static files served as-is (fonts, videos, robots.txt, llms.txt)
 ```
 
