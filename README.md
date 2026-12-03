@@ -163,6 +163,6 @@ El sitemap se genera automáticamente en `dist/sitemap-index.xml` durante `pnpm 
 - `BaseLayout.astro` está excluido de Prettier (`.prettierignore`) porque Prettier 3 rompe la sintaxis `is:inline`. Editar manualmente.
 - `src/utils/constants.ts` es la fuente única de verdad para `PLANS` (`Pricing.astro`), `IMPACT_ROWS` (`Impacto.astro`), `BENEFITS` (`Benefits.astro`) y `FAQ` (`FAQSection.astro` y JSON-LD en `index.astro`).
 - `MetricsBand`, `CaseStudies` y `Testimonials` están en `LandingTemplate` pero ocultos (`display:none`) hasta tener datos reales de validación.
-- Documentación técnica del repo: `docs/roadmap-2026-12-03.md`, `docs/CONTRIBUTING.md` y `docs/GOVERNANCE.md`. La documentación interna y comercial de producto vive en `lumina-w/luminaw-os` (`docs/products/terracore/`).
+- Documentación técnica del repo: `docs/roadmap-2026-12-03.md` y `docs/CONTRIBUTING.md`. La gobernanza de repositorios de la organización vive en `lumina-w/engineering-standards`, y la documentación interna y comercial de producto vive en `lumina-w/luminaw-os` (`docs/products/terracore/`).
 
 Última revisión: 2026-12-03

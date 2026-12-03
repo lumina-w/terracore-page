@@ -37,4 +37,4 @@ Vercel. Áreas de interés:
 - Dependabot para actualizaciones de dependencias y GitHub Actions.
 - Solo variables con prefijo `PUBLIC_*` llegan al cliente; `.env` está ignorado.
 
-Ver `docs/GOVERNANCE.md` para el estándar de seguridad de la organización.
+Ver `lumina-w/engineering-standards` (`rules/flow.json` y `docs/engineering-standard/`) para el estándar de seguridad y gobernanza de la organización.
