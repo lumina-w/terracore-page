@@ -181,7 +181,7 @@ through their `runner-label: '["self-hosted", "build", "lumina-w"]'` input.
 
 | Moved to `[self-hosted, build, lumina-w]`                                                                                                                                                                                  | Still on `ubuntu-latest` | Why                                                      |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------------------------- |
-| `ci.yml` → `ci`, `audit`, `gitleaks`; `lighthouse.yml`; `codeql.yml`; `pr-title.yml`, `validate-pr-base.yml`; `commit-lint.yml`; `promote-dev-to-stg.yml`; `automerge-dev.yml`, `delete-merged-branches.yml`, `claude.yml` | Nothing                  | Every job fits the runner image (`gh`, Chrome, gitleaks) |
+| `ci.yml` → `ci`, `audit`, `gitleaks`; `lighthouse.yml`; `codeql.yml`; `pr-title.yml`, `validate-pr-base.yml`; `commit-lint.yml`; `promote-dev-to-stg.yml`; `automerge-dev.yml`, `delete-merged-branches.yml`, `claude.yml`, `claude-code-review.yml` | Nothing                  | Every job fits the runner image (`gh`, Chrome, gitleaks) |
 
 A job can only move to the ephemeral runner if it needs no Docker daemon (`services:`,
 `container:`, actions that `docker run`, image builds) and no `sudo`/`apt-get`.
