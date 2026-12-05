@@ -87,7 +87,7 @@ docs(docs): documentar convención de commits
 
 > La convención se enforca en CI con un solo archivo, `.commitlintrc.json`:
 > `commit-lint.yml` revisa cada commit empujado y `pr-title.yml` el título del
-> PR, que es el commit que queda en `dev` tras el squash. Las reglas completas
+> PR, que va en el mensaje del merge commit en `dev`. Las reglas completas
 > están en `CLAUDE.md` § Shared git flow, idénticas en los ocho repos.
 
 ## Ramas y flujo de trabajo
@@ -97,10 +97,10 @@ docs(docs): documentar convención de commits
   `feature/case-studies`, `chore/pnpm-migration`, `fix/mobile-nav-overlap`.
 - Los Pull Requests apuntan a `dev`. El flujo es `dev -> stg -> main` y
   `validate-pr-base.yml` rechaza cualquier otro salto.
-- Un PR a `dev` se mergea solo (squash) en cuanto los checks requeridos salen
+- Un PR a `dev` se mergea solo (merge commit) en cuanto los checks requeridos salen
   en verde (`automerge-dev.yml`). El job Format & Lint incluye el gate de
   cobertura (`test:coverage`).
-- El **título del PR** debe seguir Conventional Commits (se mergea con squash).
+- El **título del PR** debe seguir Conventional Commits (va en el mensaje del merge commit).
 
 ### Trabajando en simultáneo
 
