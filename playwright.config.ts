@@ -30,6 +30,8 @@ export default defineConfig({
     command: 'pnpm run build && pnpm run preview:e2e',
     url: 'http://localhost:4321/',
     reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
+    // The timeout covers the full `astro build` too. On the CI runner (1 CPU, 2 GB) that build
+    // alone takes over two minutes, so the server is not up in time with Playwright's 120 s.
+    timeout: 300_000,
   },
 });
