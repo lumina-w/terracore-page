@@ -36,7 +36,7 @@ jobs:
       actions: read
       contents: read
     with:
-      runner-label: '["self-hosted", "build", "lumina-w"]'
+      runner-label: ubuntu-latest
       language: javascript-typescript
       queries: security-and-quality
       # Bloqueante, como antes: solo corre a mano (workflow_dispatch).
