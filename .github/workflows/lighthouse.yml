@@ -18,4 +18,4 @@ jobs:
   lighthouse:
     uses: lumina-w/agents/.github/workflows/shared-lighthouse.yml@v4
     with:
-      runner-label: '["self-hosted", "build", "lumina-w"]'
+      runner-label: '["self-hosted", "build", "terracore"]'
