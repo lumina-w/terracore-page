@@ -1,0 +1,237 @@
+---
+const production = process.env.VERCEL_ENV === 'production';
+function secureUrl(value: string | undefined, path?: string, originOnly = false): string {
+  try {
+    const url = new URL(value || '');
+    return url.protocol === 'https:' &&
+      !url.username &&
+      !url.password &&
+      !url.search &&
+      !url.hash &&
+      (!path || url.pathname === path) &&
+      (!originOnly || url.origin === value)
+      ? url.href
+      : '';
+  } catch {
+    return '';
+  }
+}
+const endpoint = production
+  ? secureUrl(import.meta.env.PUBLIC_LEAD_API_URL, '/api/public/v1/leads/')
+  : '';
+const origin = production
+  ? secureUrl(import.meta.env.PUBLIC_LEAD_SITE_ORIGIN, undefined, true).replace(/\/$/, '')
+  : '';
+const siteKey = production ? import.meta.env.PUBLIC_TURNSTILE_SITE_KEY : '';
+const scriptUrl = production ? secureUrl(import.meta.env.PUBLIC_TURNSTILE_SCRIPT_URL) : '';
+---
+
+<section id="lista-espera" class="waitlist" aria-labelledby="waitlist-title">
+  <div class="container">
+    <h2 id="waitlist-title">Lista de espera del plan Profesional</h2>
+    <form data-lead-form data-endpoint={endpoint} data-origin={origin} data-script={scriptUrl}>
+      <label for="lead-name">Nombre *</label><input
+        id="lead-name"
+        name="name"
+        autocomplete="name"
+        maxlength="200"
+        required
+      />
+      <label for="lead-email">Correo *</label><input
+        id="lead-email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        maxlength="254"
+        required
+      />
+      <label for="lead-phone">WhatsApp *</label><input
+        id="lead-phone"
+        name="phone"
+        type="tel"
+        autocomplete="tel"
+        maxlength="50"
+        required
+      />
+      <label for="lead-company">Finca o empresa *</label><input
+        id="lead-company"
+        name="company"
+        maxlength="200"
+        required
+      />
+      <label for="lead-region">Departamento *</label><input
+        id="lead-region"
+        name="region"
+        maxlength="100"
+        required
+      />
+      <label for="lead-operation">Tipo de operación *</label>
+      <select id="lead-operation" name="operation_type" required>
+        <option value="">Selecciona una opción</option><option value="agriculture">Agrícola</option
+        ><option value="livestock">Ganadera</option><option value="mixed">Mixta</option>
+      </select>
+      <label for="lead-sites">Número de sedes (opcional)</label><input
+        id="lead-sites"
+        name="site_count"
+        type="number"
+        min="1"
+        max="1000000"
+      />
+      <label for="lead-people">Número de personas (opcional)</label><input
+        id="lead-people"
+        name="person_count"
+        type="number"
+        min="1"
+        max="1000000"
+      />
+      <label for="lead-records">Herramienta actual de registros (opcional)</label><input
+        id="lead-records"
+        name="records_system"
+        maxlength="200"
+      />
+      <label for="lead-plan">Interés en el plan (opcional)</label><textarea
+        id="lead-plan"
+        name="plan_interest"
+        maxlength="1000"
+        rows="3"></textarea>
+      <label for="lead-message">Mensaje (opcional)</label><textarea
+        id="lead-message"
+        name="message"
+        maxlength="5000"
+        rows="3"></textarea>
+      <label class="consent"
+        ><input name="consent" type="checkbox" required /><span
+          >Autorizo el tratamiento de mis datos personales conforme a la <a href="/privacidad/"
+            >Política de privacidad</a
+          >.</span
+        ></label
+      >
+      {
+        siteKey && endpoint && origin && scriptUrl && (
+          <div class="cf-turnstile" data-sitekey={siteKey} data-action="lead" />
+        )
+      }
+      <button type="submit" disabled={!siteKey || !endpoint || !origin || !scriptUrl}
+        >Unirme a la lista de espera</button
+      >
+      <p data-lead-status role="status" aria-live="polite">
+        {
+          !siteKey || !endpoint || !origin || !scriptUrl
+            ? 'El formulario no está disponible en este entorno.'
+            : ''
+        }
+      </p>
+    </form>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-lead-form]');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('[data-lead-status]');
+    if (form.dataset.script) {
+      try {
+        const url = new URL(form.dataset.script);
+        if (url.protocol === 'https:') {
+          const script = document.createElement('script');
+          script.src = url.href;
+          script.async = true;
+          document.head.append(script);
+        }
+      } catch {
+        /* Intake stays disabled. */
+      }
+    }
+    let submissionId = '';
+    let fingerprint = '';
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (button) button.disabled = true;
+      const data = new FormData(form);
+      const payload = {
+        name: data.get('name'),
+        email: data.get('email'),
+        phone: data.get('phone'),
+        company: data.get('company'),
+        region: data.get('region'),
+        operation_type: data.get('operation_type'),
+        site_count: data.get('site_count') ? Number(data.get('site_count')) : null,
+        person_count: data.get('person_count') ? Number(data.get('person_count')) : null,
+        records_system: data.get('records_system'),
+        plan_interest: data.get('plan_interest'),
+        message: data.get('message'),
+        consent: data.get('consent') === 'on',
+        source: location.pathname,
+        locale: document.documentElement.lang,
+      };
+      try {
+        const endpoint = form.dataset.endpoint;
+        const token = data.get('cf-turnstile-response');
+        if (!endpoint || location.origin !== form.dataset.origin || !token)
+          throw new Error('unavailable');
+        const url = new URL(endpoint);
+        if (url.protocol !== 'https:' || url.pathname !== '/api/public/v1/leads/')
+          throw new Error('unavailable');
+        const current = JSON.stringify(payload);
+        if (current !== fingerprint) {
+          fingerprint = current;
+          submissionId = crypto.randomUUID();
+        }
+        const response = await fetch(url, {
+          method: 'POST',
+          credentials: 'omit',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...payload, submission_id: submissionId, bot_token: token }),
+        });
+        if (!response.ok) throw new Error('failed');
+        if (status) status.textContent = 'Tu solicitud fue enviada.';
+        form.reset();
+        fingerprint = '';
+      } catch {
+        if (status) status.textContent = 'No se pudo enviar. Inténtalo de nuevo.';
+      } finally {
+        (window as typeof window & { turnstile?: { reset: () => void } }).turnstile?.reset();
+        if (button) button.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .waitlist {
+    padding: 72px 0;
+  }
+  form {
+    max-width: 560px;
+    display: grid;
+    gap: 10px;
+    margin: 24px auto;
+  }
+  h2 {
+    text-align: center;
+  }
+  input:not([type='checkbox']),
+  select,
+  textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    font: inherit;
+  }
+  .consent {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  button {
+    padding: 14px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--color-primary);
+    color: var(--color-primary-fg);
+    font: inherit;
+    cursor: pointer;
+  }
+</style>

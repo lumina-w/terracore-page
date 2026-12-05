@@ -67,8 +67,8 @@ describe('plan limits and roles', () => {
     expect(featureText('Enterprise')).toContain('Usuarios y sedes sin tope');
   });
 
-  it('Profesional CTA opens the waiting-list Google Form', () => {
-    expect(plan('Profesional').ctaHref).toBe('https://forms.gle/qjXqNmwLxcF669iJ7');
+  it('Profesional CTA opens the waiting list', () => {
+    expect(plan('Profesional').ctaHref).toBe('/#lista-espera');
   });
 
   it('Semilla CTA opens the app sign-up', () => {
