@@ -1,6 +1,6 @@
 <!--
 El título del PR debe seguir Conventional Commits con scope obligatorio (se
-mergea con squash, así que el título será el mensaje del commit en dev). Lo
+mergea con merge commit y el título va en el mensaje de ese commit en dev). Lo
 valida pr-title.yml con .commitlintrc.json. Ej: feat(ui): ...
 -->
 
