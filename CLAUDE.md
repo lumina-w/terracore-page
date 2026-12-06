@@ -182,7 +182,11 @@ Org-wide repository governance (branch protection / rulesets model, CI/CD harden
 
 ## CI runner: ephemeral `[self-hosted, build, terracore]`
 
-This repo is private, so GitHub-hosted runners are not available (billing) and every job runs
+Since 2026-12-06 the repo is public for a while (owner decision, until the runner standard work
+is done) and every job runs on `ubuntu-latest`. The rest of this section applies when it is
+private again.
+
+While this repo is private, GitHub-hosted runners are not available (billing) and every job runs
 on TerraCore's ephemeral build runners: org runner group `terracore-build`, labels
 `[self-hosted, build, terracore]`, passed to the shared workflows of `lumina-w/agents` as
 `runner-label: '["self-hosted", "build", "terracore"]'`. The listener
