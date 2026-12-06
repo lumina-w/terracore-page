@@ -28,7 +28,7 @@ jobs:
       actions: read
     secrets: inherit
     with:
-      runner-label: '["self-hosted", "build", "terracore"]'
+      runner-label: ubuntu-latest
       docs_repo: terracore-docs
       toolchain: pnpm
       node_version_file: .nvmrc
