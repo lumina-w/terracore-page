@@ -18,4 +18,4 @@ jobs:
   lighthouse:
     uses: lumina-w/engineering-standards/.github/workflows/shared-lighthouse.yml@v0.19.1
     with:
-      runner-label: '["self-hosted", "build", "terracore"]'
+      runner-label: ubuntu-latest
