@@ -16,6 +16,6 @@ concurrency:
 
 jobs:
   lighthouse:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-lighthouse.yml@v1.6.0
+    uses: lumina-w/engineering-standards/.github/workflows/shared-lighthouse.yml@v1.7.0
     with:
       runner-label: ubuntu-latest
