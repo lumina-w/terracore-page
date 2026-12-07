@@ -20,7 +20,7 @@ pnpm run test:e2e      # Playwright E2E (builds + previews the site first)
 pnpm run test:e2e:ui   # Playwright E2E in UI mode
 ```
 
-Typecheck, unit tests and E2E are all correctness gates. CI (`.github/workflows/ci.yml`) delegates the checks to the shared `shared-ci-astro.yml` workflow of `lumina-w/agents` (`ci` job) and adds the `audit` and `gitleaks` jobs; the steps inside the shared workflow live in that repo, not here.
+Typecheck, unit tests and E2E are all correctness gates. CI (`.github/workflows/ci.yml`) delegates the checks to the shared `shared-ci-astro.yml` workflow of `lumina-w/engineering-standards` (`ci` job) and adds the `audit` and `gitleaks` jobs; the steps inside the shared workflow live in that repo, not here.
 
 ## Architecture
 
@@ -95,7 +95,7 @@ Vercel Web Analytics and Speed Insights render as the `<Analytics />` and `<Spee
 - If a test ever needs to cover a file under `src/pages/` (there are currently none there worth unit testing), don't colocate it as a sibling `*.test.ts`: Astro treats every file under `src/pages/` as a route, so a sibling test file gets built as a page and breaks the build. Put it in a `__tests__/` subfolder instead, Astro ignores paths starting with `_`.
 - DOM-dependent tests (anything touching `window`/`document`, e.g. `src/scripts/reveal.test.ts`) need a `// @vitest-environment jsdom` pragma at the top of the file; the default environment is `node`.
 - E2E tests (Playwright, `playwright.config.ts`) live in `e2e/*.spec.ts`. The config's `webServer` runs `pnpm run build && pnpm run preview:e2e` automatically (see Build & Deploy below for why not plain `pnpm run preview`), no need to start a server manually. Desktop-viewport specs run on the `chromium` project; `e2e/mobile-nav.spec.ts` is scoped to the `mobile-chromium` project (`testMatch`/`testIgnore` in the config) since the hamburger menu only exists below the `1280px` breakpoint (phones and tablets).
-- Locally, `pnpm run test:e2e` needs Chromium (`playwright install --with-deps chromium`). In CI, `.github/workflows/ci.yml` runs its checks through the `ci` job (shared workflow in `lumina-w/agents`); which steps it runs, and under which job names, is defined there and is not visible from this repo.
+- Locally, `pnpm run test:e2e` needs Chromium (`playwright install --with-deps chromium`). In CI, `.github/workflows/ci.yml` runs its checks through the `ci` job (shared workflow in `lumina-w/engineering-standards`); which steps it runs, and under which job names, is defined there and is not visible from this repo.
 
 ## Build & Deploy
 
@@ -132,10 +132,10 @@ None. All page content is typed data in `src/utils/constants.ts`.
 
 ## Security
 
-- Secret scanning (`gitleaks` job, shared-gitleaks.yml from lumina-w/agents,
+- Secret scanning (`gitleaks` job, shared-gitleaks.yml from lumina-w/engineering-standards,
   the same scanner as terracore-back and terracore-front) and
   `pnpm audit --audit-level=high` (`audit` job, shared-security-audit-node.yml
-  from lumina-w/agents) run in `.github/workflows/ci.yml` on every PR to
+  from lumina-w/engineering-standards) run in `.github/workflows/ci.yml` on every PR to
   `main`/`stg`/`dev`.
 - Only env vars prefixed `PUBLIC_*` reach the client bundle; everything else stays
   server/build-side. `.env` is gitignored; only `.env.example` (no real values) is
@@ -178,7 +178,7 @@ private again.
 
 While this repo is private, GitHub-hosted runners are not available (billing) and every job runs
 on TerraCore's ephemeral build runners: org runner group `terracore-build`, labels
-`[self-hosted, build, terracore]`, passed to the shared workflows of `lumina-w/agents` as
+`[self-hosted, build, terracore]`, passed to the shared workflows of `lumina-w/engineering-standards` as
 `runner-label: '["self-hosted", "build", "terracore"]'`. The listener
 (`gha-listener-terracore.service`, user `gha-runner`, rootless Docker) on the build VPS starts
 one single-use runner per job in a `--rm` container with no volumes, no host Docker socket,
