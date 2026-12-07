@@ -3,5 +3,19 @@
   "extends": ["github>lumina-w/engineering-standards//configs/renovate/default.json"],
   "ignoreUnstable": true,
   "ignoreTests": false,
-  "automerge": false
+  "automerge": false,
+  "packageRules": [
+    {
+      "description": "typescript-eslint and astro check do not support TypeScript 7 yet, so a major bump breaks lint and typecheck. Lift once both tools ship support",
+      "matchPackageNames": ["typescript"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "prettier-plugin-astro 1.x reformats inline markup with {' '} nodes and fails format:check on the current sources. Lift once that is adopted",
+      "matchPackageNames": ["prettier-plugin-astro"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ]
 }

@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+@AGENTS.md
+
+@.agents/agent-standard.md
+
 ## Commands
 
 ```bash
@@ -122,7 +126,7 @@ src/
 ├── utils/         # constants.ts (typed static data, single source of truth per section)
 └── assets/        # images/terracore.webp, screens/*.webp (source images, optimized by Astro at build time; not served from public/)
 e2e/               # Playwright specs
-docs/              # GOVERNANCE.md (org-wide standard), CONTRIBUTING.md
+docs/              # GOVERNANCE.md (org-wide standard); CONTRIBUTING.md lives at the root
 public/            # static files served as-is (fonts, videos, robots.txt, llms.txt)
 ```
 

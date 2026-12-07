@@ -120,9 +120,13 @@ Con varias personas editando a la vez, para minimizar conflictos:
 
 - El gestor de paquetes es **pnpm** (fijado en `packageManager`). No uses npm ni
   yarn: romperías el lockfile.
-- Dependabot abre PRs semanales agrupados para npm y GitHub Actions
-  (`.github/dependabot.yml`). Ninguno se auto-mergea: `automerge-dev.yml`
-  excluye a Dependabot, así que cada PR espera revisión y merge a mano.
+- Renovate abre los PRs de dependencias de npm y GitHub Actions
+  (`renovate.json`, que extiende el preset compartido de
+  `lumina-w/engineering-standards`). Los patch, minor, digest y pin salen en
+  una rama `renovate/auto-` y se auto-mergean con CI en verde cuando la versión
+  tiene al menos 3 días; los major y los minor `0.x` esperan revisión y merge a
+  mano. Los major de `typescript` y `prettier-plugin-astro` están desactivados
+  (ver el motivo en `renovate.json`).
 - CI corre `pnpm audit --audit-level=high`; un fallo de nivel alto o crítico
   bloquea el pipeline.
 

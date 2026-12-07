@@ -1,4 +1,6 @@
-# terracore-page
+# TerraCore Landing Page
+
+TerraCore Landing Page: marketing site of the TerraCore farm management platform.
 
 Landing page de **TerraCore** — plataforma colombiana de gestión agroindustrial para fincas medianas. Construida con Astro 7, Tailwind v3, sin framework de UI.
 
