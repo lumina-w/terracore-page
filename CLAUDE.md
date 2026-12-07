@@ -122,7 +122,7 @@ src/
 ├── utils/         # constants.ts (typed static data, single source of truth per section)
 └── assets/        # images/terracore.webp, screens/*.webp (source images, optimized by Astro at build time; not served from public/)
 e2e/               # Playwright specs
-docs/              # GOVERNANCE.md (org-wide standard), CONTRIBUTING.md
+docs/              # CONTRIBUTING.md, roadmap-2026-12-03.md
 public/            # static files served as-is (fonts, videos, robots.txt, llms.txt)
 ```
 
@@ -142,7 +142,7 @@ None. All page content is typed data in `src/utils/constants.ts`.
   committed.
 - Report vulnerabilities per `SECURITY.md` (GitHub Private Vulnerability
   Reporting), not as a public issue.
-- Org-wide security/CI hardening standard lives in `docs/GOVERNANCE.md`.
+- Org-wide security/CI hardening standard lives in `lumina-w/engineering-standards` (`rules/flow.json`, `docs/engineering-standard/`) and `lumina-w/agents`.
 
 ## Working here
 
@@ -152,7 +152,7 @@ read-only git commands (`status`, `log`, `diff`, `branch -a`), `gh pr view|check
 **Never do:**
 
 - Push or merge directly to `dev` or `main` (both are protected integration
-  branches, see `docs/GOVERNANCE.md`); always go through a PR.
+  branches, see `lumina-w/engineering-standards` `rules/flow.json`); always go through a PR.
 - Commit real secrets or a filled-in `.env`; only `PUBLIC_*` vars may ever reach
   client code.
 - Add a client-facing form or script that posts anywhere without checking the
@@ -168,7 +168,7 @@ through the `ci` job (shared-ci-astro.yml) on the PR.
 
 ## Governance
 
-Org-wide repository governance (branch protection / rulesets model, CI/CD hardening standard, commit conventions, licensing, security) lives in `docs/GOVERNANCE.md`. It is written as the Lumina W organization standard (not terracore-specific); the canonical copy is intended for the `lumina-w/.github` repo so every product inherits it. Apply it when setting up CI, workflows, or repo governance here.
+Org-wide repository governance (branch protection model, CI/CD hardening standard, commit conventions, security) is centralized in `lumina-w/engineering-standards` (`rules/flow.json`, `docs/engineering-standard/`, `docs/claude-git-flow.md`) and `lumina-w/agents` (reusable workflows). Apply it when setting up CI, workflows, or repo governance here.
 
 ## CI runner: ephemeral `[self-hosted, build, terracore]`
 
