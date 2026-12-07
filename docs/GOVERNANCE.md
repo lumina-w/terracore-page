@@ -18,7 +18,7 @@ Documento canónico de gobernanza para los repositorios de la organización
 La política real, aplicada, vive en `rules/flow.json` de
 `@lumina-w/dev-standards` (ramas protegidas, checks obligatorios por rama,
 deletion/force-push, método de merge) y se sincroniza en cada repo con
-`repo-sync.yml` de `lumina-w/agents`, no a mano. Es **classic branch
+`repo-sync.yml` de `lumina-w/engineering-standards`, no a mano. Es **classic branch
 protection**, no Rulesets: la organización está en GitHub Free, donde un
 Ruleset de organización se puede crear pero no se aplica en repos privados
 (`flow.json`'s `enforcement.reason`). Revisar `flow.json` primero ante
