@@ -1,12 +1,5 @@
-Estado al 2026-10-04.
-
-El sitio (landing) no cambió en esta tanda: los cambios del 2026-10-03/04 (sede obligatoria, importación Excel, Hortalizas, WhatsApp, sin exportación en Semilla, descuento local sin internet) se hicieron en terracore-back y terracore-front y están en dev, pendientes de promoción a stg.
-
-Pendiente de revisar en el contenido de la landing (constants.ts y public/llms.txt, fuera del alcance de esta actualización de documentos):
-
-- FAQ "¿Funciona sin internet?": dice que Cultivos, Finanzas, Sedes y el dashboard requieren conexión; hoy todos los módulos funcionan sin internet (solo el pago con tarjeta la necesita).
-- FAQ "¿Puedo migrar desde Excel?" y llms.txt: hablan solo de plantillas CSV; ahora se importa también .xlsx.
-
-Flujo git y CI: regla completa en CLAUDE.md § Shared git flow.
-
-Pendiente de dependencias: `pnpm audit` sigue con `http-cache-semantics` (parche 4.3.0 bloqueado por la regla de 24 h de `minimumReleaseAge` hasta ~2026-10-05 03:00 UTC; override programado) y `braces` (sin versión parcheada en npm; ignorado con `auditConfig.ignoreGhsas` en `pnpm-workspace.yaml`, quitar la entrada cuando exista el parche).
+Estado al 2026-12-07: `.claude/shared-git-flow.md` recopiado de engineering-standards v1.0.0 (issue #221, rama `docs/adopt-engineering-standards-v1-0-0`); los pasos 1 y 2 de la adopción (secretos `AUTOMERGE_APP_PRIVATE_KEY`, quitar `PROMOTE_TOKEN` y `DEV_STANDARDS_DEPLOY_KEY`) los trae el PR #222 (refs a v1.0.1), que debe fusionarse para que la promoción y el lint de commits y títulos sigan funcionando.
+`shared-release-main-only.yml` no aplica: el repo usa el flujo dev -> stg -> main.
+El texto nuevo del flujo menciona Renovate y CODEOWNERS, que este repo aún no tiene (sigue con `.github/dependabot.yml`).
+Pendiente en la landing: FAQ "¿Funciona sin internet?" (hoy todos los módulos funcionan sin conexión, solo el pago con tarjeta la necesita) y FAQ "¿Puedo migrar desde Excel?" más `public/llms.txt` (ahora también se importa .xlsx), en `constants.ts`.
+Pendiente de dependencias: `braces` sigue ignorado con `auditConfig.ignoreGhsas` en `pnpm-workspace.yaml` hasta que exista el parche; revisar si el override de `http-cache-semantics` ya quedó aplicado.
