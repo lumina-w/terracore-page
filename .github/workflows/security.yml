@@ -1,0 +1,28 @@
+name: Security
+
+# Dependency audit outside the PR pipeline: ci.yml already runs a blocking
+# pnpm audit on every PR, this one also covers pushes to the long-lived
+# branches and a weekly run, so an advisory published mid-week does not wait
+# for the next PR to show up. Informational (non-blocking).
+on:
+  push:
+    branches: [main, stg, dev]
+  pull_request:
+    branches: [main, stg, dev]
+  schedule:
+    # Monday 06:00 UTC, same slot as codeql.yml.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Logic in lumina-w/engineering-standards (shared-security-audit-node.yml).
+  audit:
+    uses: lumina-w/engineering-standards/.github/workflows/shared-security-audit-node.yml@v1.8.0
+    with:
+      runner-label: ubuntu-latest
+      package-manager: pnpm
+      node-version-file: .nvmrc
+      timeout-minutes: 10
