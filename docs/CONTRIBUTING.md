@@ -8,6 +8,23 @@ legible y reducir conflictos.
 > Para la arquitectura del proyecto (capas atómicas, tokens de estilo, datos
 > estáticos, testing) consulta `CLAUDE.md` y el `README.md` en la raíz.
 
+## Contents
+
+<!-- toc -->
+
+- [Puesta en marcha](#puesta-en-marcha)
+- [Comandos habituales](#comandos-habituales)
+- [Branches and commits](#branches-and-commits)
+  - [Branch names](#branch-names)
+  - [Commit messages](#commit-messages)
+- [Ramas y flujo de trabajo](#ramas-y-flujo-de-trabajo)
+  - [Trabajando en simultáneo](#trabajando-en-simultáneo)
+- [Dependencias](#dependencias)
+- [Seguridad](#seguridad)
+- [Licencia](#licencia)
+
+<!-- tocstop -->
+
 ## Puesta en marcha
 
 ```bash
@@ -39,62 +56,84 @@ No hay git hooks locales: formato, lint y convención de commits se validan en
 CI, igual que en los otros cinco repos de producto. Corre `pnpm run format`
 antes de commitear si tocaste archivos que Prettier formatea.
 
-## Convención de commits
+## Branches and commits
 
-Seguimos [Conventional Commits](https://www.conventionalcommits.org/):
+The values below come from `rules/flow.json` (`branch_naming`) and
+`rules/commit-format.env` in `lumina-w/engineering-standards`, which the hooks
+and CI enforce. A test there keeps this table identical to them.
 
-```
-type(scope): descripción
-```
+### Branch names
 
-- La **descripción** va en minúscula y en modo imperativo ("añade", "corrige",
-  no "añadido" ni "añadiendo").
-- The **scope** is mandatory and comes from the closed list in "Allowed scopes" below.
-- No uses el carácter guion largo (`—`) en mensajes de UI; en commits y docs es
-  irrelevante, pero mantén la línea de asunto corta (≤ 72 caracteres).
+Format: `<type>/<short-kebab-case-description>`, or
+`<type>/<TICKET-123>-<description>` with a ticket.
 
-### Tipos permitidos
+| Type       | Use it for                                    |
+| ---------- | --------------------------------------------- |
+| `feature`  | A new capability (`feat` is accepted too)     |
+| `fix`      | A bug fix                                     |
+| `chore`    | Maintenance with no behaviour change          |
+| `refactor` | Restructuring code without changing behaviour |
+| `docs`     | Documentation only                            |
+| `test`     | Tests only                                    |
+| `security` | A security fix or hardening                   |
 
-| Tipo       | Cuándo usarlo                                   |
-| ---------- | ----------------------------------------------- |
-| `feat`     | nueva funcionalidad o sección visible           |
-| `fix`      | corrección de un bug                            |
-| `refactor` | cambio de código sin alterar comportamiento     |
-| `chore`    | tareas de mantenimiento, dependencias, config   |
-| `docs`     | solo documentación                              |
-| `ci`       | workflows de CI/CD, GitHub Actions              |
-| `style`    | formato, espacios, comas (sin cambio de lógica) |
-| `perf`     | mejoras de rendimiento                          |
-| `test`     | añadir o ajustar tests                          |
-| `build`    | sistema de build, empaquetado                   |
+- One task, one branch, one pull request.
+- Never a `claude/` prefix or any tool's auto-generated name.
+- Exempt: `renovate/*` and `dependabot/*`, opened by bots.
 
-### Allowed scopes
+### Commit messages
 
-The area touched. The list is closed and enforced by `.commitlintrc.json`: `api`, `ui`,
-`db`, `auth`, `ci`, `deploy`, `docs`, `config`, `tests`, `security`, `deps`,
-`core`, `seo`, `a11y`. `seo` and `a11y` are scopes here, not types: write
-`feat(seo): ...`, not `seo: ...`.
+Format: `<type>(<scope>): <imperative description>`
 
-### Ejemplos
+| Rule            | Value                                                            |
+| --------------- | ---------------------------------------------------------------- |
+| Scope           | Mandatory, from the list below                                   |
+| Header length   | 72 characters at most (a trailing ` (#<number>)` does not count) |
+| Description     | Imperative, lowercase after `: `, no trailing period, no em dash |
+| Body            | Optional: why the change exists, not what the diff does          |
+| Breaking change | `!` after the scope and a `BREAKING CHANGE:` footer              |
 
-```
-feat(ui): actualizar precios y planes
-fix(api): validar email antes de enviar a supabase
-chore(deps): subir astro a 7.0.9
-ci(config): añadir permissions y timeouts a los workflows
-docs(docs): documentar convención de commits
-```
+| Type       | Use it for                                    |
+| ---------- | --------------------------------------------- |
+| `feat`     | A new feature                                 |
+| `fix`      | A bug fix                                     |
+| `docs`     | Documentation only                            |
+| `style`    | Formatting with no logic change               |
+| `refactor` | Code change that neither fixes nor adds       |
+| `perf`     | A performance improvement                     |
+| `test`     | Adding or fixing tests                        |
+| `build`    | Build system, packaging or dependency tooling |
+| `ci`       | CI configuration and workflows                |
+| `chore`    | Maintenance that fits no other type           |
+| `revert`   | Reverting an earlier commit                   |
 
-> La convención se enforca en CI con un solo archivo, `.commitlintrc.json`:
-> `commit-lint.yml` revisa cada commit empujado y `pr-title.yml` el título del
-> PR, que va en el mensaje del merge commit en `dev`. Las reglas completas
-> están en `CLAUDE.md` § Shared git flow, idénticas en los ocho repos.
+| Scope      | Area                             |
+| ---------- | -------------------------------- |
+| `api`      | API endpoints and contracts      |
+| `ui`       | User interface                   |
+| `db`       | Database, models and migrations  |
+| `auth`     | Authentication and authorization |
+| `ci`       | CI pipelines                     |
+| `deploy`   | Deployment and infrastructure    |
+| `docs`     | Documentation                    |
+| `config`   | Configuration and rules          |
+| `tests`    | Test suites and fixtures         |
+| `security` | Security controls                |
+| `deps`     | Dependencies                     |
+| `core`     | Core domain logic                |
+| `seo`      | Search engine optimization       |
+| `a11y`     | Accessibility                    |
+| `billing`  | Billing and payments             |
+| `release`  | Versions and releases            |
+
+Examples: `feat(auth): add password reset endpoint`,
+`fix(ui): keep the toast above open dialogs`.
+
+The pull request title uses the same format; it becomes the merge commit's
+message.
 
 ## Ramas y flujo de trabajo
 
-- Nombra las ramas `<type>/<kebab-description>` con type `feature`, `fix`,
-  `chore`, `refactor`, `docs`, `test` o `security`, p. ej.
-  `feature/case-studies`, `chore/pnpm-migration`, `fix/mobile-nav-overlap`.
 - Los Pull Requests apuntan a `dev`. El flujo es `dev -> stg -> main` y
   `validate-pr-base.yml` rechaza cualquier otro salto.
 - Un PR a `dev` se mergea solo (merge commit) en cuanto los checks requeridos salen
