@@ -1,31 +1,23 @@
 {
   "hooks": {
-    "SessionStart": [
+    "PreToolUse": [
       {
+        "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "cat .claude/CHECKPOINT.md 2>/dev/null || echo 'Sin checkpoint aún.'"
-          }
-        ]
-      }
-    ],
-    "PreCompact": [
-      {
-        "hooks": [
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard_protected_commit.sh",
+            "timeout": 10
+          },
           {
             "type": "command",
-            "command": "echo 'Recuerda correr /checkpoint antes de compactar.' >&2"
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard_branch_scoped_git.sh",
+            "timeout": 15
+          },
           {
             "type": "command",
-            "command": "echo 'Recuerda correr /checkpoint antes de cerrar sesión.' >&2"
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard_merge_confirmation.sh",
+            "timeout": 10
           }
         ]
       }
