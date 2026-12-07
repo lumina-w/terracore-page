@@ -62,10 +62,11 @@ Todo workflow de GitHub Actions debe declarar:
 
 Supply-chain:
 
-- `.github/dependabot.yml` con ecosistemas `npm` (o el del stack) y
-  `github-actions`, PRs semanales agrupados.
+- `renovate.json` en la raíz que extiende el preset compartido
+  (`configs/renovate/default.json` de `lumina-w/engineering-standards`), para
+  dependencias del stack y `github-actions`.
 - Gate de auditoría que falle en severidad alta/crítica.
-- Nivel siguiente (opcional): SHA-pin de actions de terceros; Dependabot ya
+- Nivel siguiente (opcional): SHA-pin de actions de terceros; Renovate ya
   cubre el 80% del riesgo manteniéndolas al día.
 
 ---
