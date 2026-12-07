@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { exitProgress, initHeroMotion, parseCount, pointerOffset } from './hero-motion';
+import { exitProgress, initHeroMotion, parseCount, pointerOffset } from '@/scripts/hero-motion';
 
 describe('exitProgress', () => {
   it('runs from 0 at the top to 1 after 70% of the viewport height', () => {

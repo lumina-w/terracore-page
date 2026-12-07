@@ -1,6 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
-import IconButton from './IconButton.astro';
+import IconButton from '@/components/atoms/IconButton.astro';
 
 let container: AstroContainer;
 

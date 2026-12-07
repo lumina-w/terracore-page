@@ -1,6 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
-import ListRow from './ListRow.astro';
+import ListRow from '@/components/molecules/ListRow.astro';
 
 let container: AstroContainer;
 

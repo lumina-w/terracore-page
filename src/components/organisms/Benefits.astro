@@ -3,7 +3,7 @@ import SectionHead from '@molecules/SectionHead.astro';
 import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
 import { BENEFITS as items } from '@utils/constants';
-import terracorePhoto from '../../assets/images/terracore.webp';
+import terracorePhoto from '@/assets/images/terracore.webp';
 ---
 
 <section class="section-pad benefits reveal" id="beneficios" data-enter>
@@ -78,7 +78,7 @@ import terracorePhoto from '../../assets/images/terracore.webp';
 </section>
 
 <script>
-  import { initEnterOnce } from '../../scripts/enter-once';
+  import { initEnterOnce } from '@/scripts/enter-once';
   initEnterOnce(document.querySelector('#beneficios'), 70);
 </script>
 

@@ -1,7 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
-import Button from './Button.astro';
-import { BUTTON_SIZES, BUTTON_VARIANTS } from './button-variants';
+import Button from '@/components/atoms/Button.astro';
+import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/components/atoms/button-variants';
 
 let container: AstroContainer;
 

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cascadeSlots, diagonalRanks, initEnterOnce } from './enter-once';
+import { cascadeSlots, diagonalRanks, initEnterOnce } from '@/scripts/enter-once';
 
 const STAGGER_MS = 70;
 

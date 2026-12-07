@@ -1,6 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
-import DataTable from './DataTable.astro';
+import DataTable from '@/components/molecules/DataTable.astro';
 
 let container: AstroContainer;
 

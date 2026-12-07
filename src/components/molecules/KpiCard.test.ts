@@ -1,6 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
-import KpiCard from './KpiCard.astro';
+import KpiCard from '@/components/molecules/KpiCard.astro';
 
 let container: AstroContainer;
 

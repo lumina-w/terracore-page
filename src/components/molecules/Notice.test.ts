@@ -1,6 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
-import Notice from './Notice.astro';
+import Notice from '@/components/molecules/Notice.astro';
 
 let container: AstroContainer;
 
