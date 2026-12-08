@@ -23,8 +23,7 @@ import { BENEFITS, FAQ, IMPACT_ROWS, PLANS } from '@/utils/constants';
 // trial, Enterprise tailored and contacted by WhatsApp (owner decision,
 // 2026-11-17; terracore-docs docs/commercial.md, "Oferta").
 
-const read = (relative: string) =>
-  readFileSync(join(process.cwd(), relative), 'utf8');
+const read = (relative: string) => readFileSync(join(process.cwd(), relative), 'utf8');
 
 const plan = (name: string) => {
   const found = PLANS.find((p) => p.name === name);

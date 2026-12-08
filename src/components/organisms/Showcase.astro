@@ -5,12 +5,9 @@ import { Icon } from 'astro-icon/components';
 import { getImage, Image } from 'astro:assets';
 import avatarPhoto from '@/assets/images/avatar.webp';
 
-const screenshots = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/assets/screens/app/*.webp',
-  {
-    eager: true,
-  },
-);
+const screenshots = import.meta.glob<{ default: ImageMetadata }>('/src/assets/screens/app/*.webp', {
+  eager: true,
+});
 
 const mobileScreenshots = import.meta.glob<{ default: ImageMetadata }>(
   '/src/assets/screens/app-mobile/*.webp',
