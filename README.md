@@ -165,3 +165,7 @@ El sitemap se genera automáticamente en `dist/sitemap-index.xml` durante `pnpm 
 - `MetricsBand`, `CaseStudies` y `Testimonials` están en `LandingTemplate` pero ocultos (`display:none`) hasta tener datos reales de validación.
 
 Última revisión: 2026-11-24
+
+## Pendiente: catálogo central de producto
+
+- Consumir en ejecución planes, precios, límites y funcionalidades públicas de TerraCore desde la API central, sin redespliegue. Mantener la oferta alineada con el backend y Wompi, no mostrar como disponible lo que no está liberado y definir caché, vencimiento y comportamiento ante caídas.
