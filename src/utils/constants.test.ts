@@ -7,7 +7,7 @@ import {
   WHATSAPP_DISPLAY,
   WHATSAPP_NUMBER,
   waLink,
-} from './constants';
+} from '@/utils/constants';
 
 describe('PLANS', () => {
   it('has at least one plan', () => {

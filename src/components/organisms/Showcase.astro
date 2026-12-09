@@ -3,29 +3,26 @@ import CustomSelect from '@molecules/CustomSelect.astro';
 import SectionHead from '@molecules/SectionHead.astro';
 import { Icon } from 'astro-icon/components';
 import { getImage, Image } from 'astro:assets';
-import avatarPhoto from '../../assets/images/avatar.webp';
+import avatarPhoto from '@/assets/images/avatar.webp';
 
-const screenshots = import.meta.glob<{ default: ImageMetadata }>(
-  '../../assets/screens/app/*.webp',
-  {
-    eager: true,
-  },
-);
+const screenshots = import.meta.glob<{ default: ImageMetadata }>('/src/assets/screens/app/*.webp', {
+  eager: true,
+});
 
 const mobileScreenshots = import.meta.glob<{ default: ImageMetadata }>(
-  '../../assets/screens/app-mobile/*.webp',
+  '/src/assets/screens/app-mobile/*.webp',
   {
     eager: true,
   },
 );
 
 function screenshot(name: string): ImageMetadata {
-  return screenshots[`../../assets/screens/app/${name}.webp`]!.default;
+  return screenshots[`/src/assets/screens/app/${name}.webp`]!.default;
 }
 
 function mobileScreenshot(name: string): ImageMetadata {
   return (
-    mobileScreenshots[`../../assets/screens/app-mobile/${name}.webp`]?.default ?? screenshot(name)
+    mobileScreenshots[`/src/assets/screens/app-mobile/${name}.webp`]?.default ?? screenshot(name)
   );
 }
 

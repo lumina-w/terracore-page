@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SCROLLED_AT, activeSection, initNavMotion } from './nav-motion';
+import { SCROLLED_AT, activeSection, initNavMotion } from '@/scripts/nav-motion';
 
 describe('activeSection', () => {
   const sections = [

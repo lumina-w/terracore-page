@@ -8,7 +8,7 @@ import {
   easeOutCubic,
   initModulesScrolly,
   trackProgress,
-} from './modules-scrolly';
+} from '@/scripts/modules-scrolly';
 
 describe('trackProgress', () => {
   it('is 0 before the runway reaches the sticky offset', () => {

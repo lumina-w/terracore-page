@@ -3,7 +3,7 @@ import { getImage } from 'astro:assets';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import LandingTemplate from '@templates/LandingTemplate.astro';
 import { FAQ } from '@utils/constants';
-import dashboardScreenshot from '../assets/screens/dashboard-2.webp';
+import dashboardScreenshot from '@/assets/screens/dashboard-2.webp';
 
 const siteBase = (Astro.site?.toString() ?? 'https://terracoreapp.co').replace(/\/$/, '');
 const dashboardImage = await getImage({ src: dashboardScreenshot, width: 900, height: 600 });

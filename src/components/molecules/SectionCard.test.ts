@@ -1,6 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
-import SectionCard from './SectionCard.astro';
+import SectionCard from '@/components/molecules/SectionCard.astro';
 
 let container: AstroContainer;
 

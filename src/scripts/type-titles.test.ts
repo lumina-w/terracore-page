@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { initTypeTitles, MAX_TYPE_MS, splitTitle, typeSchedule } from './type-titles';
+import { initTypeTitles, MAX_TYPE_MS, splitTitle, typeSchedule } from '@/scripts/type-titles';
 
 describe('typeSchedule', () => {
   it('starts at 0 and chains each character after the previous one', () => {

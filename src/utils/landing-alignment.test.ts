@@ -1,8 +1,9 @@
+import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
-import Impacto from '../components/organisms/Impacto.astro';
-import { BENEFITS, FAQ, IMPACT_ROWS, PLANS } from './constants';
+import Impacto from '@/components/organisms/Impacto.astro';
+import { BENEFITS, FAQ, IMPACT_ROWS, PLANS } from '@/utils/constants';
 
 // Pins the landing copy to what the product does (plan limits, roles, trial,
 // cancellation, data kept after cancelling) and keeps the public text files
@@ -22,8 +23,7 @@ import { BENEFITS, FAQ, IMPACT_ROWS, PLANS } from './constants';
 // trial, Enterprise tailored and contacted by WhatsApp (owner decision,
 // 2026-11-17; terracore-docs docs/commercial.md, "Oferta").
 
-const read = (relative: string) =>
-  readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8');
+const read = (relative: string) => readFileSync(join(process.cwd(), relative), 'utf8');
 
 const plan = (name: string) => {
   const found = PLANS.find((p) => p.name === name);
@@ -306,7 +306,7 @@ describe('public text files', () => {
     expect(cited.size).toBeGreaterThan(0);
     for (const ref of cited) {
       const path = ref.slice(1, -1);
-      expect(() => readFileSync(new URL(`../../${path}`, import.meta.url)), path).not.toThrow();
+      expect(() => readFileSync(join(process.cwd(), path)), path).not.toThrow();
     }
   });
 });

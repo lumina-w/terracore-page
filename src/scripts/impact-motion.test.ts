@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { END_COVER, initImpactMotion, START_ENTRY, stepProgress } from './impact-motion';
+import { END_COVER, initImpactMotion, START_ENTRY, stepProgress } from '@/scripts/impact-motion';
 
 describe('stepProgress', () => {
   // 800px scrollport at the top of the window, 60px step

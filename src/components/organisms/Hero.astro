@@ -6,14 +6,14 @@ import Button from '@atoms/Button.astro';
 import Chip from '@atoms/Chip.astro';
 import IconButton from '@atoms/IconButton.astro';
 import FloatChip from '@molecules/FloatChip.astro';
-import dashboardScreenshot from '../../assets/screens/dashboard-2.webp';
+import dashboardScreenshot from '@/assets/screens/dashboard-2.webp';
 
 const mobileHeroGlob = import.meta.glob<{ default: ImageMetadata }>(
-  '../../assets/screens/dashboard-mobile.webp',
+  '/src/assets/screens/dashboard-mobile.webp',
   { eager: true },
 );
 const dashboardMobileScreenshot =
-  mobileHeroGlob['../../assets/screens/dashboard-mobile.webp']?.default ?? dashboardScreenshot;
+  mobileHeroGlob['/src/assets/screens/dashboard-mobile.webp']?.default ?? dashboardScreenshot;
 
 /* The title types itself once on load. Each character is its own span with the
    moment it appears; a slight irregular rhythm and a pause after each space make
@@ -938,6 +938,6 @@ const lastChar = lastPart.chars[lastPart.chars.length - 1];
 </style>
 
 <script>
-  import { initHeroMotion } from '../../scripts/hero-motion';
+  import { initHeroMotion } from '@/scripts/hero-motion';
   initHeroMotion();
 </script>

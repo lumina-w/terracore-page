@@ -1,6 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
-import Badge from './Badge.astro';
+import Badge from '@/components/atoms/Badge.astro';
 
 let container: AstroContainer;
 

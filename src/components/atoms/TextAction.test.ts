@@ -1,6 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
-import TextAction from './TextAction.astro';
+import TextAction from '@/components/atoms/TextAction.astro';
 
 let container: AstroContainer;
 

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { initReveal } from './reveal';
+import { initReveal } from '@/scripts/reveal';
 
 class MockIntersectionObserver implements IntersectionObserver {
   readonly root = null;

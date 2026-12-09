@@ -1,6 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
-import Chip from './Chip.astro';
+import Chip from '@/components/atoms/Chip.astro';
 
 let container: AstroContainer;
 
