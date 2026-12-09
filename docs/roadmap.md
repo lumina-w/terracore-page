@@ -8,6 +8,7 @@ Pending work on this repository. Each item says what is missing and who it depen
 
 - [Landing chatbot (pending)](#landing-chatbot-pending)
 - [Owner operations](#owner-operations)
+- [Brand icons](#brand-icons)
 - [Engineering standards adoption (audit 2026-12-07)](#engineering-standards-adoption-audit-2026-12-07)
   - [Repo settings and metadata](#repo-settings-and-metadata)
   - [1. Agent and git flow text](#1-agent-and-git-flow-text)
@@ -41,6 +42,10 @@ Commercial chatbot of the landing, without RAG, from the TerraCore AI assistants
 ## Owner operations
 
 - [ ] **Required checks**: confirm that branch protection on `dev`, `stg` and `main` requires the `ci / ...` check names of `ci.yml` (it uses `shared-ci-astro.yml`; exact job names not verified) and `pr-title / PR title (Conventional Commits)`; with the old bare names the check never resolves. Not verified (needs the owner's admin access). Depends on: the owner.
+
+## Brand icons
+
+- [ ] **PWA icons and favicons**: `site.webmanifest` has no maskable icon. Add `icon-maskable-512.png` (logo inside the safe zone) with `purpose: maskable`, and regenerate `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `favicon-16x16.png`, `favicon-32x32.png` and `logo.ico` (today 16 px only; make it 16, 32 and 48 px) from the brand master. Add the square brand logo (`terracore-logo.png` and `.webp`). The change is on the branch `chore/refresh-brand-icons` (pushed, no pull request yet). Depends on: the owner.
 
 ## Engineering standards adoption (audit 2026-12-07)
 
