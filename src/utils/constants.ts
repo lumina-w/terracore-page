@@ -110,7 +110,7 @@ export const PLANS: Plan[] = [
       'Implementación en 3 a 5 días',
     ],
     cta: 'Unirme a la lista de espera',
-    ctaHref: 'https://forms.gle/qjXqNmwLxcF669iJ7',
+    ctaHref: '/#lista-espera',
     featured: true,
     badge: 'Preventa',
   },
