@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>lumina-w/engineering-standards//configs/renovate/default.json#v1.15.8"],
+  "extends": ["github>lumina-w/engineering-standards//configs/renovate/default.json#v3.0.3"],
   "packageRules": [
     {
       "description": "typescript-eslint and astro check do not support TypeScript 7 yet: a major bump breaks lint and typecheck",
