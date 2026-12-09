@@ -159,9 +159,8 @@ Con varias personas editando a la vez, para minimizar conflictos:
 
 - El gestor de paquetes es **pnpm** (fijado en `packageManager`). No uses npm ni
   yarn: romperías el lockfile.
-- Dependabot abre PRs semanales agrupados para npm y GitHub Actions
-  (`.github/dependabot.yml`). Ninguno se auto-mergea: `automerge-dev.yml`
-  excluye a Dependabot, así que cada PR espera revisión y merge a mano.
+- El repo no usa Dependabot: las dependencias se actualizan con PRs normales a
+  `dev`.
 - CI corre `pnpm audit --audit-level=high`; un fallo de nivel alto o crítico
   bloquea el pipeline.
 
