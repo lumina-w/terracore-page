@@ -1,22 +1,18 @@
 name: CodeQL
 
-# SAST con CodeQL para JavaScript/TypeScript.
-#
-# IMPORTANTE: el code scanning de CodeQL en un repositorio PRIVADO de
-# organización requiere GitHub Advanced Security (GHAS). En el plan actual
-# fallaría. Por eso este workflow está gateado a ejecución MANUAL
-# (workflow_dispatch) y no corre en cada push/PR.
-#
-# Para activarlo por completo cuando tengan GHAS (o si el repo se hace público),
-# descomenta el bloque `push` / `pull_request` / `schedule` de abajo.
+# Native GitHub SAST for JavaScript/TypeScript. Informational: findings show up
+# under Security -> Code scanning and never block a PR. The repo is public, so
+# code scanning needs no GitHub Advanced Security licence.
 on:
+  push:
+    branches: [main, stg, dev]
+  pull_request:
+    branches: [main, stg, dev]
+  schedule:
+    # Monday 06:00 UTC, same slot as security.yml. New CodeQL queries can flag
+    # existing code without a push to trigger a run.
+    - cron: '0 6 * * 1'
   workflow_dispatch:
-  # push:
-  #   branches: [main]
-  # pull_request:
-  #   branches: [main]
-  # schedule:
-  #   - cron: '0 6 * * 1' # lunes 06:00 UTC
 
 permissions:
   contents: read
@@ -27,18 +23,16 @@ concurrency:
 
 jobs:
   analyze:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-codeql.yml@v0.14.0
-    # Lógica en lumina-w/engineering-standards (shared-codeql.yml). security-events: write es
-    # lo único imprescindible para publicar los resultados en Code scanning;
-    # los otros dos los pide la propia action.
+    uses: lumina-w/engineering-standards/.github/workflows/shared-codeql.yml@v1.15.8
+    # Logic in lumina-w/engineering-standards (shared-codeql.yml). security-events: write
+    # is the only one needed to publish results to Code scanning; the other two
+    # are requested by the action itself.
     permissions:
       security-events: write
       actions: read
       contents: read
     with:
-      runner-label: '["self-hosted", "build", "terracore"]'
+      runner-label: ubuntu-latest
       language: javascript-typescript
       queries: security-and-quality
-      # Bloqueante, como antes: solo corre a mano (workflow_dispatch).
-      blocking: true
       timeout-minutes: 15

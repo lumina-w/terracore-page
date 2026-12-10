@@ -16,21 +16,21 @@ concurrency:
 
 jobs:
   ci:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-ci-astro.yml@v0.14.0
+    uses: lumina-w/engineering-standards/.github/workflows/shared-ci-astro.yml@v1.15.8
     with:
-      runner-label: '["self-hosted", "build", "terracore"]'
+      runner-label: ubuntu-latest
 
   # pnpm audit (high + critical only), blocking.
   audit:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-security-audit-node.yml@v0.14.0
+    uses: lumina-w/engineering-standards/.github/workflows/shared-security-audit-node.yml@v1.15.8
     with:
-      runner-label: '["self-hosted", "build", "terracore"]'
+      runner-label: ubuntu-latest
       package-manager: pnpm
       node-version-file: .nvmrc
       blocking: true
 
   gitleaks:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v0.14.0
+    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v1.15.8
     # gitleaks-action lists the PR's commits to scan only the diff, which
     # needs pull-requests: read. GITLEAKS_LICENSE has to exist in both the
     # Actions and the Dependabot secret stores (see shared-gitleaks.yml).
@@ -38,6 +38,6 @@ jobs:
       contents: read
       pull-requests: read
     with:
-      runner-label: '["self-hosted", "build", "terracore"]'
+      runner-label: ubuntu-latest
     secrets:
       GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
