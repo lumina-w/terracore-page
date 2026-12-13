@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-pnpm run dev          # start dev server (localhost:4321)
+pnpm run dev # http://terracore-page.localhost:4323
 pnpm run build        # production build → dist/
 pnpm run preview      # serve dist/ locally
 pnpm run typecheck    # astro check (TS + Astro template types)
@@ -24,13 +24,13 @@ Typecheck, unit tests and E2E are all correctness gates. CI (`.github/workflows/
 
 ## Architecture
 
-Astro `static` output, no React, no adapter, no server code: the site has no form and no Vercel Function, and every contact leaves the landing (the app signup, the Profesional waiting-list Google Form or WhatsApp, see Contact and plans). All routes are fully static: `index.astro` (landing), `terminos.astro`, `privacidad.astro`, `habeas-data.astro`, `soporte.astro` (support contact page), `404.astro`. Deployed on Vercel as a plain static site; there is no Astro adapter configured and the app has zero `prerender = false` routes.
+Astro `static` output, no React, no adapter and no landing server code. The Profesional waitlist sends directly to the configured Lúmina OS API; the app signup and WhatsApp remain external. All routes are fully static: `index.astro` (landing), `terminos.astro`, `privacidad.astro`, `habeas-data.astro`, `soporte.astro` (support contact page), `404.astro`. Deployed on Vercel as a plain static site; there is no Astro adapter configured and the app has zero `prerender = false` routes.
 
 **Render path:**
 `index.astro` → `BaseLayout.astro` (head, GA4, fonts, Header, Footer, skip link) → `LandingTemplate.astro` (assembles all sections) → organisms/molecules/atoms. Legal pages and `/soporte/` use `LegalLayout.astro`, which wraps `BaseLayout`.
 
 **Section order** (LandingTemplate):
-Hero → Impacto → ProofStrip → Modules → Showcase → Benefits → MetricsBand → CaseStudies → Testimonials → SecuritySection → Pricing → FAQSection → CTAFooter. Deliberate conversion-funnel ordering: hook (Hero) → agitate the pain (Impacto) → quick trust signal (ProofStrip) → explain the solution (Modules) → show it (Showcase) → differentiators (Benefits) → social proof (Metrics/CaseStudies/Testimonials, placed right before the price ask) → address the security/trust objection (SecuritySection) → price (Pricing, now trust-primed) → mop up remaining objections (FAQSection) → close (CTAFooter). MetricsBand, CaseStudies and Testimonials are validation-stage placeholders hidden (`display:none`) until real data exists.
+Hero → Impacto → ProofStrip → Modules → Showcase → Benefits → MetricsBand → CaseStudies → Testimonials → SecuritySection → Pricing → WaitlistForm → FAQSection → CTAFooter. Deliberate conversion-funnel ordering: hook (Hero) → agitate the pain (Impacto) → quick trust signal (ProofStrip) → explain the solution (Modules) → show it (Showcase) → differentiators (Benefits) → social proof (Metrics/CaseStudies/Testimonials, placed right before the price ask) → address the security/trust objection (SecuritySection) → price (Pricing, now trust-primed) → mop up remaining objections (FAQSection) → close (CTAFooter). MetricsBand, CaseStudies and Testimonials are validation-stage placeholders hidden (`display:none`) until real data exists.
 
 **Atomic design layers** — import aliases enforce the hierarchy:
 
@@ -60,9 +60,10 @@ All JS is vanilla, written in Astro `<script>` blocks (no framework). Key patter
 `src/utils/constants.ts` is the source of truth for section data: it exports typed interfaces and arrays consumed by the sections that render them. `PLANS` → `Pricing.astro` (pricing cards), `IMPACT_ROWS` → `Impacto.astro` (before/after table), `BENEFITS` → `Benefits.astro` (why-TerraCore grid), and `FAQ` → both `FAQSection.astro` (visible accordion, imports `FAQ` directly, no separate copy to keep in sync) and `index.astro` (FAQPage JSON-LD). It also exports `WHATSAPP_NUMBER`/`WHATSAPP_DISPLAY`/`waLink()`, the single source of truth for the contact WhatsApp number (see Environment variables below), consumed by every component that links to WhatsApp. No CMS.
 
 **Contact and plans:**
-The landing stores no lead and has no database. The closing section (`CTAFooter.astro`, `#empezar`) offers the Semilla trial (app signup) and WhatsApp; support requests go through WhatsApp or email.
+The form uses `PUBLIC_LEAD_API_URL`, `PUBLIC_LEAD_SITE_ORIGIN`, `PUBLIC_TURNSTILE_SITE_KEY` and `PUBLIC_TURNSTILE_SCRIPT_URL`. Only Vercel Production builds can submit; previews and local builds are disabled.
+The landing has no database; its waitlist submits leads to OS. The closing section (`CTAFooter.astro`, `#empezar`) offers the Semilla trial (app signup) and WhatsApp; support requests go through WhatsApp or email.
 
-`PLANS` has three plans: Semilla (available, with the 14-day trial, the only plan with a trial), Profesional (presale with a waiting list and no trial, `badge: 'Preventa'`) and Enterprise (tailored, no price; its CTA opens WhatsApp with the preset message "Hola, quiero probar TerraCore Enterprise" through `waLink()`, `ctaIcon` sets the WhatsApp mark). Every plan CTA (`Pricing.astro`) leaves the landing in a new tab: Semilla opens the app signup (`https://app.terracoreapp.co/ingresar?registro`), Profesional opens the waiting-list Google Form (`https://forms.gle/qjXqNmwLxcF669iJ7`, its answers live in Google Sheets) and Enterprise opens WhatsApp. One delegated click listener on `.plans` only fires the `click_plan_<name>` tracking event. The cards stack on mobile, sit in two columns from 760px and in three from 1100px; there is no slider.
+`PLANS` has three plans: Semilla (available, with the 14-day trial, the only plan with a trial), Profesional (presale with a waiting list and no trial, `badge: 'Preventa'`) and Enterprise (tailored, no price; its CTA opens WhatsApp with the preset message "Hola, quiero probar TerraCore Enterprise" through `waLink()`, `ctaIcon` sets the WhatsApp mark). Semilla opens the app signup in a new tab, Profesional opens the landing waitlist (`/#lista-espera`) in the same tab, and Enterprise opens WhatsApp in a new tab. One delegated click listener on `.plans` only fires the `click_plan_<name>` tracking event. The cards stack on mobile, sit in two columns from 760px and in three from 1100px; there is no slider.
 
 A `WhatsAppFloat.astro` organism renders in `BaseLayout.astro`, so it appears on every page (landing, legal pages, 404): a fixed-position button linking to `waLink('Hola, estoy interesado en TerraCore')` from `constants.ts`.
 
