@@ -19,7 +19,7 @@ Landing page de **TerraCore** — plataforma colombiana de gestión agroindustri
 | Vitest           | 4.x     | Tests unitarios                             |
 | Playwright       | 1.x     | Tests E2E                                   |
 
-Output: `static`, todas las páginas son estáticas, sin adapter de Astro y sin código de servidor: la landing no tiene formulario ni base de datos. Los contactos salen de la landing (registro en la app, formulario de Google de la lista de espera de Profesional o WhatsApp). No hay ninguna ruta `prerender = false` en la app: Vercel sirve `dist/` directo.
+Output: `static`, todas las páginas son estáticas, sin adapter de Astro y sin código de servidor: la landing no tiene base de datos. La lista de espera envía directamente a Lúmina OS; el registro en la app y WhatsApp son externos. No hay ninguna ruta `prerender = false` en la app: Vercel sirve `dist/` directo.
 
 ---
 
@@ -35,7 +35,7 @@ cp .env.example .env
 
 # 3. Iniciar servidor de desarrollo
 pnpm run dev
-# → http://localhost:4321
+# → http://terracore-page.localhost:4323
 ```
 
 ### Variables de entorno requeridas
@@ -57,7 +57,7 @@ CONTACT_WHATSAPP=573108283088            # Número de WhatsApp de contacto, solo
 ## Comandos
 
 ```bash
-pnpm run dev           # Servidor de desarrollo (localhost:4321)
+pnpm run dev # http://terracore-page.localhost:4323
 pnpm run build         # Build de producción → dist/
 pnpm run preview       # Servir dist/ localmente
 pnpm run typecheck     # Astro check (TS + tipos de templates)
@@ -166,3 +166,5 @@ El sitemap se genera automáticamente en `dist/sitemap-index.xml` durante `pnpm 
 - Documentación técnica del repo: `docs/roadmap-2026-12-03.md` y `docs/CONTRIBUTING.md`. La gobernanza de repositorios de la organización vive en `lumina-w/engineering-standards`, y la documentación interna y comercial de producto vive en `lumina-w/luminaw-os` (`docs/products/terracore/`).
 
 Última revisión: 2026-12-03
+
+La lista de espera requiere `PUBLIC_LEAD_API_URL`, `PUBLIC_LEAD_SITE_ORIGIN`, `PUBLIC_TURNSTILE_SITE_KEY` y `PUBLIC_TURNSTILE_SCRIPT_URL` en Production. Preview y desarrollo no envían prospectos.

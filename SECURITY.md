@@ -24,9 +24,7 @@ del avance de la corrección.
 Este repositorio es una landing page estática (Astro) que se despliega en
 Vercel. Áreas de interés:
 
-- Los enlaces que salen de la landing (registro en la app, formulario de Google
-  de la lista de espera de Profesional y WhatsApp): la landing no tiene
-  formulario propio, funciones de servidor ni base de datos.
+- El formulario de lista de espera envía directamente a Lúmina OS con verificación anti-bot; la landing no tiene funciones de servidor ni base de datos.
 - Cualquier fuga de secretos reales (claves de servidor, tokens) en el bundle o
   el historial de git.
 

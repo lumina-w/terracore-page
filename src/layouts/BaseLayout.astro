@@ -29,12 +29,20 @@ const siteBase = Astro.site ?? 'https://terracoreapp.co';
 const canonicalURL = new URL(Astro.url.pathname, siteBase);
 const ogImageURL = new URL(ogImage, siteBase);
 const gaId = import.meta.env.PUBLIC_GA_ID;
+function configuredOrigin(value: string | undefined): string {
+  try { const url = new URL(value || ''); return process.env.VERCEL_ENV === 'production' && url.protocol === 'https:' ? url.origin : ''; }
+  catch { return ''; }
+}
+const leadOrigin = configuredOrigin(import.meta.env.PUBLIC_LEAD_API_URL);
+const challengeOrigin = configuredOrigin(import.meta.env.PUBLIC_TURNSTILE_SCRIPT_URL);
+const csp = `default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com ${challengeOrigin}; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://www.google-analytics.com; media-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com ${leadOrigin} ${challengeOrigin}; frame-src ${challengeOrigin || "'none'"}; object-src 'none'; base-uri 'self'; form-action 'self'`;
 ---
 
 <!doctype html>
 <html lang="es-CO">
   <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content={csp} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="robots"

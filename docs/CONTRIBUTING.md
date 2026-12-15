@@ -12,7 +12,7 @@ legible y reducir conflictos.
 
 ```bash
 pnpm install          # instalar dependencias (usa el lockfile)
-pnpm run dev          # servidor de desarrollo en localhost:4321
+pnpm run dev  # terracore-page.localhost:4323
 ```
 
 La versión de Node es la que fija `.nvmrc` (Node 22). Si usas `nvm`, corre
